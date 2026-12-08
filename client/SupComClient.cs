@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace SupComClient
 {
-    internal static class main
+    internal static class SupComMaps
     {
         public static (MapData, List<string>, List<string>) Info(string Name)
         {

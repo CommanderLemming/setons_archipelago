@@ -56,13 +56,12 @@ namespace SupComClient
         Process proc;
         bool initialised = false;
         string CurrentMap = "";
-        //TODO - fix
-        string binFolder = "X:\\Games\\IG\\FAF Client\\Data";
-        string mapmodFolder = "X:\\Games\\IG\\FAF Client\\MapMods";
-        //TODO - stop logging to a random file
+        static readonly string AppDir = AppContext.BaseDirectory;
+        string binFolder = "";
+        string mapmodFolder = "";
         string logfile = "C:\\LOG\\ap.log";
+        string SettingsSaved = Path.Combine(AppDir, "Settings.json");
         //string FAinstallFolder = "X:\\Programs\\Steam\\steamapps\\common\\Supreme Commander Forged Alliance\\";
-        string SettingsSaved = "Settings.json";
         string mapname = "SCCA_R01";
         int faction = 1;
         public MainWindow()
@@ -76,6 +75,12 @@ namespace SupComClient
             updTimer2.Interval = new TimeSpan(0, 0, 30);
             updTimer2.Tick += UpdTimer_TickLong;
             initialised = true;
+        }
+
+        void ApplyFolderSettings()
+        {
+            binFolder = SettingDataFolder.Text.Trim().TrimEnd('\\', '/');
+            mapmodFolder = SettingMapFolder.Text.Trim().TrimEnd('\\', '/');
         }
         void ReceiveLocations()
         {
@@ -360,53 +365,58 @@ namespace SupComClient
 
         void OpenMission(string LevelName, string PlayerName, int faction, int difficulty)
         {
-            if (File.Exists(binFolder + "\\bin\\ForgedAlliance.exe"))
+            ApplyFolderSettings();
+            string filename = Path.Combine(binFolder, "bin", "ForgedAlliance.exe");
+            if (!File.Exists(filename))
             {
-                #region copy
-                mapmodFolder = SettingMapFolder.Text;
-                binFolder = SettingDataFolder.Text;
-                Directory.CreateDirectory("C:\\LOG");
-
-                File.Copy("init_coop_spec.lua", binFolder + "\\bin\\" + "init_coop_spec.lua");
-                string newLocation = mapmodFolder + "\\maps\\" + mapname + "\\";
-                CurrentMap = newLocation;
-                #endregion
-
-                #region deploy
-                (MapData, List<string>, List<string>) levelInfo = main.Info(mapname);
-                Directory.CreateDirectory(newLocation);
-                File.WriteAllBytes(newLocation + levelInfo.Item1.MapName + ".scmap", main.crafting(levelInfo.Item1).ToArray());
-                for (int i = 0; i < levelInfo.Item2.Count; i++)
-                {
-                    File.WriteAllText(newLocation + levelInfo.Item2[i], levelInfo.Item3[i]);
-                }
-                #endregion
-
-                #region properties
-                string LuaInput = mapmodFolder + "\\maps\\" + mapname + "\\Variables.lua";
-                string InputData = "Red = " + ColorPick.SelectedColor.R + Environment.NewLine + "Green = " + ColorPick.SelectedColor.G + Environment.NewLine + "Blue = " + ColorPick.SelectedColor.B + Environment.NewLine + "Name = '" + PlayerName + "'" + Environment.NewLine + "Faction = " + faction + Environment.NewLine;
-                File.WriteAllText(LuaInput, InputData);
-                #endregion
-
-                #region launch
-                string filename = binFolder + "\\bin\\ForgedAlliance.exe";
-                string cparams = "/init init_coop_spec.lua /diff " + difficulty.ToString() + " /EnableDiskWatch /log " + logfile + " /map " + mapname;
-                proc = new Process();
-                proc.StartInfo.FileName = filename;
-                proc.StartInfo.Arguments = cparams;
-                proc.EnableRaisingEvents = true;
-                proc.Exited += new EventHandler(SupComExit);
-                proc.Start();
-                GameActive = true;
-                #endregion
+                MessageBox.Items.Add("Can't find ForgedAlliance.exe at: " + filename + " (check the Data folder setting)");
+                MessageBox.Items.Refresh();
+                return;
             }
+            #region copy
+            mapmodFolder = SettingMapFolder.Text;
+            binFolder = SettingDataFolder.Text;
+            Directory.CreateDirectory("C:\\LOG");
+
+            File.Copy("init_coop_spec.lua", binFolder + "\\bin\\" + "init_coop_spec.lua");
+            string newLocation = mapmodFolder + "\\maps\\" + mapname + "\\";
+            CurrentMap = newLocation;
+            #endregion
+
+            #region deploy
+            (MapData, List<string>, List<string>) levelInfo = SupComMaps.Info(mapname);
+            Directory.CreateDirectory(newLocation);
+            File.WriteAllBytes(newLocation + levelInfo.Item1.MapName + ".scmap", SupComMaps.crafting(levelInfo.Item1).ToArray());
+            for (int i = 0; i < levelInfo.Item2.Count; i++)
+            {
+                File.WriteAllText(newLocation + levelInfo.Item2[i], levelInfo.Item3[i]);
+            }
+            #endregion
+
+            #region properties
+            string LuaInput = mapmodFolder + "\\maps\\" + mapname + "\\Variables.lua";
+            string InputData = "Red = " + ColorPick.SelectedColor.R + Environment.NewLine + "Green = " + ColorPick.SelectedColor.G + Environment.NewLine + "Blue = " + ColorPick.SelectedColor.B + Environment.NewLine + "Name = '" + PlayerName + "'" + Environment.NewLine + "Faction = " + faction + Environment.NewLine;
+            File.WriteAllText(LuaInput, InputData);
+            #endregion
+
+            #region launch
+            string cparams = "/init init_coop_spec.lua /diff " + difficulty.ToString() + " /EnableDiskWatch /log " + logfile + " /map " + mapname;
+            proc = new Process();
+            proc.StartInfo.FileName = filename;
+            proc.StartInfo.Arguments = cparams;
+            proc.EnableRaisingEvents = true;
+            proc.Exited += new EventHandler(SupComExit);
+            proc.Start();
+            GameActive = true;
+            #endregion
+
 
         }
         void ReadExcel()
         {
             ExcelPackage.License.SetNonCommercialPersonal("l.txt");
             int CI = new int(), CL = new int(), AI = new int(), AL = new int(), UI = new int(), UL = new int(), SI = new int(), SL = new int(), filler = new int(), Levels = new int();
-            ExcelPackage Data = new ExcelPackage(new FileInfo("SupComAP.xlsx"));
+            ExcelPackage Data = new ExcelPackage(new FileInfo(Path.Combine(AppDir, "SupComAP.xlsx")));
             for (int i = 0; i < Data.Workbook.Worksheets.Count; i++)
             {
                 int temp = i;
@@ -578,7 +588,7 @@ namespace SupComClient
 
                 }
             }
-            
+
         }
         private void OpenM1(object sender, RoutedEventArgs e)
         {
@@ -633,6 +643,7 @@ namespace SupComClient
                 SettingDataFolder.Text = setData.DataFolder;
                 SettingMapFolder.Text = setData.MapModFolder;
             }
+            ApplyFolderSettings();
         }
         private void SupComExit(object sender, System.EventArgs e)
         {
@@ -785,7 +796,7 @@ namespace SupComClient
             {
                 Button the_Button = makeMeAButton(LDATA[i].faction, LDATA[i].Name, i);
                 ADATA.Add((LDATA[i].Name, LDATA[i].faction), the_Button);
-                BDATA.Add(the_Button, LDATA[i]); 
+                BDATA.Add(the_Button, LDATA[i]);
                 ALL_OF_BUTTONS.Children.Add(the_Button);
                 Grid.SetRow(the_Button, LDATA[i].PositionVertical);
                 Grid.SetColumn(the_Button, LDATA[i].PositionHorisontal);
@@ -848,7 +859,7 @@ namespace SupComClient
             a.Background = new SolidColorBrush(Color.FromRgb(23, 46, 76));
             a.Content = Launch;
 
-            a.Click += (sender, e) => { OpenM1(sender,e); };
+            a.Click += (sender, e) => { OpenM1(sender, e); };
             return a;
         }
         void ReceiveMessage(LogMessage message)
@@ -865,6 +876,7 @@ namespace SupComClient
         }
         void DeleteOldShit()
         {
+            ApplyFolderSettings();
             if (File.Exists(logfile))
             {
                 File.Delete(logfile);
@@ -887,7 +899,7 @@ namespace SupComClient
             Application.Current.Shutdown();
         }
     }
-    public class SettingsData() 
+    public class SettingsData()
     {
         public Color PlayerColor;
         public string ServerName;
@@ -929,7 +941,7 @@ namespace SupComClient
         unfinished,
         done,
     }
-    
+
     public class MapData()
     {
         public string MapName = "";
