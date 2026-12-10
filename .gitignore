@@ -1,0 +1,17 @@
+# Claude / Claude Code files (keep local only)
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+**/CLAUDE.md
+**/CLAUDE.local.md
+.mcp.json
+
+# .NET build output / user-specific files
+bin/
+obj/
+*.user
+.vs/
+
+# Python
+__pycache__/
+*.pyc
