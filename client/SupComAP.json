@@ -1,0 +1,661 @@
+{
+  "factions": {
+    "UEF": {
+      "units": {
+        "Snoop (UEF T1 Land Scout)": "uel0101",
+        "Mech Marine (UEF T1 Light Assault Bot)": "uel0106",
+        "MA12 Striker (UEF T1 Medium Tank)": "uel0201",
+        "Archer (UEF T1 Mobile Anti-Air Gun)": "uel0104",
+        "Lobo (UEF T1 Mobile Light Artillery)": "uel0103",
+        "Mongoose (UEF T2 Gatling Bot)": "del0204",
+        "Pillar (UEF T2 Heavy Tank)": "uel0202",
+        "Riptide (UEF T2 Amphibious Tank)": "uel0203",
+        "Sky Boxer (UEF T2 Mobile AA Flak Artillery)": "uel0205",
+        "Flapjack (UEF T2 Mobile Missile Launcher)": "uel0111",
+        "Parashield (UEF T2 Mobile Shield Generator)": "uel0307",
+        "Sparky (UEF T2 Field Engineer)": "xel0209",
+        "Titan (UEF T3 Heavy Assault Bot)": "uel0303",
+        "Cougar (UEF T3 Mobile Rapid-fire AA Cannon)": "delk002",
+        "Demolisher (UEF T3 Mobile Heavy Artillery)": "uel0304",
+        "Percival (UEF T3 Armored Assault Bot)": "xel0305",
+        "Spearhead (UEF T3 Mobile Missile Platform)": "xel0306",
+        "Fatboy (UEF T4 Experimental Mobile Factory)": "uel0401",
+        "Hummingbird (UEF T1 Air Scout)": "uea0101",
+        "Cyclone (UEF T1 Interceptor)": "uea0102",
+        "Scorcher (UEF T1 Attack Bomber)": "uea0103",
+        "C-6 Courier (UEF T1 Light Air Transport)": "uea0107",
+        "Janus (UEF T2 Fighter/Bomber)": "dea0202",
+        "Stork (UEF T2 Torpedo Bomber)": "uea0204",
+        "Stinger (UEF T2 Gunship)": "uea0203",
+        "C14 Star Lifter (UEF T2 Air Transport)": "uea0104",
+        "SR90 Blackbird (UEF T3 Spy Plane)": "uea0302",
+        "Wasp (UEF T3 Air Superiority Fighter)": "uea0303",
+        "Ambassador (UEF T3 Strategic Bomber)": "uea0304",
+        "Broadsword (UEF T3 Heavy Gunship)": "uea0305",
+        "Continental (UEF T3 Heavy Air Transport)": "xea0306",
+        "Tigershark (UEF T1 Attack Submarine)": "ues0203",
+        "Thunderhead Class (UEF T1 Frigate)": "ues0103",
+        "Cooper (UEF T2 Torpedo Boat)": "xes0102",
+        "Valiant Class (UEF T2 Destroyer)": "ues0201",
+        "Governor Class (UEF T2 Cruiser)": "ues0202",
+        "Bulwark (UEF T2 Shield Boat)": "xes0205",
+        "Ace (UEF T3 Strategic Missile Submarine)": "ues0304",
+        "Summit Class (UEF T3 Battleship)": "ues0302",
+        "Neptune Class (UEF T3 Battlecruiser)": "xes0307",
+        "Atlantis (UEF T4 Experimental Aircraft Carrier)": "ues0401",
+        "Energy Storage (UEF T1 Energy Storage)": "ueb1105",
+        "Mass Storage (UEF T1 Mass Storage)": "ueb1106",
+        "DM1 Plasma Cannon (UEF T1 Point Defense)": "ueb2101",
+        "DA1 Railgun (UEF T1 Anti-Air Turret)": "ueb2104",
+        "DN1 (UEF T1 Torpedo Launcher)": "ueb2109",
+        "SA1 - 1000 (UEF T1 Radar System)": "ueb3101",
+        "SP1 - 1000 (UEF T1 Sonar System)": "ueb3102",
+        "Mass Pump 2 (UEF T2 Mass Extractor)": "ueb1202",
+        "Mass Fabricator (UEF T2 Mass Fabricator)": "ueb1104",
+        "EG - 200 Fusion Reactor (UEF T2 Power Generator)": "ueb1201",
+        "Triad (UEF T2 Point Defense)": "ueb2301",
+        "Air Cleaner (UEF T2 Anti-Air Flak Artillery)": "ueb2204",
+        "Tsunami (UEF T2 Torpedo Launcher)": "ueb2205",
+        "Klink Hammer (UEF T2 Artillery Installation)": "ueb2303",
+        "Aloha (UEF T2 Tactical Missile Launcher)": "ueb2108",
+        "Buzzkill (UEF T2 Tactical Missile Defense)": "ueb4201",
+        "SD - Pulse (UEF T2 Shield Generator)": "ueb4202",
+        "SA2 - 2000 (UEF T2 Radar System)": "ueb3201",
+        "SP2 - 2000 (UEF T2 Sonar System)": "ueb3202",
+        "Scattershield (UEF T2 Stealth Field Generator)": "ueb4203",
+        "The Kennel (UEF T2 Engineering Station)": "xeb0104",
+        "Mass Pump 3 (UEF T3 Mass Extractor)": "ueb1302",
+        "Mass Fabricator (UEF T3 Mass Fabricator)": "ueb1303",
+        "EG 900 Fusion Reactor (UEF T3 Power Generator)": "ueb1301",
+        "Flayer (UEF T3 Anti-Air SAM Launcher)": "ueb2304",
+        "Ravager (UEF T3 Heavy Point Defense)": "xeb2306",
+        "Duke (UEF T3 Heavy Artillery Installation)": "ueb2302",
+        "Stonager (UEF T3 Strategic Missile Launcher)": "ueb2305",
+        "HSD Pulse (UEF T3 Heavy Shield Generator)": "ueb4301",
+        "Nuke Eliminator (UEF T3 Strategic Missile Defense)": "ueb4302",
+        "SA3 - Omni (UEF T3 Omni Sensor Array)": "ueb3104",
+        "QGW R-32 (UEF T3 Quantum Gateway)": "ueb0304",
+        "SP3 - 3000 (UEF T3 Sonar Platform)": "ues0305",
+        "Novax Center (UEF T4 Experimental Satellite System)": "xeb2402",
+        "Mavor (UEF T4 Experimental Artillery)": "ueb2401"
+      },
+      "upgrades": {
+        "UEF ACU Resource Allocation System": "ResourceAllocation",
+        "UEF ACU Personal Shield Generator": "Shield",
+        "UEF ACU Shield Generator Field": "ShieldGeneratorField",
+        "UEF ACU Personal Teleporter": "Teleporter",
+        "UEF ACU Zephyr Amplifier": "HeavyAntiMatterCannon",
+        "UEF ACU Tech 2 Engineering Suite": "AdvancedEngineering",
+        "UEF ACU Tech 3 Engineering Suite": "T3Engineering",
+        "UEF ACU Tactical Missile Launcher": "TacticalMissile",
+        "UEF ACU The 'Billy': Advanced Tactical Missile Launcher": "TacticalNukeMissile",
+        "UEF ACU Nano-Repair System": "DamageStabilization",
+        "UEF ACU C-D1 Shoulder Drone (Left)": "LeftPod",
+        "UEF ACU C-D1 Shoulder Drone (Right)": "RightPod",
+        "UEF SACU Enhanced Sensor System": "SensorRangeEnhancer",
+        "UEF SACU Energy Accelerator": "AdvancedCoolingUpgrade",
+        "UEF SACU Heavy Plasma Refractor": "HighExplosiveOrdnance",
+        "UEF SACU Radar Jammer": "RadarJammer",
+        "UEF SACU C-D3 Engineering Drone": "Pod"
+      }
+    },
+    "Cybran": {
+      "units": {
+        "Mole (Cybran T1 Land Scout)": "url0101",
+        "Hunter (Cybran T1 Light Assault Bot)": "url0106",
+        "Mantis (Cybran T1 Assault Bot)": "url0107",
+        "Sky Slammer (Cybran T1 Mobile Anti-Air Gun)": "url0104",
+        "Medusa (Cybran T1 Mobile Light Artillery)": "url0103",
+        "Hoplite (Cybran T2 Rocket Bot)": "drl0204",
+        "Rhino (Cybran T2 Heavy Tank)": "url0202",
+        "Wagner (Cybran T2 Amphibious Tank)": "url0203",
+        "Banger (Cybran T2 Mobile AA Flak Artillery)": "url0205",
+        "Viper (Cybran T2 Mobile Missile Launcher)": "url0111",
+        "Deceiver (Cybran T2 Mobile Stealth Field System)": "url0306",
+        "Fire Beetle (Cybran T2 Mobile Bomb)": "xrl0302",
+        "Loyalist (Cybran T3 Siege Assault Bot)": "url0303",
+        "The Brick (Cybran T3 Armored Assault Bot)": "xrl0305",
+        "Bouncer (Cybran T3 Mobile Missile Anti-Air)": "drlk001",
+        "Trebuchet (Cybran T3 Mobile Heavy Artillery)": "url0304",
+        "Monkeylord (Cybran T4 Experimental Spiderbot)": "url0402",
+        "Megalith (Cybran T4 Experimental Megabot)": "xrl0403",
+        "Scathis (Cybran T4 Experimental Mobile Rapid-Fire Artillery)": "url0401",
+        "Flying Eyes (Cybran T1 Air Scout)": "ura0101",
+        "Prowler (Cybran T1 Interceptor)": "ura0102",
+        "Zeus (Cybran T1 Attack Bomber)": "ura0103",
+        "Jester (Cybran T1 Light Gunship)": "xra0105",
+        "Skyhook (Cybran T1 Light Air Transport)": "ura0107",
+        "Corsair (Cybran T2 Fighter/Bomber)": "dra0202",
+        "Cormorant (Cybran T2 Torpedo Bomber)": "ura0204",
+        "Renegade (Cybran T2 Gunship)": "ura0203",
+        "Dragon Fly (Cybran T2 Air Transport)": "ura0104",
+        "Spook (Cybran T3 Spy Plane)": "ura0302",
+        "Gemini (Cybran T3 Air Superiority Fighter)": "ura0303",
+        "Revenant (Cybran T3 Strategic Bomber)": "ura0304",
+        "Wailer (Cybran T3 Heavy Gunship)": "xra0305",
+        "Soul Ripper (Cybran T4 Experimental Gunship)": "ura0401",
+        "Sliver (Cybran T1 Attack Submarine)": "urs0203",
+        "Trident Class (Cybran T1 Frigate)": "urs0103",
+        "Barracuda (Cybran T2 Submarine Killer)": "xrs0204",
+        "Salem Class (Cybran T2 Destroyer)": "urs0201",
+        "Siren Class (Cybran T2 Cruiser)": "urs0202",
+        "CI:18 Mermaid (Cybran T2 Counter-Intelligence Boat)": "xrs0205",
+        "Plan B (Cybran T3 Strategic Missile Submarine)": "urs0304",
+        "Galaxy Class (Cybran T3 Battleship)": "urs0302",
+        "Command Class (Cybran T3 Aircraft Carrier)": "urs0303",
+        "Energy Storage (Cybran T1 Energy Storage)": "urb1105",
+        "Mass Storage (Cybran T1 Mass Storage)": "urb1106",
+        "Auto Gun (Cybran T1 Point Defense)": "urb2101",
+        "Tracer (Cybran T1 Anti-Air Turret)": "urb2104",
+        "Scuttle (Cybran T1 Torpedo Launcher)": "urb2109",
+        "Magno (Cybran T1 Radar System)": "urb3101",
+        "Noah (Cybran T1 Sonar System)": "urb3102",
+        "Mass Extractor (Cybran T2 Mass Extractor)": "urb1202",
+        "Mass Fabricator (Cybran T2 Mass Fabricator)": "urb1104",
+        "Power Generator (Cybran T2 Power Generator)": "urb1201",
+        "Cerberus (Cybran T2 Point Defense)": "urb2301",
+        "Burst Master (Cybran T2 Anti-Air Flak Artillery)": "urb2204",
+        "Nanite Torpedo Array (Cybran T2 Torpedo Launcher)": "urb2205",
+        "Gunther (Cybran T2 Artillery Installation)": "urb2303",
+        "TML-4 (Cybran T2 Tactical Missile Launcher)": "urb2108",
+        "Zapper (Cybran T2 Tactical Missile Defense)": "urb4201",
+        "ED1 (Cybran T2 Shield Generator)": "urb4202",
+        "Magno XR (Cybran T2 Radar System)": "urb3201",
+        "Flood (Cybran T2 Sonar System)": "urb3202",
+        "Twilight (Cybran T2 Stealth Field Generator)": "urb4203",
+        "The Hive (Cybran T2 Engineering Station)": "xrb0104",
+        "Mass Extractor (Cybran T3 Mass Extractor)": "urb1302",
+        "Mass Fabricator (Cybran T3 Mass Fabricator)": "urb1303",
+        "Ion Reactor (Cybran T3 Power Generator)": "urb1301",
+        "Myrmidon (Cybran T3 Anti-Air SAM Launcher)": "urb2304",
+        "HARMS (Cybran T3 Torpedo Ambushing System)": "xrb2308",
+        "Disruptor (Cybran T3 Heavy Artillery Installation)": "urb2302",
+        "Liberator (Cybran T3 Strategic Missile Launcher)": "urb2305",
+        "ED4 (Cybran T3 Shield Generator)": "urb4206",
+        "Guardian (Cybran T3 Strategic Missile Defense)": "urb4302",
+        "Olympus (Cybran T3 Omni Sensor Array)": "urb3104",
+        "Soothsayer (Cybran T3 Perimeter Monitoring System)": "xrb3301",
+        "Summoner (Cybran T3 Quantum Gateway)": "urb0304",
+        "Flood XR (Cybran T3 Sonar Platform)": "urs0305"
+      },
+      "upgrades": {
+        "Cybran ACU Resource Allocation System": "ResourceAllocation",
+        "Cybran ACU Personal Stealth Generator": "StealthGenerator",
+        "Cybran ACU Nano-Repair System": "FAF_SelfRepairSystem",
+        "Cybran ACU Personal Cloaking Generator": "CloakingGenerator",
+        "Cybran ACU Personal Teleporter": "Teleporter",
+        "Cybran ACU Microwave Accelerator": "CoolingUpgrade",
+        "Cybran ACU Tech 2 Engineering Suite": "AdvancedEngineering",
+        "Cybran ACU Tech 3 Engineering Suite": "T3Engineering",
+        "Cybran ACU Nanite Torpedo Launcher": "NaniteTorpedoTube",
+        "Cybran ACU Microwave Laser Generator": "MicrowaveLaserGenerator",
+        "Cybran SACU Rapid Fabricator": "Switchback",
+        "Cybran SACU EMP Burst": "EMPCharge",
+        "Cybran SACU Disintegrator Amplifier": "FocusConvertor",
+        "Cybran SACU Nanite Missile System": "NaniteMissileSystem",
+        "Cybran SACU Nano-Repair System": "SelfRepairSystem"
+      }
+    },
+    "Aeon": {
+      "units": {
+        "Spirit (Aeon T1 Land Scout)": "ual0101",
+        "Flare (Aeon T1 Light Assault Bot)": "ual0106",
+        "Aurora (Aeon T1 Light Tank)": "ual0201",
+        "Thistle (Aeon T1 Mobile Anti-Air Gun)": "ual0104",
+        "Fervor (Aeon T1 Mobile Light Artillery)": "ual0103",
+        "Obsidian (Aeon T2 Heavy Tank)": "ual0202",
+        "Blaze (Aeon T2 Assault Tank)": "xal0203",
+        "Ascendant (Aeon T2 Mobile AA Flak Artillery)": "ual0205",
+        "Evensong (Aeon T2 Mobile Missile Launcher)": "ual0111",
+        "Asylum (Aeon T2 Mobile Shield Generator)": "ual0307",
+        "Sprite Striker (Aeon T3 Sniper Bot)": "xal0305",
+        "Harbinger Mark IV (Aeon T3 Heavy Assault Bot)": "ual0303",
+        "Redeemer (Aeon T3 Mobile Missile Anti-Air)": "dalk003",
+        "Serenity (Aeon T3 Mobile Heavy Artillery)": "ual0304",
+        "Absolver (Aeon T3 Shield Disruptor)": "dal0310",
+        "Galactic Colossus (Aeon T4 Experimental Assault Bot)": "ual0401",
+        "Mirage (Aeon T1 Air Scout)": "uaa0101",
+        "Conservator (Aeon T1 Interceptor)": "uaa0102",
+        "Shimmer (Aeon T1 Attack Bomber)": "uaa0103",
+        "Chariot (Aeon T1 Light Air Transport)": "uaa0107",
+        "Swift Wind (Aeon T2 Combat Fighter)": "xaa0202",
+        "Skimmer (Aeon T2 Torpedo Bomber)": "uaa0204",
+        "Specter (Aeon T2 Gunship)": "uaa0203",
+        "Mercy (Aeon T2 Guided Missile)": "daa0206",
+        "Aluminar (Aeon T2 Air Transport)": "uaa0104",
+        "Seer (Aeon T3 Spy Plane)": "uaa0302",
+        "Corona (Aeon T3 Air Superiority Fighter)": "uaa0303",
+        "Solace (Aeon T3 Torpedo Bomber)": "xaa0306",
+        "Shocker (Aeon T3 Strategic Bomber)": "uaa0304",
+        "Restorer (Aeon T3 AA Gunship)": "xaa0305",
+        "CZAR (Aeon T4 Experimental Aircraft Carrier)": "uaa0310",
+        "Sylph (Aeon T1 Attack Submarine)": "uas0203",
+        "Shard (Aeon T1 Air Attack Boat)": "uas0102",
+        "Beacon Class (Aeon T1 Frigate)": "uas0103",
+        "Vesper (Aeon T2 Submarine Hunter)": "xas0204",
+        "Exodus Class (Aeon T2 Destroyer)": "uas0201",
+        "Infinity Class (Aeon T2 Cruiser)": "uas0202",
+        "Silencer (Aeon T3 Strategic Missile Submarine)": "uas0304",
+        "Omen Class (Aeon T3 Battleship)": "uas0302",
+        "Torrent Class (Aeon T3 Missile Ship)": "xas0306",
+        "Keefer Class (Aeon T3 Aircraft Carrier)": "uas0303",
+        "Tempest (Aeon T4 Experimental Battleship)": "uas0401",
+        "Energy Storage (Aeon T1 Energy Storage)": "uab1105",
+        "Mass Storage (Aeon T1 Mass Storage)": "uab1106",
+        "Erupter (Aeon T1 Point Defense)": "uab2101",
+        "Seeker (Aeon T1 Anti-Air Turret)": "uab2104",
+        "Tide (Aeon T1 Torpedo Launcher)": "uab2109",
+        "Radar System (Aeon T1 Radar System)": "uab3101",
+        "Sonar System (Aeon T1 Sonar System)": "uab3102",
+        "Mass Extractor (Aeon T2 Mass Extractor)": "uab1202",
+        "Mass Fabricator (Aeon T2 Mass Fabricator)": "uab1104",
+        "Power Generator (Aeon T2 Power Generator)": "uab1201",
+        "Oblivion (Aeon T2 Point Defense)": "uab2301",
+        "Marr (Aeon T2 Anti-Air Flak Artillery)": "uab2204",
+        "Wave Break (Aeon T2 Torpedo Launcher)": "uab2205",
+        "Miasma (Aeon T2 Artillery Installation)": "uab2303",
+        "Serpentine (Aeon T2 Tactical Missile Launcher)": "uab2108",
+        "Volcano (Aeon T2 Tactical Missile Defense)": "uab4201",
+        "Shield of Light (Aeon T2 Shield Generator)": "uab4202",
+        "Radar System (Aeon T2 Radar System)": "uab3201",
+        "Sonar System (Aeon T2 Sonar System)": "uab3202",
+        "Veil (Aeon T2 Stealth Field Generator)": "uab4203",
+        "Mass Extractor (Aeon T3 Mass Extractor)": "uab1302",
+        "Mass Fabricator (Aeon T3 Mass Fabricator)": "uab1303",
+        "Quantum Reactor (Aeon T3 Power Generator)": "uab1301",
+        "Transcender (Aeon T3 Anti-Air SAM Launcher)": "uab2304",
+        "Emissary (Aeon T3 Heavy Artillery Installation)": "uab2302",
+        "Apocalypse (Aeon T3 Strategic Missile Launcher)": "uab2305",
+        "Patron (Aeon T3 Strategic Missile Defense)": "uab4302",
+        "Radiance (Aeon T3 Heavy Shield Generator)": "uab4301",
+        "Eye of Rhianne (Aeon T3 Quantum Optics Facility)": "xab3301",
+        "Oculus (Aeon T3 Omni Sensor Array)": "uab3104",
+        "Portal (Aeon T3 Quantum Gateway)": "uab0304",
+        "Paragon (Aeon T4 Experimental Resource Generator)": "xab1401",
+        "Salvation (Aeon T4 Rapid-Fire Artillery Installation)": "xab2307"
+      },
+      "upgrades": {
+        "Aeon ACU Resource Allocation System": "ResourceAllocation",
+        "Aeon ACU Advanced Resource Allocation System": "ResourceAllocationAdvanced",
+        "Aeon ACU Personal Teleporter": "Teleporter",
+        "Aeon ACU Personal Shield Generator": "Shield",
+        "Aeon ACU Heavy Personal Shield Generator": "ShieldHeavy",
+        "Aeon ACU Quantum Accelerator": "HeatSink",
+        "Aeon ACU Enhanced Quantum Disruptor": "CrysalisBeam",
+        "Aeon ACU Advanced Quantum Disruptor": "FAF_CrysalisBeamAdvanced",
+        "Aeon ACU Tech 2 Engineering Suite": "AdvancedEngineering",
+        "Aeon ACU Tech 3 Engineering Suite": "T3Engineering",
+        "Aeon ACU Enhanced Sensor System": "EnhancedSensors",
+        "Aeon ACU Chrono Dampener": "ChronoDampener",
+        "Aeon SACU Sacrificial System": "Sacrifice",
+        "Aeon SACU Rapid Fabricator": "EngineeringFocusingModule",
+        "Aeon SACU Reacton Refractor": "StabilitySuppressant",
+        "Aeon SACU Nano-Repair System": "SystemIntegrityCompensator"
+      }
+    },
+    "Sera": {
+      "units": {
+        "Selen (Seraphim T1 Combat Scout)": "xsl0101",
+        "Thaam (Seraphim T1 Medium Tank)": "xsl0201",
+        "Ia-istle (Seraphim T1 Mobile Anti-Air Gun)": "xsl0104",
+        "Zthuee (Seraphim T1 Mobile Light Artillery)": "xsl0103",
+        "Ilshavoh (Seraphim T2 Assault Bot)": "xsl0202",
+        "Yenzyne (Seraphim T2 Hover Tank)": "xsl0203",
+        "Iashavoh (Seraphim T2 Mobile AA Flak Artillery)": "xsl0205",
+        "Ythisah (Seraphim T2 Mobile Missile Launcher)": "xsl0111",
+        "Athanah (Seraphim T3 Mobile Shield Generator)": "xsl0307",
+        "Othuum (Seraphim T3 Siege Tank)": "xsl0303",
+        "Usha-Ah (Seraphim T3 Sniper Bot)": "xsl0305",
+        "Uyanah (Seraphim T3 Lightning Tank)": "dslk004",
+        "Suthanus (Seraphim T3 Mobile Heavy Artillery)": "xsl0304",
+        "Ythotha (Seraphim T4 Experimental Assault Bot)": "xsl0401",
+        "Sele-istle (Seraphim T1 Air Scout)": "xsa0101",
+        "Ia-atha (Seraphim T1 Interceptor)": "xsa0102",
+        "Sinnve (Seraphim T1 Attack Bomber)": "xsa0103",
+        "Vish (Seraphim T1 Light Air Transport)": "xsa0107",
+        "Notha (Seraphim T2 Fighter/Bomber)": "xsa0202",
+        "Uosioz (Seraphim T2 Torpedo Bomber)": "xsa0204",
+        "Vulthoo (Seraphim T2 Gunship)": "xsa0203",
+        "Vishala (Seraphim T2 Air Transport)": "xsa0104",
+        "Iaselen (Seraphim T3 Spy Plane)": "xsa0302",
+        "Iazyne (Seraphim T3 Air Superiority Fighter)": "xsa0303",
+        "Sinntha (Seraphim T3 Strategic Bomber)": "xsa0304",
+        "Ahwassa (Seraphim T4 Experimental Bomber)": "xsa0402",
+        "Sou-istle (Seraphim T1 Attack Submarine)": "xss0203",
+        "Hau-esel (Seraphim T1 Frigate)": "xss0103",
+        "Uashavoh (Seraphim T2 Destroyer)": "xss0201",
+        "Ithalua (Seraphim T2 Cruiser)": "xss0202",
+        "Yathsou (Seraphim T3 Submarine Hunter)": "xss0304",
+        "Hauthuum (Seraphim T3 Battleship)": "xss0302",
+        "Iavish (Seraphim T3 Aircraft Carrier)": "xss0303",
+        "Vishyal (Seraphim T1 Mass Storage)": "xsb1106",
+        "Vishuyal (Seraphim T1 Energy Storage)": "xsb1105",
+        "Uttaus (Seraphim T1 Point Defense)": "xsb2101",
+        "Ialla (Seraphim T1 Anti-Air Turret)": "xsb2104",
+        "Sou-atha (Seraphim T1 Torpedo Launcher)": "xsb2109",
+        "Esel (Seraphim T1 Radar System)": "xsb3101",
+        "Shou (Seraphim T1 Sonar System)": "xsb3102",
+        "Hyalatoh (Seraphim T2 Mass Extractor)": "xsb1202",
+        "Hyaliya (Seraphim T2 Mass Fabricator)": "xsb1104",
+        "Uya-iya (Seraphim T2 Power Generator)": "xsb1201",
+        "Uttaushala (Seraphim T2 Point Defense)": "xsb2301",
+        "Sinnatha (Seraphim T2 Anti-Air Flak Artillery)": "xsb2204",
+        "Uosthu (Seraphim T2 Torpedo Launcher)": "xsb2205",
+        "Zthuthaam (Seraphim T2 Artillery Installation)": "xsb2303",
+        "Ythis (Seraphim T2 Tactical Missile Launcher)": "xsb2108",
+        "Ythisatha (Seraphim T2 Tactical Missile Defense)": "xsb4201",
+        "Atha (Seraphim T2 Shield Generator)": "xsb4202",
+        "Sele-esel (Seraphim T2 Radar System)": "xsb3201",
+        "Shou-esel (Seraphim T2 Sonar System)": "xsb3202",
+        "Sele-ioz (Seraphim T2 Stealth Field Generator)": "xsb4203",
+        "Hyalatoh (Seraphim T3 Mass Extractor)": "xsb1302",
+        "Hyaliya (Seraphim T3 Mass Fabricator)": "xsb1303",
+        "Uya-iya (Seraphim T3 Power Generator)": "xsb1301",
+        "Iathu-ioz (Seraphim T3 Anti-Air SAM Launcher)": "xsb2304",
+        "Hovatham (Seraphim T3 Heavy Artillery Installation)": "xsb2302",
+        "Hastue (Seraphim T3 Strategic Missile Launcher)": "xsb2305",
+        "Ythisioz (Seraphim T3 Strategic Missile Defense)": "xsb4302",
+        "Athanuhthe (Seraphim T3 Heavy Shield Generator)": "xsb4301",
+        "Aezesel (Seraphim T3 Omni Sensor Suite)": "xsb3104",
+        "Aezthu-uhthe (Seraphim T3 Quantum Gateway)": "xsb0304",
+        "Yolona Oss (Seraphim T4 Experimental Missile Launcher)": "xsb2401"
+      },
+      "upgrades": {
+        "Seraphim ACU Resource Allocation System": "ResourceAllocation",
+        "Seraphim ACU Advanced Resource Allocation System": "ResourceAllocationAdvanced",
+        "Seraphim ACU Nano-Repair System": "DamageStabilization",
+        "Seraphim ACU Enhanced Nano-Repair System": "DamageStabilizationAdvanced",
+        "Seraphim ACU Restoration Field": "RegenAura",
+        "Seraphim ACU Rapid Restoration Field": "AdvancedRegenAura",
+        "Seraphim ACU Tactical Missile Launcher": "Missile",
+        "Seraphim ACU Chronotron Accelerator": "RateOfFire",
+        "Seraphim ACU Refracting Chronotron Amplifier": "BlastAttack",
+        "Seraphim ACU Personal Teleporter": "Teleporter",
+        "Seraphim ACU Tech 2 Engineering Suite": "AdvancedEngineering",
+        "Seraphim ACU Tech 3 Engineering Suite": "T3Engineering",
+        "Seraphim SACU Rapid Fabricator": "EngineeringThroughput",
+        "Seraphim SACU Overcharge": "Overcharge",
+        "Seraphim SACU Enhanced Sensor System": "EnhancedSensors",
+        "Seraphim SACU Personal Shield Generator": "Shield"
+      }
+    }
+  },
+  "missions": [
+    [
+      {
+        "name": "Liberation: Build mass",
+        "log": "C1Mass"
+      },
+      {
+        "name": "Liberation: Build power",
+        "log": "C1Power"
+      },
+      {
+        "name": "Liberation: Build air factory",
+        "log": "C1Factory"
+      },
+      {
+        "name": "Liberation: Build bombers",
+        "log": "C1Bomber"
+      },
+      {
+        "name": "Liberation: Destroy radar defenders",
+        "log": "C1RadarPatrol"
+      },
+      {
+        "name": "Liberation: Capture radars",
+        "log": "C1Radar"
+      },
+      {
+        "name": "Liberation: Destroy mex",
+        "log": "C1KillMex"
+      },
+      {
+        "name": "Liberation: Destroy UEF defences",
+        "log": "C1Camps"
+      },
+      {
+        "name": "Liberation: Destroy UEF patrols",
+        "log": "C1Patrols"
+      },
+      {
+        "name": "Liberation: Destroy UEF base defenders",
+        "log": "C1Base"
+      },
+      {
+        "name": "Liberation: Destroy UEF base",
+        "log": "C1Guards"
+      },
+      {
+        "name": "Liberation: Kill Aeon Commander",
+        "log": "C1ACU"
+      }
+    ],
+    [
+      {
+        "name": "Artifact: Destroy first village defenders",
+        "log": "C2Def"
+      },
+      {
+        "name": "Artifact: Destroy first temple",
+        "log": "C2NTemple"
+      },
+      {
+        "name": "Artifact: Protect first artifact",
+        "log": "C2ART"
+      },
+      {
+        "name": "Artifact: Find second artifact",
+        "log": "C2STemple"
+      },
+      {
+        "name": "Artifact: Destroy Aeon reinforcements",
+        "log": "C2Reinforcements"
+      },
+      {
+        "name": "Artifact: Protect second artifact",
+        "log": "C2ART2"
+      },
+      {
+        "name": "Artifact: Defend from Aeon attack",
+        "log": "C2Assault"
+      },
+      {
+        "name": "Artifact: Destroy eastern base",
+        "log": "C2Base"
+      },
+      {
+        "name": "Artifact: Destroy navy base",
+        "log": "C2Navy"
+      },
+      {
+        "name": "Artifact: Protect third artifact",
+        "log": "C2ART3"
+      },
+      {
+        "name": "Artifact: Kill Aeon Commander (optional)",
+        "log": "C2Aeon"
+      },
+      {
+        "name": "Artifact: Kill Mach",
+        "log": "C2Janus"
+      },
+      {
+        "name": "Artifact: Go to Gate",
+        "log": "C2Gate"
+      }
+    ],
+    [
+      {
+        "name": "Defrag: Protect York 18",
+        "log": "C3York"
+      },
+      {
+        "name": "Defrag: Destroy western UEF base",
+        "log": "C3West"
+      },
+      {
+        "name": "Defrag: Destroy north-western UEF base",
+        "log": "C3NWest"
+      },
+      {
+        "name": "Defrag: Destroy northern UEF base",
+        "log": "C3North"
+      },
+      {
+        "name": "Defrag: Sink UEF cruiser",
+        "log": "C3Cruiser"
+      },
+      {
+        "name": "Defrag: Destroy static artillery",
+        "log": "C3Arty"
+      },
+      {
+        "name": "Defrag: Escort trucks",
+        "log": "C3Trucks"
+      },
+      {
+        "name": "Defrag: Escort ALL trucks (optional)",
+        "log": "C3ALL"
+      },
+      {
+        "name": "Defrag: Optional objective  (optional)",
+        "log": "C3Hide"
+      },
+      {
+        "name": "Defrag: Kill UEF Commander",
+        "log": "C3ACU"
+      }
+    ],
+    [
+      {
+        "name": "Mainframe Tango: Defeat Aeon Commander",
+        "log": "C4Escape"
+      },
+      {
+        "name": "Mainframe Tango: Capture Network Node",
+        "log": "C4Node1"
+      },
+      {
+        "name": "Mainframe Tango: Save Network Node",
+        "log": "C4DefNode"
+      },
+      {
+        "name": "Mainframe Tango: Save 80% civilian buildings (optional)",
+        "log": "C4City"
+      },
+      {
+        "name": "Mainframe Tango: Survive attacks",
+        "log": "C4Attacks"
+      },
+      {
+        "name": "Mainframe Tango: Capture northeast node",
+        "log": "C4EastNode"
+      },
+      {
+        "name": "Mainframe Tango: Capture northwest node",
+        "log": "C4WestNode"
+      },
+      {
+        "name": "Mainframe Tango: Do not attack main Aeon base",
+        "log": "C4Dont"
+      },
+      {
+        "name": "Mainframe Tango: Kill Aeon Commander",
+        "log": "C4ACU"
+      }
+    ],
+    [
+      {
+        "name": "Unlock: Destroy UEF generators",
+        "log": "C5Gens"
+      },
+      {
+        "name": "Unlock: Destroy UEF shipyards (optional)",
+        "log": "C5Navy"
+      },
+      {
+        "name": "Unlock: Destroy UEF radars",
+        "log": "C5Omni"
+      },
+      {
+        "name": "Unlock: Go to Hex5",
+        "log": "C5Hex5"
+      },
+      {
+        "name": "Unlock: Defend from heavy gunships",
+        "log": "C5Gunships"
+      },
+      {
+        "name": "Unlock: Infect UEF landing pad (optional)",
+        "log": "C5Infect"
+      },
+      {
+        "name": "Unlock: This will be retconned later",
+        "log": "C5Kill"
+      },
+      {
+        "name": "Unlock: Kill UEF Commander",
+        "log": "C5ACU"
+      }
+    ],
+    [
+      {
+        "name": "Freedom: Destroy CZAR",
+        "log": "C6CZAR"
+      },
+      {
+        "name": "Freedom: Build Quantum Gate",
+        "log": "C6Gate"
+      },
+      {
+        "name": "Freedom: Download Quantum Virus",
+        "log": "C6Virus"
+      },
+      {
+        "name": "Freedom: Capture Black Sun control center",
+        "log": "C6Control"
+      },
+      {
+        "name": "Freedom: Capture Black Sun",
+        "log": "C6Sun"
+      },
+      {
+        "name": "Freedom: Shoot Black Sun",
+        "log": "C6Final"
+      }
+    ]
+  ],
+  "levels": {
+    "Liberation": {
+      "map": "SCCA_R01",
+      "tier": 1,
+      "faf_map": "SCCA_Coop_R01"
+    },
+    "Artifact": {
+      "map": "SCCA_R02",
+      "tier": 2,
+      "faf_map": "SCCA_Coop_R02"
+    },
+    "Defrag": {
+      "map": "SCCA_R03",
+      "tier": 2,
+      "faf_map": "SCCA_Coop_R03"
+    },
+    "Mainframe Tango": {
+      "map": "SCCA_R04",
+      "tier": 3,
+      "faf_map": "SCCA_Coop_R04"
+    },
+    "Unlock": {
+      "map": "SCCA_R05",
+      "tier": 3,
+      "faf_map": "SCCA_Coop_R05"
+    },
+    "Freedom": {
+      "map": "SCCA_R06",
+      "tier": 4,
+      "faf_map": "SCCA_Coop_R06"
+    }
+  }
+}
