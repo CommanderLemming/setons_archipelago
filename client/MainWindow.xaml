@@ -379,9 +379,7 @@
                 <Grid Background="#FF0F2037">
                     <colorpicker:PortableColorPicker x:Name="ColorPick" ColorState="{Binding ColorState, ElementName=main, Mode=TwoWay}" Margin="283,14,0,0" Height="64" ColorChanged="SaveChangedColor" FontSize="11" Width="118" HorizontalAlignment="Left" VerticalAlignment="Top"/>
                     <Label Content="Player color" Margin="17,-1,0,0" Height="72" FontSize="48" Foreground="#FF71EFFF" Width="260" HorizontalAlignment="Left" VerticalAlignment="Top"/>
-                    <Label Content="Data folder" Margin="17,82,0,0" Height="72" FontSize="48" Foreground="#FF71EFFF" Width="260" HorizontalAlignment="Left" VerticalAlignment="Top"/>
-                    <Label Content="Maps and mods folder" Margin="17,243,0,0" Height="72" FontSize="48" Foreground="#FF71EFFF" Width="506" HorizontalAlignment="Left" VerticalAlignment="Top"/>
-                    <TextBox x:Name="SettingDataFolder" Margin="17,169,0,0" TextWrapping="Wrap" Foreground="#FF71EFFF" Background="#FF232F92" Padding="5,0,0,0" TextChanged="SaveChangedColor" Height="66" VerticalAlignment="Top" HorizontalAlignment="Left" Width="1515"/>
+                    <Label Content="FAF maps and mods folder (blank = read from FAF)" Margin="17,243,0,0" Height="72" FontSize="48" Foreground="#FF71EFFF" Width="1400" HorizontalAlignment="Left" VerticalAlignment="Top"/>
                     <TextBox x:Name="SettingMapFolder" Margin="17,336,0,0" TextWrapping="Wrap" Foreground="#FF71EFFF" Background="#FF232F92" Padding="5,0,0,0" TextChanged="SaveChangedColor" HorizontalAlignment="Left" Width="1519" Height="66" VerticalAlignment="Top"/>
                 </Grid>
             </TabItem>

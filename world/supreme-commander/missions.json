@@ -1,0 +1,442 @@
+{
+  "missions": [
+    {
+      "map": "scca_coop_r01",
+      "version": "0020",
+      "objectives": [
+        {
+          "key": "M1P2",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Build Three Mass Extractors"
+        },
+        {
+          "key": "M1P1",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Build Three Power Generators"
+        },
+        {
+          "key": "M2P1",
+          "phase": "M2",
+          "kind": "primary",
+          "title": "Build an Air Factory"
+        },
+        {
+          "key": "M3P1",
+          "phase": "M3",
+          "kind": "primary",
+          "title": "Build Bombers"
+        },
+        {
+          "key": "M4P1",
+          "phase": "M4",
+          "kind": "primary",
+          "title": "Defeat the UEF Patrols"
+        },
+        {
+          "key": "M4P2",
+          "phase": "M4",
+          "kind": "primary",
+          "title": "Capture the UEF Radar"
+        },
+        {
+          "key": "M5P1",
+          "phase": "M5",
+          "kind": "primary",
+          "title": "Destroy the UEF Mass Refineries"
+        },
+        {
+          "key": "M6P1",
+          "phase": "M6",
+          "kind": "primary",
+          "title": "Defeat UEF Outer Defenses"
+        },
+        {
+          "key": "M6P2",
+          "phase": "M6",
+          "kind": "primary",
+          "title": "Defeat the UEF Patrols"
+        },
+        {
+          "key": "M7P1",
+          "phase": "M7",
+          "kind": "primary",
+          "title": "Defeat Symbiont Guards"
+        },
+        {
+          "key": "M7P2",
+          "phase": "M7",
+          "kind": "primary",
+          "title": "Destroy the UEF Base"
+        },
+        {
+          "key": "M8P1",
+          "phase": "M8",
+          "kind": "primary",
+          "title": "Defeat the Aeon Commander"
+        },
+        {
+          "key": "WIN",
+          "phase": "WIN",
+          "kind": "complete",
+          "title": "Mission Complete"
+        }
+      ]
+    },
+    {
+      "map": "scca_coop_r02",
+      "version": "0021",
+      "objectives": [
+        {
+          "key": "M1P1",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Clear Village of Aeon Units"
+        },
+        {
+          "key": "M1P6",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Guard the First Piece of Seraphim Tech"
+        },
+        {
+          "key": "M1P2",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Destroy Temple to Find Tech"
+        },
+        {
+          "key": "M1P3",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Search Surrounding Temples for More Tech"
+        },
+        {
+          "key": "M1P4",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Defeat Aeon Reinforcements"
+        },
+        {
+          "key": "M1P7",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Guard the Second Piece of Seraphim Tech"
+        },
+        {
+          "key": "M1P5",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Defeat Aeon Assault"
+        },
+        {
+          "key": "M2P1",
+          "phase": "M2",
+          "kind": "primary",
+          "title": "Destroy Eastern Aeon Base and Recover Its Tech"
+        },
+        {
+          "key": "M2P2",
+          "phase": "M2",
+          "kind": "primary",
+          "title": "Destroy Southern Aeon Base"
+        },
+        {
+          "key": "M2P3",
+          "phase": "M2",
+          "kind": "primary",
+          "title": "Guard the Third Piece of Seraphim Tech"
+        },
+        {
+          "key": "M3P1",
+          "phase": "M3",
+          "kind": "primary",
+          "title": "Defeat Mach"
+        },
+        {
+          "key": "M3S1",
+          "phase": "M3",
+          "kind": "secondary",
+          "title": "Defeat the Aeon Commander"
+        },
+        {
+          "key": "M3P2",
+          "phase": "M3",
+          "kind": "primary",
+          "title": "Move Your Commander to the Gate"
+        },
+        {
+          "key": "WIN",
+          "phase": "WIN",
+          "kind": "complete",
+          "title": "Mission Complete"
+        }
+      ]
+    },
+    {
+      "map": "scca_coop_r03",
+      "version": "0021",
+      "objectives": [
+        {
+          "key": "M1P5",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Defend the Quantum Gate"
+        },
+        {
+          "key": "M1P2",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Defeat Western UEF Base"
+        },
+        {
+          "key": "M1P3",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Defeat Northwestern UEF Base"
+        },
+        {
+          "key": "M1P4",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Defeat Northeastern UEF Base"
+        },
+        {
+          "key": "M2P1",
+          "phase": "M2",
+          "kind": "primary",
+          "title": "Defeat UEF Artillery Positions"
+        },
+        {
+          "key": "M2P2",
+          "phase": "M2",
+          "kind": "primary",
+          "title": "Defeat UEF Cruiser"
+        },
+        {
+          "key": "M2P3",
+          "phase": "M2",
+          "kind": "primary",
+          "title": "Escort Brackman's Convoy"
+        },
+        {
+          "key": "M2S1",
+          "phase": "M2",
+          "kind": "secondary",
+          "title": "All Trucks Make it to the Gate"
+        },
+        {
+          "key": "M3P1",
+          "phase": "M3",
+          "kind": "primary",
+          "title": "Destroy the UEF Commander"
+        },
+        {
+          "key": "M3H1",
+          "phase": "M3",
+          "kind": "hidden",
+          "title": "Hidden Research Base Found"
+        },
+        {
+          "key": "WIN",
+          "phase": "WIN",
+          "kind": "complete",
+          "title": "Mission Complete"
+        }
+      ]
+    },
+    {
+      "map": "scca_coop_r04",
+      "version": "0021",
+      "objectives": [
+        {
+          "key": "M1P1",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Defeat the Aeon Commander"
+        },
+        {
+          "key": "M1P2",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Recapture the Network Node"
+        },
+        {
+          "key": "M1B1",
+          "phase": "M1",
+          "kind": "bonus",
+          "title": "Overdrive"
+        },
+        {
+          "key": "M2P1",
+          "phase": "M2",
+          "kind": "primary",
+          "title": "Save the Network Node"
+        },
+        {
+          "key": "M2S1",
+          "phase": "M2",
+          "kind": "secondary",
+          "title": "Save Civilian Buildings"
+        },
+        {
+          "key": "M2B1",
+          "phase": "M2",
+          "kind": "bonus",
+          "title": "Protector"
+        },
+        {
+          "key": "M2P2",
+          "phase": "M2",
+          "kind": "primary",
+          "title": "Defend the Node Against Aeon Attacks"
+        },
+        {
+          "key": "M3P1",
+          "phase": "M3",
+          "kind": "primary",
+          "title": "Capture the Northwest Node"
+        },
+        {
+          "key": "M3P2",
+          "phase": "M3",
+          "kind": "primary",
+          "title": "Capture the Northeast Node"
+        },
+        {
+          "key": "M3P4",
+          "phase": "M3",
+          "kind": "primary",
+          "title": "Do Not Attack the Aeon Base at the Mainframe"
+        },
+        {
+          "key": "M3P3",
+          "phase": "M3",
+          "kind": "primary",
+          "title": "Defeat the Aeon Commander"
+        },
+        {
+          "key": "WIN",
+          "phase": "WIN",
+          "kind": "complete",
+          "title": "Mission Complete"
+        }
+      ]
+    },
+    {
+      "map": "scca_coop_r05",
+      "version": "0023",
+      "objectives": [
+        {
+          "key": "M1P1",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Destroy UEF Power Generators"
+        },
+        {
+          "key": "M2P1",
+          "phase": "M2",
+          "kind": "primary",
+          "title": "Destroy Omni-Sensors"
+        },
+        {
+          "key": "M2S1",
+          "phase": "M2",
+          "kind": "primary",
+          "title": "Destroy the UEF Naval Base"
+        },
+        {
+          "key": "M2P2",
+          "phase": "M2",
+          "kind": "primary",
+          "title": "Reach Hex5 with Your Commander"
+        },
+        {
+          "key": "M2P3",
+          "phase": "M2",
+          "kind": "primary",
+          "title": "Defeat UEF Gunship Assault"
+        },
+        {
+          "key": "M3P1",
+          "phase": "M3",
+          "kind": "primary",
+          "title": "Defeat UEF Commander"
+        },
+        {
+          "key": "M3S1",
+          "phase": "M3",
+          "kind": "secondary",
+          "title": "Infect UEF Air Staging Facility"
+        },
+        {
+          "key": "M3H1",
+          "phase": "M3",
+          "kind": "hidden",
+          "title": "Hex5 Killed"
+        },
+        {
+          "key": "WIN",
+          "phase": "WIN",
+          "kind": "complete",
+          "title": "Mission Complete"
+        }
+      ]
+    },
+    {
+      "map": "scca_coop_r06",
+      "version": "0023",
+      "objectives": [
+        {
+          "key": "M1P1",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Destroy the CZAR"
+        },
+        {
+          "key": "M2S1",
+          "phase": "M2",
+          "kind": "secondary",
+          "title": "The Star Wars Project"
+        },
+        {
+          "key": "M2P1",
+          "phase": "M2",
+          "kind": "primary",
+          "title": "Build a Quantum Gate"
+        },
+        {
+          "key": "M2P2",
+          "phase": "M2",
+          "kind": "primary",
+          "title": "Download the Quantum Virus"
+        },
+        {
+          "key": "M2P3",
+          "phase": "M2",
+          "kind": "primary",
+          "title": "Capture Black Sun Control Center"
+        },
+        {
+          "key": "M3P1",
+          "phase": "M3",
+          "kind": "primary",
+          "title": "Capture Black Sun"
+        },
+        {
+          "key": "M3P2",
+          "phase": "M3",
+          "kind": "primary",
+          "title": "Fire Black Sun"
+        },
+        {
+          "key": "WIN",
+          "phase": "WIN",
+          "kind": "complete",
+          "title": "Mission Complete"
+        }
+      ]
+    }
+  ]
+}

@@ -1,33 +1,26 @@
-﻿using Archipelago.MultiClient.Net;
+﻿// SupComAP client: connects to the Archipelago server, tells the SupComAP FAF mod what the
+// player has unlocked, and turns the mod's log lines into location checks.
+// Based on original work by Qsfff.
+using Archipelago.MultiClient.Net;
 using Archipelago.MultiClient.Net.Enums;
 using Archipelago.MultiClient.Net.MessageLog.Messages;
 using Archipelago.MultiClient.Net.Models;
-using ColorPicker;
-using ColorPicker.Models;
 using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
-using OfficeOpenXml;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
-using System.Security.Cryptography;
+using System.Text;
+using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-//using System.Windows.Shapes;
 using System.Windows.Threading;
 using Color = System.Windows.Media.Color;
-//using static System.Net.WebRequestMethods;
-//using Path = System.IO.Path;
 
 namespace SupComClient
 {
-    /// <summary>
-    /// Interaction logic for MainWindow.xaml
-    /// </summary>
     public partial class MainWindow : Window
     {
         List<string> UnsentMessages = new List<string>();
@@ -38,38 +31,40 @@ namespace SupComClient
         Dictionary<(string, int), Button> ADATA = new Dictionary<(string, int), Button>();
         List<LevelData> LDATA = new List<LevelData>();
 
-        bool GameActive = false;
         Dictionary<string, object> daT;
         DispatcherTimer updTimer = new DispatcherTimer();
         DispatcherTimer updTimer2 = new DispatcherTimer();
 
-        Dictionary<(string, int), (string, int)> finalRegiontoLevelName = new Dictionary<(string, int), (string, int)>();
-        Dictionary<string, string> LevelToID = new Dictionary<string, string>();
-        Dictionary<(string, int), long> LocationLogToId = new Dictionary<(string, int), long>();
-        Dictionary<long, (string, int)> IdToLocation = new Dictionary<long, (string, int)>();
+        // Level name ("Liberation") -> level data from SupComAP.json
+        Dictionary<string, LevelEntry> Levels = new Dictionary<string, LevelEntry>();
+        // FAF map key ("scca_coop_r01") -> objective key ("M1P2", "WIN") -> index in missions.json
+        Dictionary<string, Dictionary<string, int>> ObjectiveIndex = new Dictionary<string, Dictionary<string, int>>();
         Dictionary<string, string> ACU_Upgrades = new Dictionary<string, string>();
-        List<string> Unlocked_Upgrades = new List<string>();
         Dictionary<string, string> Units = new Dictionary<string, string>();
+        List<string> Unlocked_Upgrades = new List<string>();
         List<string> Unlocked_Units = new List<string>();
 
         ArchipelagoSession TheSession;
-        Process proc;
         bool initialised = false;
-        string CurrentMap = "";
         static readonly string AppDir = AppContext.BaseDirectory;
-        string binFolder = "";
-        string mapmodFolder = "";
-        string logfile = "C:\\LOG\\ap.log";
+        static readonly string BundledMod = Path.Combine(AppDir, "mod", "SupComAP");
+        // FAF tells the game to log to %APPDATA%\Forged Alliance Forever\logs\game_<id>.log
+        static readonly string FafLogFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Forged Alliance Forever", "logs");
+        static readonly string FafPathFile = @"C:\ProgramData\FAForever\fa_path.lua";
         string SettingsSaved = Path.Combine(AppDir, "Settings.json");
-        //string FAinstallFolder = "X:\\Programs\\Steam\\steamapps\\common\\Supreme Commander Forged Alliance\\";
-        string mapname = "SCCA_R01";
-        int faction = 1;
+
+        // The mission the player picked last; written to ap_state.lua for the mod.
+        LevelData? CurrentLevel;
+        string lastStateBody = "";
+        // Identifies this multiworld slot in the game log, so old logs from other seeds are ignored.
+        string SeedTag = "";
+        HashSet<string> reportedUnknown = new HashSet<string>();
+
         public MainWindow()
         {
             InitializeComponent();
             CheckDefaultOptions();
-            ReadExcel();
-            DeleteOldShit();
+            ReadData();
             updTimer.Interval = new TimeSpan(0, 0, 1);
             updTimer.Tick += UpdTimer_TickShort;
             updTimer2.Interval = new TimeSpan(0, 0, 30);
@@ -77,61 +72,253 @@ namespace SupComClient
             initialised = true;
         }
 
-        void ApplyFolderSettings()
+        #region data
+
+        void ReadData()
         {
-            binFolder = SettingDataFolder.Text.Trim().TrimEnd('\\', '/');
-            mapmodFolder = SettingMapFolder.Text.Trim().TrimEnd('\\', '/');
-        }
-        void ReceiveLocations()
-        {
-            //Get list of checked locations
-            List<long> locationsChecked = new List<long>();
-            for (int i = 0; i < TheSession.Locations.AllLocationsChecked.Count; i++)
+            string dataPath = Path.Combine(AppDir, "SupComAP.json");
+            ClientData Data = JsonConvert.DeserializeObject<ClientData>(File.ReadAllText(dataPath))
+                ?? throw new InvalidDataException("Could not read " + dataPath);
+            foreach (FactionData fac in Data.Factions.Values)
             {
-                long tempLONG = TheSession.Locations.AllLocationsChecked[i];
-                string tempSTRING = tempLONG.ToString();
-                tempSTRING = tempSTRING.Remove(tempSTRING.Length - 2);
-                locationsChecked.Add(long.Parse(tempSTRING));
+                foreach (var unit in fac.Units) Units.Add(unit.Key, unit.Value);
+                foreach (var upgrade in fac.Upgrades) ACU_Upgrades.Add(upgrade.Key, upgrade.Value);
             }
-            //Get list of completed levels
-            List<(string, int)> LevelPair = new List<(string, int)>();
-            for (int i = 0; i < locationsChecked.Count; i++)
+            foreach (var level in Data.Levels) Levels.Add(level.Key, level.Value);
+
+            // Objectives are the AP locations; their order defines the location ids (see the apworld's data.py).
+            string missionsPath = Path.Combine(AppDir, "missions.json");
+            MissionsFile Missions = JsonConvert.DeserializeObject<MissionsFile>(File.ReadAllText(missionsPath))
+                ?? throw new InvalidDataException("Could not read " + missionsPath);
+            foreach (MissionData mission in Missions.Missions)
             {
-                (string, int) LocationPair = IdToLocation[locationsChecked[i]];
-                if (finalRegiontoLevelName.ContainsKey(LocationPair))
+                var index = new Dictionary<string, int>();
+                for (int i = 0; i < mission.Objectives.Count; i++) index[mission.Objectives[i].Key] = i;
+                ObjectiveIndex[mission.Map] = index;
+            }
+        }
+
+        // FAF map key for a level, e.g. "Liberation" -> "scca_coop_r01"
+        string MapKey(string level) => Levels[level].Faf_Map.ToLowerInvariant();
+
+        // Mission number used in location ids, e.g. "SCCA_R03" -> 3
+        int MissionNumber(string level) => int.Parse(Levels[level].Map.Substring(Levels[level].Map.Length - 2));
+
+        // 2 + faction(1) + mission(2) + objective index(2) + copy(2), e.g. 21010300. Matches data.py.
+        static long LocationId(int faction, int mission, int index, int copy) =>
+            long.Parse("2" + (faction + 1) + mission.ToString("00") + index.ToString("00") + copy.ToString("00"));
+
+        #endregion
+
+        #region game folder and mod
+
+        // The FAF vault (maps and mods) folder: the setting if it exists, else FAF's own config.
+        string VaultFolder()
+        {
+            string setting = SettingMapFolder.Text.Trim().TrimEnd('\\', '/');
+            if (setting != "" && Directory.Exists(setting)) return setting;
+            if (File.Exists(FafPathFile))
+            {
+                Match m = Regex.Match(File.ReadAllText(FafPathFile), "custom_vault_path\\s*=\\s*\"([^\"]+)\"");
+                if (m.Success && Directory.Exists(m.Groups[1].Value))
                 {
-                    LevelPair.Add(finalRegiontoLevelName[LocationPair]);
+                    return m.Groups[1].Value.Replace('/', '\\');
                 }
             }
-            //Mark levels as completed in BDATA
-            for (int i = 0; i < LevelPair.Count; i++)
+            return "";
+        }
+
+        string ModFolder() => Path.Combine(VaultFolder(), "mods", "SupComAP");
+
+        // Copies the bundled mod into FAF's mods folder (keeps the existing ap_state.lua).
+        bool InstallMod()
+        {
+            if (VaultFolder() == "")
             {
-                BDATA[ADATA[LevelPair[i]]].bSTATE = ButtonState.done;
+                Say("Can't find FAF's maps and mods folder. Set it on the Settings tab.");
+                return false;
             }
-            //Iterate on BDATA to mark levels as unfinished and change font color
+            if (!Directory.Exists(BundledMod))
+            {
+                Say("The client is missing its mod files: " + BundledMod);
+                return false;
+            }
+            try
+            {
+                CopyAll(new DirectoryInfo(BundledMod), new DirectoryInfo(ModFolder()));
+                return true;
+            }
+            catch (IOException ex)
+            {
+                Say("Couldn't update the SupComAP mod (is a game running?): " + ex.Message);
+                return Directory.Exists(ModFolder());
+            }
+        }
+
+        static void CopyAll(DirectoryInfo source, DirectoryInfo target)
+        {
+            Directory.CreateDirectory(target.FullName);
+            foreach (FileInfo fi in source.GetFiles())
+            {
+                if (fi.Name.Equals("ap_state.lua", StringComparison.OrdinalIgnoreCase)) continue;
+                fi.CopyTo(Path.Combine(target.FullName, fi.Name), true);
+            }
+            foreach (DirectoryInfo sub in source.GetDirectories())
+            {
+                CopyAll(sub, target.CreateSubdirectory(sub.Name));
+            }
+        }
+
+        // Writes ap_state.lua, which the mod reads at mission start and re-reads every 30 seconds.
+        void WriteState(bool force)
+        {
+            if (CurrentLevel == null || VaultFolder() == "") return;
+            string facName = CurrentLevel.faction switch { 0 => "UEF", 1 => "Cybran", 2 => "Aeon", _ => "Sera" };
+
+            StringBuilder body = new StringBuilder();
+            body.AppendLine("    Seed = '" + SeedTag + "',");
+            body.AppendLine("    Map = '" + MapKey(CurrentLevel.Name) + "',");
+            body.AppendLine("    Faction = " + CurrentLevel.faction + ",");
+            body.AppendLine("    Difficulty = " + daT["difficulty"] + ",");
+            body.AppendLine("    Color = { " + ColorPick.SelectedColor.R + ", " + ColorPick.SelectedColor.G + ", " + ColorPick.SelectedColor.B + " },");
+            body.AppendLine("    Units = {");
+            foreach (string unit in Unlocked_Units) body.AppendLine("        '" + Units[unit] + "',");
+            body.AppendLine("    },");
+            // Enhancements of the mission's faction that haven't been received yet stay locked.
+            body.AppendLine("    Enhancements = {");
+            foreach (var upgrade in ACU_Upgrades)
+            {
+                if (upgrade.Key.Contains(facName) && !Unlocked_Upgrades.Contains(upgrade.Key))
+                {
+                    body.AppendLine("        '" + upgrade.Value + "',");
+                }
+            }
+            body.AppendLine("    },");
+
+            string bodyText = body.ToString();
+            if (!force && bodyText == lastStateBody) return;
+            lastStateBody = bodyText;
+
+            string text = "-- Written by the SupComAP client; it is overwritten while you play." + Environment.NewLine
+                        + "State = {" + Environment.NewLine
+                        + "    Seq = " + DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "," + Environment.NewLine
+                        + bodyText + "}" + Environment.NewLine;
+            try
+            {
+                Directory.CreateDirectory(ModFolder());
+                File.WriteAllText(Path.Combine(ModFolder(), "ap_state.lua"), text);
+            }
+            catch (IOException ex)
+            {
+                Say("Couldn't write the mission state: " + ex.Message);
+            }
+        }
+
+        #endregion
+
+        #region checks from the game log
+
+        static string ReadShared(string path)
+        {
+            using FileStream fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            using StreamReader reader = new StreamReader(fs);
+            return reader.ReadToEnd();
+        }
+
+        // Scans recent FAF game logs for the mod's APLOG lines:
+        //   APLOG-START <map> <faction> <seed tag>   APLOG-OBJ <map> <key> <title>   APLOG-WIN <map>
+        // and sends the matching location checks (the server ignores duplicates). Only lines after a
+        // START with this slot's seed tag count.
+        void SendLocationsFromLogs()
+        {
+            if (!Directory.Exists(FafLogFolder)) return;
+            long copies = (long)daT["locamount"];
+            List<long> toSend = new List<long>();
+            foreach (FileInfo log in new DirectoryInfo(FafLogFolder).GetFiles("game_*.log"))
+            {
+                if (log.LastWriteTime < DateTime.Now.AddDays(-30)) continue;
+                Dictionary<string, int> factionByMap = new Dictionary<string, int>();
+                string text = ReadShared(log.FullName);
+                // Drop a last line that is still being written.
+                string[] lines = text.Split('\n');
+                int complete = text.EndsWith("\n") ? lines.Length : lines.Length - 1;
+                for (int li = 0; li < complete; li++)
+                {
+                    string rawLine = lines[li];
+                    int at = rawLine.IndexOf("APLOG-", StringComparison.Ordinal);
+                    if (at < 0) continue;
+                    string[] parts = rawLine.Substring(at + 6).TrimEnd('\r').Split(' ', 4);
+                    if (parts.Length < 2) continue;
+                    string kind = parts[0], map = parts[1];
+                    if (kind == "START")
+                    {
+                        string[] start = rawLine.Substring(at + 6).TrimEnd('\r').Split(' ');
+                        if (start.Length >= 4 && start[3] == SeedTag && int.TryParse(start[2], out int fac)) factionByMap[map] = fac;
+                        else factionByMap.Remove(map);
+                        continue;
+                    }
+                    string? key = kind == "WIN" ? "WIN" : kind == "OBJ" && parts.Length >= 3 ? parts[2] : null;
+                    if (key == null || !factionByMap.TryGetValue(map, out int faction)) continue;
+
+                    string? level = Levels.FirstOrDefault(l => MapKey(l.Key) == map).Key;
+                    if (level == null || !ObjectiveIndex.TryGetValue(map, out var index) || !index.TryGetValue(key, out int objective))
+                    {
+                        if (reportedUnknown.Add(map + " " + key))
+                        {
+                            Say("Unknown objective from the game: " + map + " " + key + (parts.Length > 3 ? " (" + parts[3] + ")" : ""));
+                        }
+                        continue;
+                    }
+                    for (int copy = 0; copy < copies; copy++)
+                    {
+                        toSend.Add(LocationId(faction, MissionNumber(level), objective, copy));
+                    }
+                }
+            }
+            if (toSend.Count > 0)
+            {
+                TheSession.Locations.CompleteLocationChecks(toSend.Distinct().ToArray());
+            }
+        }
+
+        #endregion
+
+        #region tracking
+
+        // Marks levels done (their WIN location is checked) and unlocks their grid neighbours.
+        void ReceiveLocations()
+        {
+            HashSet<(string, int)> done = new HashSet<(string, int)>();
+            foreach (long id in TheSession.Locations.AllLocationsChecked)
+            {
+                string s = id.ToString();
+                if (s.Length != 8) continue;
+                int faction = s[1] - '1';
+                int mission = int.Parse(s.Substring(2, 2));
+                int objective = int.Parse(s.Substring(4, 2));
+                foreach (var level in Levels)
+                {
+                    if (MissionNumber(level.Key) == mission && ObjectiveIndex.TryGetValue(MapKey(level.Key), out var index)
+                        && index.TryGetValue("WIN", out int win) && win == objective)
+                    {
+                        done.Add((level.Key, faction));
+                    }
+                }
+            }
+            foreach (var key in done)
+            {
+                if (ADATA.TryGetValue(key, out Button? b)) BDATA[b].bSTATE = ButtonState.done;
+            }
             foreach (LevelData item in BDATA.Values)
             {
                 if (item.bSTATE == ButtonState.locked)
                 {
-                    (int, int) Pos = (item.PositionHorisontal, item.PositionVertical);
-                    foreach (LevelData item2 in BDATA.Values)
+                    foreach (LevelData other in BDATA.Values)
                     {
-                        if (item2.bSTATE == ButtonState.done)
-                        {
-                            (int, int) Pos2 = (item2.PositionHorisontal, item2.PositionVertical);
-                            if (Pos != Pos2 && Pos != (0, 0))
-                            {
-                                bool sosed1 = (item.PositionHorisontal != 0) && (item.PositionVertical == item2.PositionVertical) && (item.PositionHorisontal - 1 == item2.PositionHorisontal);
-                                bool sosed2 = (item.PositionVertical != 0) && (item.PositionHorisontal == item2.PositionHorisontal) && (item.PositionVertical - 1 == item2.PositionVertical);
-                                bool sosed3 = (item.PositionHorisontal != GridWidth - 1) && (item.PositionVertical == item2.PositionVertical) && (item.PositionHorisontal + 1 == item2.PositionHorisontal);
-                                bool sosed4 = (item.PositionVertical != GridHeight - 1) && (item.PositionHorisontal == item2.PositionHorisontal) && (item.PositionVertical + 1 == item2.PositionVertical);
-                                if (sosed1 || sosed2 || sosed3 || sosed4)
-                                {
-                                    item.bSTATE = ButtonState.unfinished;
-                                }
-                            }
-                        }
-
+                        if (other.bSTATE != ButtonState.done) continue;
+                        int dx = Math.Abs(item.PositionHorisontal - other.PositionHorisontal);
+                        int dy = Math.Abs(item.PositionVertical - other.PositionVertical);
+                        if (dx + dy == 1) item.bSTATE = ButtonState.unfinished;
                     }
                 }
                 if (item.bSTATE == ButtonState.done)
@@ -152,6 +339,17 @@ namespace SupComClient
                 }
             }
         }
+
+        void ReceiveItems()
+        {
+            foreach (ItemInfo item in TheSession.Items.AllItemsReceived)
+            {
+                string name = item.ItemName;
+                if (Units.ContainsKey(name) && !Unlocked_Units.Contains(name)) Unlocked_Units.Add(name);
+                else if (ACU_Upgrades.ContainsKey(name) && !Unlocked_Upgrades.Contains(name)) Unlocked_Upgrades.Add(name);
+            }
+        }
+
         private void UpdTimer_TickShort(object? sender, EventArgs e)
         {
             if (TheSession.Socket.Connected)
@@ -191,542 +389,117 @@ namespace SupComClient
                 #endregion
             }
         }
+
         private void UpdTimer_TickLong(object? sender, EventArgs e)
         {
-            if (TheSession.Socket.Connected)
-            {
-                #region receive
-
-                #region receive items
-                List<string> Recived = new List<string>();
-                for (int i = 0; i < TheSession.Items.AllItemsReceived.Count; i++)
-                {
-                    Recived.Add(TheSession.Items.AllItemsReceived[i].ItemName);
-                }
-                while (Recived.Count > 0)
-                {
-                    if (Units.ContainsKey(Recived[0]))
-                    {
-                        if (!Unlocked_Units.Contains(Recived[0]))
-                        {
-                            Unlocked_Units.Add(Recived[0]);
-                        }
-                        Recived.RemoveAt(0);
-                    }
-                    else if (ACU_Upgrades.ContainsKey(Recived[0]))
-                    {
-                        if (!Unlocked_Upgrades.Contains(Recived[0]))
-                        {
-                            Unlocked_Upgrades.Add(Recived[0]);
-                        }
-                        Recived.RemoveAt(0);
-                    }
-                    else
-                    {
-                        Recived.RemoveAt(0);
-                    }
-                }
-                #endregion
-
-                ReceiveLocations();
-
-                #endregion
-
-                #region send
-                if (GameActive)
-                {
-                    if (File.Exists(logfile))
-                    {
-                        #region send locations
-                        FileStream logFileStream = new FileStream(logfile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-                        StreamReader logFileReader = new StreamReader(logFileStream);
-                        string Log = logFileReader.ReadToEnd();
-                        List<string> Locations = new List<string>();
-                        while (Log.IndexOf("APLOG-") != -1)
-                        {
-                            int a = Log.IndexOf("APLOG-");
-                            Log = Log.Remove(0, Log.IndexOf("APLOG-") + 6);
-                            Locations.Add(Log.Substring(0, Log.IndexOf(Environment.NewLine)));
-                        }
-                        if (Locations.Count > 0)
-                        {
-                            long location_multiplier = (long)daT["locamount"];
-                            long[] locations_to_send = new long[Locations.Count * location_multiplier];
-                            List<long> locations_list = new List<long>();
-                            for (int i = 0; i < Locations.Count; i++)
-                            {
-                                for (int j = 0; j < location_multiplier; j++)
-                                {
-                                    string curLocST = LocationLogToId[(Locations[i], faction)].ToString();
-                                    if (j < 10)
-                                    {
-                                        curLocST += "0";
-                                    }
-                                    curLocST += j.ToString();
-                                    long curLoc = long.Parse(curLocST);
-                                    locations_list.Add(curLoc);
-                                }
-                            }
-                            for (int i = 0; i < locations_list.Count; i++)
-                            {
-                                locations_to_send[i] = locations_list[i];
-                            }
-                            TheSession.Locations.CompleteLocationChecks(locations_to_send);
-                        }
-                        #endregion
-
-                        #region send unlocked units
-                        string ThisMustBeUpdated = CurrentMap + "\\UnlockRestriction.Lua";
-                        string ThisIsUpdate = "local ScenarioFramework = import('/lua/scenarioframework.lua')" + Environment.NewLine + "Unlock = {}" + Environment.NewLine;
-                        for (int i = 0; i < Unlocked_Units.Count; i++)
-                        {
-                            ThisIsUpdate += "Unlock[" + (i + 1).ToString() + "] = categories." + Units[Unlocked_Units[i]] + Environment.NewLine;
-                        }
-                        ThisIsUpdate += "Elements = " + Unlocked_Units.Count + Environment.NewLine;
-                        #endregion
-
-                        #region send uef acu upgrades
-                        ThisIsUpdate += "function EnchanceUEF()" + Environment.NewLine + "ScenarioFramework.RestrictEnhancements({";
-                        int its = 0;
-                        foreach (var item in ACU_Upgrades)
-                        {
-                            if (item.Key.Contains("UEF") && !Unlocked_Upgrades.Contains(item.Key))
-                            {
-                                its++;
-                                ThisIsUpdate += "'" + item.Value + "'," + Environment.NewLine;
-                            }
-                        }
-                        if (its > 0)
-                        {
-                            ThisIsUpdate = ThisIsUpdate.Remove(ThisIsUpdate.LastIndexOf(","), 1);
-                        }
-                        ThisIsUpdate += "})" + Environment.NewLine + "end" + Environment.NewLine;
-                        #endregion
-
-                        #region send cybran acu upgrades
-                        its = 0;
-                        ThisIsUpdate += "function EnchanceCYB()" + Environment.NewLine + "ScenarioFramework.RestrictEnhancements({";
-                        foreach (var item in ACU_Upgrades)
-                        {
-                            if (item.Key.Contains("Cybran") && !Unlocked_Upgrades.Contains(item.Key))
-                            {
-                                its++;
-                                ThisIsUpdate += "'" + item.Value + "'," + Environment.NewLine;
-                            }
-                        }
-                        if (its > 0)
-                        {
-                            ThisIsUpdate = ThisIsUpdate.Remove(ThisIsUpdate.LastIndexOf(","), 1);
-                        }
-                        ThisIsUpdate += "})" + Environment.NewLine + "end" + Environment.NewLine;
-                        #endregion
-
-                        #region send aeon acu upgrades
-                        its = 0;
-                        ThisIsUpdate += "function EnchanceAEON()" + Environment.NewLine + "ScenarioFramework.RestrictEnhancements({";
-                        foreach (var item in ACU_Upgrades)
-                        {
-                            if (item.Key.Contains("Aeon") && !Unlocked_Upgrades.Contains(item.Key))
-                            {
-                                its++;
-                                ThisIsUpdate += "'" + item.Value + "'," + Environment.NewLine;
-                            }
-                        }
-                        if (its > 0)
-                        {
-                            ThisIsUpdate = ThisIsUpdate.Remove(ThisIsUpdate.LastIndexOf(","), 1);
-                        }
-                        ThisIsUpdate += "})" + Environment.NewLine + "end" + Environment.NewLine;
-                        #endregion
-
-                        #region send sera acu upgrades
-                        its = 0;
-                        ThisIsUpdate += "function EnchanceSERA()" + Environment.NewLine + "ScenarioFramework.RestrictEnhancements({";
-                        foreach (var item in ACU_Upgrades)
-                        {
-                            if (item.Key.Contains("Sera") && !Unlocked_Upgrades.Contains(item.Key))
-                            {
-                                its++;
-                                ThisIsUpdate += "'" + item.Value + "'," + Environment.NewLine;
-                            }
-                        }
-                        if (its > 0)
-                        {
-                            ThisIsUpdate = ThisIsUpdate.Remove(ThisIsUpdate.LastIndexOf(","), 1);
-                        }
-                        ThisIsUpdate += "})" + Environment.NewLine + "end" + Environment.NewLine;
-                        File.WriteAllText(ThisMustBeUpdated, ThisIsUpdate);
-                        #endregion
-                    }
-                }
-                #endregion
-            }
+            if (!TheSession.Socket.Connected) return;
+            ReceiveItems();
+            WriteState(false);
+            SendLocationsFromLogs();
+            ReceiveLocations();
         }
 
-        void OpenMission(string LevelName, string PlayerName, int faction, int difficulty)
+        #endregion
+
+        void Say(string message)
         {
-            ApplyFolderSettings();
-            string filename = Path.Combine(binFolder, "bin", "ForgedAlliance.exe");
-            if (!File.Exists(filename))
-            {
-                MessageBox.Items.Add("Can't find ForgedAlliance.exe at: " + filename + " (check the Data folder setting)");
-                MessageBox.Items.Refresh();
-                return;
-            }
-            #region copy
-            mapmodFolder = SettingMapFolder.Text;
-            binFolder = SettingDataFolder.Text;
-            Directory.CreateDirectory("C:\\LOG");
-
-            File.Copy("init_coop_spec.lua", binFolder + "\\bin\\" + "init_coop_spec.lua");
-            string newLocation = mapmodFolder + "\\maps\\" + mapname + "\\";
-            CurrentMap = newLocation;
-            #endregion
-
-            #region deploy
-            (MapData, List<string>, List<string>) levelInfo = SupComMaps.Info(mapname);
-            Directory.CreateDirectory(newLocation);
-            File.WriteAllBytes(newLocation + levelInfo.Item1.MapName + ".scmap", SupComMaps.crafting(levelInfo.Item1).ToArray());
-            for (int i = 0; i < levelInfo.Item2.Count; i++)
-            {
-                File.WriteAllText(newLocation + levelInfo.Item2[i], levelInfo.Item3[i]);
-            }
-            #endregion
-
-            #region properties
-            string LuaInput = mapmodFolder + "\\maps\\" + mapname + "\\Variables.lua";
-            string InputData = "Red = " + ColorPick.SelectedColor.R + Environment.NewLine + "Green = " + ColorPick.SelectedColor.G + Environment.NewLine + "Blue = " + ColorPick.SelectedColor.B + Environment.NewLine + "Name = '" + PlayerName + "'" + Environment.NewLine + "Faction = " + faction + Environment.NewLine;
-            File.WriteAllText(LuaInput, InputData);
-            #endregion
-
-            #region launch
-            string cparams = "/init init_coop_spec.lua /diff " + difficulty.ToString() + " /EnableDiskWatch /log " + logfile + " /map " + mapname;
-            proc = new Process();
-            proc.StartInfo.FileName = filename;
-            proc.StartInfo.Arguments = cparams;
-            proc.EnableRaisingEvents = true;
-            proc.Exited += new EventHandler(SupComExit);
-            proc.Start();
-            GameActive = true;
-            #endregion
-
-
+            MessageBox.Items.Add(message);
+            MessageBox.Items.Refresh();
         }
-        void ReadExcel()
-        {
-            ExcelPackage.License.SetNonCommercialPersonal("l.txt");
-            int CI = new int(), CL = new int(), AI = new int(), AL = new int(), UI = new int(), UL = new int(), SI = new int(), SL = new int(), filler = new int(), Levels = new int();
-            ExcelPackage Data = new ExcelPackage(new FileInfo(Path.Combine(AppDir, "SupComAP.xlsx")));
-            for (int i = 0; i < Data.Workbook.Worksheets.Count; i++)
-            {
-                int temp = i;
-                switch (Data.Workbook.Worksheets[i].Name)
-                {
-                    case "Cybran Items":
-                        CI = temp;
-                        break;
-                    case "Cybran Locations":
-                        CL = temp;
-                        break;
-                    case "Aeon Items":
-                        AI = temp;
-                        break;
-                    case "Aeon Locations":
-                        AL = temp;
-                        break;
-                    case "UEF Items":
-                        UI = temp;
-                        break;
-                    case "UEF Locations":
-                        UL = temp;
-                        break;
-                    case "Sera Items":
-                        SI = temp;
-                        break;
-                    case "FA Locations":
-                        SL = temp;
-                        break;
-                    case "Filler Items":
-                        filler = temp;
-                        break;
-                    case "Levels":
-                        Levels = temp;
-                        break;
-                    default:
-                        break;
-                }
-            }
 
-            ExcelWorksheet CybIt = Data.Workbook.Worksheets[CI];
-            ExcelWorksheet UEFIt = Data.Workbook.Worksheets[UI];
-            ExcelWorksheet AeonIt = Data.Workbook.Worksheets[AI];
-            ExcelWorksheet SeraIt = Data.Workbook.Worksheets[SI];
-            ExcelWorksheet FillerIt = Data.Workbook.Worksheets[filler];
-            ExcelWorksheet CybLoc = Data.Workbook.Worksheets[CL];
-            ExcelWorksheet AeonLoc = Data.Workbook.Worksheets[AL];
-            ExcelWorksheet UEFLoc = Data.Workbook.Worksheets[UL];
-            ExcelWorksheet FALoc = Data.Workbook.Worksheets[SL];
-            ExcelWorksheet LVLs = Data.Workbook.Worksheets[Levels];
-
-            //Read uef items
-            for (int i = 1; i < 100; i++)
-            {
-                if (UEFIt.Cells[i, 3].GetCellValue<string>() != null)
-                {
-                    Units.Add(UEFIt.Cells[i, 3].GetCellValue<string>(), UEFIt.Cells[i, 4].GetCellValue<string>());
-                }
-            }
-            //Read uef upgrades
-            for (int i = 1; i < 100; i++)
-            {
-                if (UEFIt.Cells[i, 6].GetCellValue<string>() != null)
-                {
-                    ACU_Upgrades.Add(UEFIt.Cells[i, 6].GetCellValue<string>(), UEFIt.Cells[i, 7].GetCellValue<string>());
-                }
-            }
-            //Read cybran items
-            for (int i = 1; i < 100; i++)
-            {
-                if (CybIt.Cells[i, 3].GetCellValue<string>() != null)
-                {
-                    Units.Add(CybIt.Cells[i, 3].GetCellValue<string>(), CybIt.Cells[i, 4].GetCellValue<string>());
-                }
-            }
-            //Read cybran upgrades
-            for (int i = 1; i < 100; i++)
-            {
-                if (CybIt.Cells[i, 6].GetCellValue<string>() != null)
-                {
-                    ACU_Upgrades.Add(CybIt.Cells[i, 6].GetCellValue<string>(), CybIt.Cells[i, 7].GetCellValue<string>());
-                }
-            }
-            //Read aeon items
-            for (int i = 1; i < 100; i++)
-            {
-                if (AeonIt.Cells[i, 3].GetCellValue<string>() != null)
-                {
-                    Units.Add(AeonIt.Cells[i, 3].GetCellValue<string>(), AeonIt.Cells[i, 4].GetCellValue<string>());
-                }
-            }
-            //Read aeon upgrades
-            for (int i = 1; i < 100; i++)
-            {
-                if (AeonIt.Cells[i, 6].GetCellValue<string>() != null)
-                {
-                    ACU_Upgrades.Add(AeonIt.Cells[i, 6].GetCellValue<string>(), AeonIt.Cells[i, 7].GetCellValue<string>());
-                }
-            }
-            //Read sera items
-            for (int i = 1; i < 100; i++)
-            {
-                if (SeraIt.Cells[i, 3].GetCellValue<string>() != null)
-                {
-                    Units.Add(SeraIt.Cells[i, 3].GetCellValue<string>(), SeraIt.Cells[i, 4].GetCellValue<string>());
-                }
-            }
-            //Read sera upgrades
-            for (int i = 1; i < 100; i++)
-            {
-                if (SeraIt.Cells[i, 6].GetCellValue<string>() != null)
-                {
-                    ACU_Upgrades.Add(SeraIt.Cells[i, 6].GetCellValue<string>(), SeraIt.Cells[i, 7].GetCellValue<string>());
-                }
-            }
-
-            //Read cybran locations
-            List<string> CybranLocations = new List<string>();
-            for (int i = 2; i < 100; i++)
-            {
-                if (CybLoc.Cells[i, 1].GetCellValue<string>() != null)
-                {
-                    CybranLocations.Add(CybLoc.Cells[i, 1].GetCellValue<string>());
-                }
-            }
-            //Read levels
-            for (int i = 2; i < 100; i++)
-            {
-                if (LVLs.Cells[i, 1].GetCellValue<string>() != null)
-                {
-                    LevelToID.Add(LVLs.Cells[i, 1].GetCellValue<string>(), LVLs.Cells[i, 2].GetCellValue<string>());
-                }
-            }
-            //Write cybran locations
-            for (int facID = 0; facID < 4; facID++)
-            {
-                int mission = 1;
-                int localID = 0;
-                for (int i = 0; i < CybranLocations.Count; i++)
-                {
-                    if (CybranLocations[i] == "-")
-                    {
-                        mission += 1;
-                        localID = 0;
-                    }
-                    else
-                    {
-                        if (i == CybranLocations.Count - 1 || CybranLocations[i + 1] == "-")
-                        {
-                            string location = CybranLocations[i];
-                            string LevelName = CybranLocations[i].Substring(0, CybranLocations[i].IndexOf(":"));
-                            finalRegiontoLevelName.Add((location, facID), (LevelName, facID));
-                        }
-                        string id = "2" + (facID + 1).ToString();
-                        if (mission < 10)
-                        {
-                            id += "0";
-                        }
-                        id += mission.ToString();
-                        if (localID < 10)
-                        {
-                            id += "0";
-                        }
-                        id += localID.ToString();
-                        LocationLogToId.Add((CybLoc.Cells[i + 2, 2].GetCellValue<string>(), facID), int.Parse(id));
-                        IdToLocation.Add(int.Parse(id), (CybranLocations[i], facID));
-                        localID += 1;
-                    }
-
-                }
-            }
-
-        }
         private void OpenM1(object sender, RoutedEventArgs e)
         {
-            DeleteOldShit();
-            if (TheSession.Socket.Connected)
-            {
-                Button abut = (Button)sender;
-                if (!(BDATA[abut].bSTATE == ButtonState.locked))
-                {
-                    mapname = BDATA[abut].LevelID;
-                    faction = BDATA[abut].faction;
-                    OpenMission(mapname, TheSession.Players.ActivePlayer.Name, faction, int.Parse(daT["difficulty"].ToString()));
-                }
-            }
+            if (!TheSession.Socket.Connected) return;
+            LevelData level = BDATA[(Button)sender];
+            if (level.bSTATE == ButtonState.locked) return;
+            if (!InstallMod()) return;
+            ReceiveItems();
+            CurrentLevel = level;
+            WriteState(true);
+            Say("Ready: " + level.Name + " as " + (level.faction switch { 0 => "UEF", 1 => "Cybran", 2 => "Aeon", _ => "Seraphim" })
+                + ". In the FAF client, host the co-op mission " + Levels[level.Name].Faf_Map
+                + " alone, enable the \"SupComAP (Archipelago)\" mod (Mods button) and start the game.");
         }
+
+        #region settings
+
         void CheckDefaultOptions()
         {
+            SettingsData setData;
             if (File.Exists(SettingsSaved))
             {
-                string jsonSt = File.ReadAllText(SettingsSaved);
-                SettingsData setData = JsonConvert.DeserializeObject<SettingsData>(jsonSt);
-                ColorPick.SelectedColor = setData.PlayerColor;
-                ServerName.Text = setData.ServerName;
-                ServerNumbers.Text = setData.ServerNumbers;
-                SlotName.Text = setData.PlayerName;
-                ServerPassword.Text = setData.password;
-                SettingDataFolder.Text = setData.DataFolder;
-                SettingMapFolder.Text = setData.MapModFolder;
+                setData = JsonConvert.DeserializeObject<SettingsData>(File.ReadAllText(SettingsSaved)) ?? new SettingsData();
             }
             else
             {
-                Color a = new Color();
-                a.R = 255;
-                a.G = 255;
-                a.B = 0;
-                a.A = 255;
-                SettingsData setData = new SettingsData();
-                setData.PlayerColor = a;
-                setData.ServerName = "archipelago.gg";
-                setData.ServerNumbers = "38281";
-                setData.PlayerName = "SupCom";
-                setData.password = "";
-                setData.DataFolder = "X:\\Games\\IG\\FAF Client\\Data";
-                setData.MapModFolder = "X:\\Games\\IG\\FAF Client\\MapMods";
-                string jsonSt = JsonConvert.SerializeObject(setData);
-                File.WriteAllText(SettingsSaved, jsonSt);
-                ColorPick.SelectedColor = a;
-                ServerName.Text = setData.ServerName;
-                ServerNumbers.Text = setData.ServerNumbers;
-                SlotName.Text = setData.PlayerName;
-                ServerPassword.Text = setData.password;
-                SettingDataFolder.Text = setData.DataFolder;
-                SettingMapFolder.Text = setData.MapModFolder;
+                setData = new SettingsData
+                {
+                    PlayerColor = Color.FromArgb(255, 255, 255, 0),
+                    ServerName = "archipelago.gg",
+                    ServerNumbers = "38281",
+                    PlayerName = "SupCom",
+                    password = "",
+                    MapModFolder = "",
+                };
+                File.WriteAllText(SettingsSaved, JsonConvert.SerializeObject(setData));
             }
-            ApplyFolderSettings();
+            ColorPick.SelectedColor = setData.PlayerColor;
+            ServerName.Text = setData.ServerName;
+            ServerNumbers.Text = setData.ServerNumbers;
+            SlotName.Text = setData.PlayerName;
+            ServerPassword.Text = setData.password;
+            SettingMapFolder.Text = setData.MapModFolder;
         }
-        private void SupComExit(object sender, System.EventArgs e)
-        {
-            //Delete init
-            File.Delete(binFolder + "\\bin\\" + "init_coop_spec.lua");
-            //Delete map
-            string source = mapmodFolder + "\\maps\\" + mapname + "\\";
-            Directory.Delete(source, true);
-            GameActive = false;
-        }
-        public static void Copy(string sourceDirectory, string targetDirectory)
-        {
-            DirectoryInfo diSource = new DirectoryInfo(sourceDirectory);
-            DirectoryInfo diTarget = new DirectoryInfo(targetDirectory);
 
-            CopyAll(diSource, diTarget);
-        }
-        public static void CopyAll(DirectoryInfo source, DirectoryInfo target)
-        {
-            Directory.CreateDirectory(target.FullName);
-
-            // Copy each file into the new directory.
-            foreach (FileInfo fi in source.GetFiles())
-            {
-                Console.WriteLine(@"Copying {0}\{1}", target.FullName, fi.Name);
-                fi.CopyTo(Path.Combine(target.FullName, fi.Name), true);
-            }
-
-            // Copy each subdirectory using recursion.
-            foreach (DirectoryInfo diSourceSubDir in source.GetDirectories())
-            {
-                DirectoryInfo nextTargetSubDir =
-                    target.CreateSubdirectory(diSourceSubDir.Name);
-                CopyAll(diSourceSubDir, nextTargetSubDir);
-            }
-        }
         private void SaveChangedColor(object sender, RoutedEventArgs e)
         {
             SaveSettings();
         }
-        void SaveSettings()
-        {
-            if (initialised)
-            {
-                SettingsData setData = new SettingsData();
-                setData.PlayerColor = ColorPick.SelectedColor;
-                setData.ServerName = ServerName.Text;
-                setData.ServerNumbers = ServerNumbers.Text;
-                setData.PlayerName = SlotName.Text;
-                setData.password = ServerPassword.Text;
-                setData.DataFolder = SettingDataFolder.Text;
-                setData.MapModFolder = SettingMapFolder.Text;
-                string jsonSt = JsonConvert.SerializeObject(setData);
-                File.WriteAllText(SettingsSaved, jsonSt);
-            }
-        }
+
         private void SaveChangedColor(object sender, TextChangedEventArgs e)
         {
             SaveSettings();
         }
+
+        void SaveSettings()
+        {
+            if (!initialised) return;
+            SettingsData setData = new SettingsData
+            {
+                PlayerColor = ColorPick.SelectedColor,
+                ServerName = ServerName.Text,
+                ServerNumbers = ServerNumbers.Text,
+                PlayerName = SlotName.Text,
+                password = ServerPassword.Text,
+                MapModFolder = SettingMapFolder.Text,
+            };
+            File.WriteAllText(SettingsSaved, JsonConvert.SerializeObject(setData));
+        }
+
+        #endregion
+
+        #region connection and level grid
+
         private void Connect(object sender, RoutedEventArgs e)
         {
-            DeleteOldShit();
             LDATA.Clear();
+            BDATA.Clear();
+            ADATA.Clear();
             TheSession = ArchipelagoSessionFactory.CreateSession(ServerName.Text, int.Parse(ServerNumbers.Text));
-            string pWord = "";
-            if (ServerPassword.Text == "")
-            {
-                pWord = null;
-            }
-            else
-            {
-                pWord = ServerPassword.Text;
-            }
-            ItemsHandlingFlags IHF = ItemsHandlingFlags.AllItems;
-            LoginResult TheResult = TheSession.TryConnectAndLogin("Supreme Commander", SlotName.Text, IHF, null, null, null, pWord);
+            string? pWord = ServerPassword.Text == "" ? null : ServerPassword.Text;
+            LoginResult TheResult = TheSession.TryConnectAndLogin("Supreme Commander", SlotName.Text, ItemsHandlingFlags.AllItems, null, null, null, pWord);
             if (TheResult.Successful)
             {
-                LoginSuccessful a = (LoginSuccessful)TheResult;
                 TheSession.MessageLog.OnMessageReceived += ReceiveMessage;
                 daT = TheSession.DataStorage.GetSlotData();
+                SeedTag = TheSession.RoomState.Seed + "-" + TheSession.ConnectionInfo.Slot;
                 makeLevels();
+                ReceiveItems();
                 ReceiveLocations();
+                if (InstallMod())
+                {
+                    Say("SupComAP mod installed in " + ModFolder() + ". Pick a mission on the Launcher tab.");
+                }
                 updTimer.Start();
                 updTimer2.Start();
             }
@@ -739,16 +512,15 @@ namespace SupComClient
                     MessageBox.Items.Refresh();
                 }
             }
-
         }
+
         private void makeLevels()
         {
-            Newtonsoft.Json.Linq.JArray a;
-            a = (Newtonsoft.Json.Linq.JArray)daT["GRID"];
+            Newtonsoft.Json.Linq.JArray a = (Newtonsoft.Json.Linq.JArray)daT["GRID"];
             List<List<string>> gridC = new List<List<string>>();
             for (int i = 0; i < a.Count; i++)
             {
-                gridC.Add(a[i].ToObject<List<string>>());
+                gridC.Add(a[i].ToObject<List<string>>()!);
             }
             GridWidth = gridC.Count;
             GridHeight = gridC[0].Count;
@@ -756,41 +528,22 @@ namespace SupComClient
             {
                 for (int j = 0; j < GridHeight; j++)
                 {
-                    string levlnm = gridC[i][j].Substring(0, gridC[i][j].IndexOf("(") - 1);
-                    string facU = gridC[i][j].Substring(gridC[i][j].IndexOf("(") + 1, gridC[i][j].IndexOf(")") - (gridC[i][j].IndexOf("(") + 1));
-                    int Lfaction = -1;
-                    switch (facU)
-                    {
-                        case "UEF":
-                            Lfaction = 0;
-                            break;
-                        case "Cybran":
-                            Lfaction = 1;
-                            break;
-                        case "Aeon":
-                            Lfaction = 2;
-                            break;
-                        case "Sera":
-                            Lfaction = 3;
-                            break;
-                        default:
-                            break;
-                    }
-                    LDATA.Add(new LevelData(levlnm, Lfaction, LevelToID[levlnm], j, i));
+                    // e.g. "Liberation (Cybran)"
+                    string cell = gridC[i][j];
+                    string levlnm = cell.Substring(0, cell.IndexOf("(") - 1);
+                    string facU = cell.Substring(cell.IndexOf("(") + 1, cell.IndexOf(")") - (cell.IndexOf("(") + 1));
+                    int Lfaction = facU switch { "UEF" => 0, "Cybran" => 1, "Aeon" => 2, "Sera" => 3, _ => -1 };
+                    LDATA.Add(new LevelData(levlnm, Lfaction, Levels[levlnm].Map, j, i));
                 }
             }
             Grid ALL_OF_BUTTONS = new Grid();
             for (int i = 0; i < GridWidth; i++)
             {
-                ColumnDefinition cln = new ColumnDefinition();
-                cln.Width = new GridLength(1, GridUnitType.Star);
-                ALL_OF_BUTTONS.ColumnDefinitions.Add(cln);
+                ALL_OF_BUTTONS.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             }
             for (int i = 0; i < GridHeight; i++)
             {
-                RowDefinition rdf = new RowDefinition();
-                rdf.Height = new GridLength(1, GridUnitType.Star);
-                ALL_OF_BUTTONS.RowDefinitions.Add(rdf);
+                ALL_OF_BUTTONS.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
             }
             for (int i = 0; i < LDATA.Count; i++)
             {
@@ -803,69 +556,46 @@ namespace SupComClient
             }
             ButtonHolder.Content = ALL_OF_BUTTONS;
         }
+
         private Button makeMeAButton(int faction, string labelText, int index)
         {
             Grid Launch = new Grid();
+            Launch.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            Launch.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(5, GridUnitType.Star) });
+            Launch.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
 
-            ColumnDefinition cln = new ColumnDefinition();
-            cln.Width = new GridLength(1, GridUnitType.Star);
-            ColumnDefinition cln2 = new ColumnDefinition();
-            cln2.Width = new GridLength(5, GridUnitType.Star);
-            RowDefinition rdf = new RowDefinition();
-            rdf.Height = new GridLength(1, GridUnitType.Star);
-
-            Launch.ColumnDefinitions.Add(cln);
-            Launch.ColumnDefinitions.Add(cln2);
-            Launch.RowDefinitions.Add(rdf);
-
-            Label buttonName = new Label();
-            buttonName.Content = labelText;
-            buttonName.Foreground = new SolidColorBrush(Color.FromRgb(113, 239, 255));
-            buttonName.FontSize = 20;
-            Image buttonIcon = new Image();
-            BitmapImage logo = new BitmapImage();
-            logo.BeginInit();
-            switch (faction)
+            Label buttonName = new Label
             {
-                case 0:
-                    logo.UriSource = new Uri("pack://application:,,,/uef.png");
-                    break;
-                case 1:
-                    logo.UriSource = new Uri("pack://application:,,,/cybran.png");
-                    break;
-                case 2:
-                    logo.UriSource = new Uri("pack://application:,,,/aeon.png");
-                    break;
-                case 3:
-                    logo.UriSource = new Uri("pack://application:,,,/seraphim.png");
-                    break;
-                default:
-                    logo.UriSource = new Uri("pack://application:,,,/cybran.png");
-                    break;
-            }
-            logo.EndInit();
-            buttonIcon.Source = logo;
+                Content = labelText,
+                Foreground = new SolidColorBrush(Color.FromRgb(113, 239, 255)),
+                FontSize = 20,
+            };
+            string icon = faction switch { 0 => "uef", 2 => "aeon", 3 => "seraphim", _ => "cybran" };
+            Image buttonIcon = new Image { Source = new BitmapImage(new Uri("pack://application:,,,/" + icon + ".png")) };
 
             Launch.Children.Add(buttonIcon);
             Launch.Children.Add(buttonName);
-            Grid.SetRow(buttonIcon, 0);
-            Grid.SetRow(buttonName, 0);
             Grid.SetColumn(buttonIcon, 0);
             Grid.SetColumn(buttonName, 1);
 
             LDATA[index].ButtonText = buttonName;
 
-            Button a = new Button();
-            a.Background = new SolidColorBrush(Color.FromRgb(23, 46, 76));
-            a.Content = Launch;
-
+            Button a = new Button
+            {
+                Background = new SolidColorBrush(Color.FromRgb(23, 46, 76)),
+                Content = Launch,
+            };
             a.Click += (sender, e) => { OpenM1(sender, e); };
             return a;
         }
+
+        #endregion
+
         void ReceiveMessage(LogMessage message)
         {
             UnsentMessages.Add(message.ToString());
         }
+
         private void SayHelloWorldToServer(object sender, System.Windows.Input.KeyEventArgs e)
         {
             if (e.Key == System.Windows.Input.Key.Enter && InputMsg.Text != "" && TheSession.Socket.Connected)
@@ -874,40 +604,53 @@ namespace SupComClient
                 InputMsg.Text = "";
             }
         }
-        void DeleteOldShit()
-        {
-            ApplyFolderSettings();
-            if (File.Exists(logfile))
-            {
-                File.Delete(logfile);
-            }
-            if (File.Exists(binFolder + "\\bin\\" + "init_coop_spec.lua"))
-            {
-                File.Delete(binFolder + "\\bin\\" + "init_coop_spec.lua");
-            }
-            for (int i = 0; i < LevelToID.Values.Count; i++)
-            {
-                if (Directory.Exists(mapmodFolder + "\\maps\\" + mapname))
-                {
-                    Directory.Delete(mapmodFolder + "\\maps\\" + mapname, true);
-                }
-            }
-        }
 
         private void ExitAPP(object sender, RoutedEventArgs e)
         {
             Application.Current.Shutdown();
         }
     }
-    public class SettingsData()
+
+    // Shape of SupComAP.json (unit / upgrade names and level data)
+    public class ClientData
+    {
+        public Dictionary<string, FactionData> Factions = new Dictionary<string, FactionData>();
+        public Dictionary<string, LevelEntry> Levels = new Dictionary<string, LevelEntry>();
+    }
+    public class FactionData
+    {
+        public Dictionary<string, string> Units = new Dictionary<string, string>();
+        public Dictionary<string, string> Upgrades = new Dictionary<string, string>();
+    }
+    public class LevelEntry
+    {
+        public string Map = "";
+        public int Tier;
+        public string Faf_Map = "";
+    }
+    // Shape of missions.json (shared with the apworld; generated by tools/extract_faf_data.py)
+    public class MissionsFile
+    {
+        public List<MissionData> Missions = new List<MissionData>();
+    }
+    public class MissionData
+    {
+        public string Map = "";
+        public List<ObjectiveData> Objectives = new List<ObjectiveData>();
+    }
+    public class ObjectiveData
+    {
+        public string Key = "";
+        public string Title = "";
+    }
+    public class SettingsData
     {
         public Color PlayerColor;
-        public string ServerName;
-        public string ServerNumbers;
-        public string PlayerName;
-        public string password;
-        public string DataFolder;
-        public string MapModFolder;
+        public string ServerName = "";
+        public string ServerNumbers = "";
+        public string PlayerName = "";
+        public string password = "";
+        public string MapModFolder = "";
     }
     public class LevelData
     {
@@ -925,14 +668,7 @@ namespace SupComClient
             LevelID = LEVELID;
             PositionVertical = Vertical;
             PositionHorisontal = Horisontal;
-            if (PositionVertical == 0 && PositionHorisontal == 0)
-            {
-                bSTATE = ButtonState.unfinished;
-            }
-            else
-            {
-                bSTATE = ButtonState.locked;
-            }
+            bSTATE = (PositionVertical == 0 && PositionHorisontal == 0) ? ButtonState.unfinished : ButtonState.locked;
         }
     }
     public enum ButtonState
@@ -940,186 +676,5 @@ namespace SupComClient
         locked,
         unfinished,
         done,
-    }
-
-    public class MapData()
-    {
-        public string MapName = "";
-        public string IntroText = "";
-        public int MajorVersion;
-        public byte[]? Unknown1;
-        public byte[]? Unknown2;
-        public float ScaledMapWidth;
-        public float ScaledMapHeight;
-        public byte[]? Unknown3;
-        public byte[]? Unknown4;
-        public int PreviewImageDataLength;
-        public byte[]? PreviewImageByteForm;
-        public int MinorVersion;
-        public int MapWidth;
-        public int MapHeight;
-        public float HeightScale;
-        public int HeightMapDataLength;
-        public byte[]? HeightMapByteForm;
-        public string unknown7 = "";
-        public string Terrain = "";
-        public string texPathBackground = "";
-        public string texPathSkyCubemap = "";
-        public string texPathEnvCubemap = "";
-        public int environmentLookupTexturesCount;
-        public List<string> environmentLookupTexturesLabel = new List<string>();
-        public List<string> environmentLookupTexturesFile = new List<string>();
-        public float lightingMultiplier;
-        public float lightDirectionX;
-        public float lightDirectionY;
-        public float lightDirectionZ;
-        public float ambienceLightColorR;
-        public float ambienceLightColorG;
-        public float ambienceLightColorB;
-        public float lightColorR;
-        public float lightColorG;
-        public float lightColorB;
-        public float shadowFillColorR;
-        public float shadowFillColorG;
-        public float shadowFillColorB;
-        public float specularColorR;
-        public float specularColorG;
-        public float specularColorB;
-        public float specularColorA;
-        public float bloom;
-        public float fogColorR;
-        public float fogColorG;
-        public float fogColorB;
-        public float fogStart;
-        public float fogEnd;
-        public int hasWater;
-        public float waterElevation;
-        public float waterElevationDeep;
-        public float waterElevationAbyss;
-        public float surfaceColorR;
-        public float surfaceColorG;
-        public float surfaceColorB;
-        public float colorLerpMin;
-        public float colorLerpMax;
-        public float refraction;
-        public float fresnelBias;
-        public float fresnelPower;
-        public float reflectionUnit;
-        public float reflectionSky;
-        public float sunShininess;
-        public float sunStrength;
-        public float sunGlow;
-        public float unknown8;
-        public float unknown9;
-        public float sunColorR;
-        public float sunColorG;
-        public float sunColorB;
-        public float reflectionSun;
-        public float unknown10;
-        public string texPathWaterCubemap = "";
-        public string texPathWaterRamp = "";
-        public List<float> normalsFrequency = new List<float>();
-        public List<float> waveTextureScaleX = new List<float>();
-        public List<float> waveTextureScaleY = new List<float>();
-        public List<string> waveTexturePath = new List<string>();
-        public int waveGeneratorCount;
-        public List<string> textureName = new List<string>();
-        public List<string> rampName = new List<string>();
-        public List<float> positionX = new List<float>();
-        public List<float> positionY = new List<float>();
-        public List<float> positionZ = new List<float>();
-        public List<float> rotation = new List<float>();
-        public List<float> velocityX = new List<float>();
-        public List<float> velocityY = new List<float>();
-        public List<float> velocityZ = new List<float>();
-        public List<float> lifetimeFirst = new List<float>();
-        public List<float> lifetimeSecond = new List<float>();
-        public List<float> periodFirst = new List<float>();
-        public List<float> periodSecond = new List<float>();
-        public List<float> scaleFirst = new List<float>();
-        public List<float> scaleSecond = new List<float>();
-        public List<float> frameCount = new List<float>();
-        public List<float> frameRateFirst = new List<float>();
-        public List<float> frameRateSecond = new List<float>();
-        public List<float> stripCount = new List<float>();
-        public byte[] unkownData12 = new byte[28];
-        public string noTileset = "";
-        public List<string> albedoFile = new List<string>();
-        public List<string> normalFile = new List<string>();
-        public List<float> albedoScale = new List<float>();
-        public List<float> normalScale = new List<float>();
-        public int strataCount;
-        public int unknown13;
-        public int unknown14;
-        public int decalsCount;
-        public List<int> decalId = new List<int>();
-        public List<int> unknown15 = new List<int>();
-        public List<int> unknown16 = new List<int>();
-        public List<int> decalsTexturePathLength = new List<int>();
-        public List<byte[]> decalsTexturePath = new List<byte[]>();
-        public List<int> decalsTexturePathLength2 = new List<int>();
-        public List<byte[]> decalsTexturePath2 = new List<byte[]>();
-        public List<float> Decal_scaleX = new List<float>();
-        public List<float> Decal_scaleY = new List<float>();
-        public List<float> Decal_scaleZ = new List<float>();
-        public List<float> Decal_positionX = new List<float>();
-        public List<float> Decal_positionY = new List<float>();
-        public List<float> Decal_positionZ = new List<float>();
-        public List<float> Decal_rotationX = new List<float>();
-        public List<float> Decal_rotationY = new List<float>();
-        public List<float> Decal_rotationZ = new List<float>();
-        public List<float> cutOffLOD = new List<float>();
-        public List<int> ownerArmy = new List<int>();
-        public List<int> unknown17 = new List<int>();
-        public int decalGroupsCount;
-        public List<int> decalGroupId = new List<int>();
-        public List<string> decalGroupName = new List<string>();
-        public List<int> decalGroupEntriesCount = new List<int>();
-        public List<List<int>> decalGroupEntry = new List<List<int>>();
-        public int NormalMapsWidth;
-        public int NormalMapsHeight;
-        public int normalMapsCount;
-        public List<int> normalMapDataLength = new List<int>();
-        public List<byte[]> normalMapData = new List<byte[]>();
-        public int unknown20;
-        public int textureMapDataLength;
-        public byte[]? textureMapData;
-        public int unknown21;
-        public int waterMapDataLength;
-        public byte[]? waterMapData;
-        public int unknown22;
-        public int unknown23MapDataLength;
-        public byte[]? unknown23MapData;
-        public int someWaterMapLength;
-        public byte[]? waterFoamMapData;
-        public byte[]? waterFlatnessMapData;
-        public byte[]? waterDepthBiasMapData;
-        public int terrainTypeDataLength;
-        public byte[]? terrainTypeData;
-        public byte[] unknown25 = new byte[64];
-        public string unknown26 = "";
-        public string unknown27 = "";
-        public int unknown28;
-        public byte[]? unknown29;
-        public byte[] unknown30 = new byte[19];
-        public string unknown31 = "";
-        public byte[] unknown32 = new byte[88];
-        public int propsCount;
-        public List<string> blueprintPath = new List<string>();
-        public List<float> prop_positionX = new List<float>();
-        public List<float> prop_positionY = new List<float>();
-        public List<float> prop_positionZ = new List<float>();
-        public List<float> prop_rotationX1 = new List<float>();
-        public List<float> prop_rotationX2 = new List<float>();
-        public List<float> prop_rotationX3 = new List<float>();
-        public List<float> prop_rotationY1 = new List<float>();
-        public List<float> prop_rotationY2 = new List<float>();
-        public List<float> prop_rotationY3 = new List<float>();
-        public List<float> prop_rotationZ1 = new List<float>();
-        public List<float> prop_rotationZ2 = new List<float>();
-        public List<float> prop_rotationZ3 = new List<float>();
-        public List<float> prop_scaleX = new List<float>();
-        public List<float> prop_scaleY = new List<float>();
-        public List<float> prop_scaleZ = new List<float>();
     }
 }

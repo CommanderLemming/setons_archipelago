@@ -18,3 +18,6 @@ __pycache__/
 
 # Editor settings (contain machine-specific paths)
 .vscode/
+
+# Written at runtime by the client
+mod/SupComAP/ap_state.lua

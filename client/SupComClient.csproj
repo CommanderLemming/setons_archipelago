@@ -17,7 +17,6 @@
 
   <ItemGroup>
     <PackageReference Include="Archipelago.MultiClient.Net" Version="6.7.1" />
-    <PackageReference Include="EPPlus" Version="8.6.3" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageReference Include="PixiEditor.ColorPicker" Version="3.4.2.3" />
     <PackageReference Include="PixiEditor.ColorPicker.Models" Version="1.0.11" />
@@ -28,6 +27,15 @@
     <Resource Include="cybran.png" />
     <Resource Include="seraphim.png" />
     <Resource Include="uef.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Unit / level data read at runtime by MainWindow.ReadData() -->
+    <None Update="SupComAP.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Objective list shared with the apworld (location ids depend on its order) -->
+    <None Include="..\world\supreme-commander\missions.json" Link="missions.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The FAF sim mod, copied into FAF's mods folder by MainWindow.InstallMod() -->
+    <None Include="..\mod\SupComAP\**\*" Exclude="..\mod\SupComAP\ap_state.lua" Link="mod\SupComAP\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
