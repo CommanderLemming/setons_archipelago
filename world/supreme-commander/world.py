@@ -1,85 +1,61 @@
+"""The World class: what the Archipelago generator calls to build a Supreme Commander seed.
+
+The work happens in data.py; this class connects it to the steps Archipelago expects.
+Based on original work by Qsfff.
+"""
 from collections.abc import Mapping
 from typing import Any
 
-# Imports of base Archipelago modules must be absolute.
+# Archipelago's own modules are imported absolutely, this world's files relatively.
 from worlds.AutoWorld import World
 
-# Imports of your world's files must be relative.
 from . import data, web_world
-from . import options as SupCom_options  # rename due to a name conflict with World.options
-
-# APQuest will go through all the parts of the world api one step at a time,
-# with many examples and comments across multiple files.
-# If you'd rather read one continuous document, or just like reading multiple sources,
-# we also have this document specifying the entire world api:
-# https://github.com/ArchipelagoMW/Archipelago/blob/main/docs/world%20api.md
+from . import options as SupCom_options  # renamed because World already has an "options" attribute
 
 
-# The world class is the heart and soul of an apworld implementation.
-# It holds all the data and functions required to build the world and submit it to the multiworld generator.
-# You could have all your world code in just this one class, but for readability and better structure,
-# it is common to split up world functionality into multiple files.
-# This implementation in particular has the following additional files, each covering one topic:
-# regions.py, locations.py, rules.py, items.py, options.py and web_world.py.
-# It is recommended that you read these in that specific order, then come back to the world class.
+# Archipelago shows this docstring to players as the game's description.
 class SupComWorld(World):
     """
-    APQuest is a minimal 8bit-era inspired adventure game with grid-like movement.
-    Good games don't need more than six checks.
+    Supreme Commander: Forged Alliance is a real-time strategy game about building huge robot armies.
+    Play the Cybran campaign through FAF, with your units and commander upgrades shuffled into the multiworld.
     """
+    # Mission grid as [column][row] of names like "Liberation (Cybran)", filled in by data.makeEverything().
     THE_GRID = []
-    # The docstring should contain a description of the game, to be displayed on the WebHost.
 
-    # You must override the "game" field to say the name of the game.
+    # Must match archipelago.json, the client and players' YAMLs.
     game = "Supreme Commander"
 
-    # The WebWorld is a definition class that governs how this world will be displayed on the website.
     web = web_world.SupComWebWorld()
 
-    # This is how we associate the options defined in our options.py with our world.
-    # (Note: options.py has been imported as "apquest_options" at the top of this file to avoid a name conflict)
     options_dataclass = SupCom_options.SupComOptions
-    options: SupCom_options.SupComOptions  # Common mistake: This has to be a colon (:), not an equals sign (=).
+    options: SupCom_options.SupComOptions  # type annotation only; Archipelago fills in the player's choices
 
-    # Our world class must have a static location_name_to_id and item_name_to_id defined.
-    # We define these in regions.py and items.py respectively, so we just set them here.
+    # Every item and location that can exist, whatever the options. The client uses the same ids.
     location_name_to_id = data.LOCATION_NAME_TO_ID
     item_name_to_id = data.ITEM_NAME_TO_ID
 
-    # There is always one region that the generator starts from & assumes you can always go back to.
-    # This defaults to "Menu", but you can change it by overriding origin_region_name.
-    #origin_region_name = "Overworld"
-
-    # Our world class must have certain functions ("steps") that get called during generation.
-    # The main ones are: create_regions, set_rules, create_items.
-    # For better structure and readability, we put each of these in their own file.
+    # Archipelago calls create_regions, create_items and set_rules in that order. The item pool depends
+    # on which missions were picked, so makeEverything() does all three jobs in the first step.
     def create_regions(self) -> None:
         data.makeEverything(self)
 
     def set_rules(self) -> None:
-        a = 0
+        """Nothing to do: data.makeEverything() already set the rules."""
 
     def create_items(self) -> None:
-        a = 0
+        """Nothing to do: data.makeEverything() already filled the item pool."""
 
-    # Our world class must also have a create_item function that can create any one of our items by name at any time.
-    # We also put this in a different file, the same one that create_items is in.
     def create_item(self, name: str) -> data.SupComItem:
+        """Creates one item by name. Archipelago also calls this, e.g. for start_inventory."""
         return data.create_item_with_correct_classification(self, name)
 
-    # For features such as item links and panic-method start inventory, AP may ask your world to create extra filler.
-    # The way it does this is by calling get_filler_item_name.
-    # For this purpose, your world *must* have at least one infinitely repeatable item (usually filler).
-    # You must override this function and return this infinitely repeatable item's name.
-    # In our case, we defined a function called get_random_filler_item_name for this purpose in our items.py.
-    #def get_filler_item_name(self) -> str:
-     #   return items.get_random_filler_item_name(self)
+    def get_filler_item_name(self) -> str:
+        """Item Archipelago uses when it needs an extra filler, e.g. to replace start_inventory_from_pool items."""
+        return self.random.choice(data.filler_items)
 
-    # There may be data that the game client will need to modify the behavior of the game.
-    # This is what slot_data exists for. Upon every client connection, the slot's slot_data is sent to the client.
-    # slot_data is just a dictionary using basic types, that will be converted to json when sent to the client.
     def fill_slot_data(self) -> Mapping[str, Any]:
-        # If you need access to the player's chosen options on the client side, there is a helper for that.
-       DictToReturn = self.options.as_dict("difficulty", "locamount", "randfacs","mapset", "faction")
-       DictToReturn["GRID"] = self.THE_GRID
-       return DictToReturn
+        """Data sent to the client when it connects (ReadSlotData in client/MainWindow.xaml.cs):
+        the chosen options, plus the mission grid it draws on the Launcher tab."""
+        DictToReturn = self.options.as_dict("difficulty", "locamount", "randfacs","mapset", "faction")
+        DictToReturn["GRID"] = self.THE_GRID
+        return DictToReturn

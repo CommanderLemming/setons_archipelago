@@ -384,32 +384,38 @@
     "Liberation": {
       "map": "SCCA_R01",
       "tier": 1,
-      "faf_map": "SCCA_Coop_R01"
+      "faf_map": "SCCA_Coop_R01",
+      "faf_campaign": "Vanilla Cybran campaign"
     },
     "Artifact": {
       "map": "SCCA_R02",
       "tier": 2,
-      "faf_map": "SCCA_Coop_R02"
+      "faf_map": "SCCA_Coop_R02",
+      "faf_campaign": "Vanilla Cybran campaign"
     },
     "Defrag": {
       "map": "SCCA_R03",
       "tier": 2,
-      "faf_map": "SCCA_Coop_R03"
+      "faf_map": "SCCA_Coop_R03",
+      "faf_campaign": "Vanilla Cybran campaign"
     },
     "Mainframe Tango": {
       "map": "SCCA_R04",
       "tier": 3,
-      "faf_map": "SCCA_Coop_R04"
+      "faf_map": "SCCA_Coop_R04",
+      "faf_campaign": "Vanilla Cybran campaign"
     },
     "Unlock": {
       "map": "SCCA_R05",
       "tier": 3,
-      "faf_map": "SCCA_Coop_R05"
+      "faf_map": "SCCA_Coop_R05",
+      "faf_campaign": "Vanilla Cybran campaign"
     },
     "Freedom": {
       "map": "SCCA_R06",
       "tier": 4,
-      "faf_map": "SCCA_Coop_R06"
+      "faf_map": "SCCA_Coop_R06",
+      "faf_campaign": "Vanilla Cybran campaign"
     }
   }
 }

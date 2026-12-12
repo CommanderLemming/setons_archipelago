@@ -1,0 +1,202 @@
+﻿// The client's link to the Archipelago server: connecting, reconnecting and sending.
+// MultiClient.Net's blocking calls can wait forever once a connection drops, so nothing here
+// blocks the caller. Has no WPF code, so it can be tested without the window.
+using Archipelago.MultiClient.Net;
+using Archipelago.MultiClient.Net.Enums;
+using Archipelago.MultiClient.Net.Helpers;
+using Archipelago.MultiClient.Net.MessageLog.Messages;
+using Archipelago.MultiClient.Net.Packets;
+using System;
+using System.Net;
+using System.Net.Sockets;
+using System.Threading.Tasks;
+
+namespace SupComClient
+{
+    public sealed class ApConnection
+    {
+        const string GameName = "Supreme Commander";
+        const int RoomPageTipAfter = 4; // failed retries before suggesting the room page
+        static readonly TimeSpan FirstRetryDelay = TimeSpan.FromSeconds(5);
+        static readonly TimeSpan MaxRetryDelay = TimeSpan.FromSeconds(60);
+        // The library allows itself 4 seconds each to connect and log in, but can get stuck in between.
+        static readonly TimeSpan LoginTimeout = TimeSpan.FromSeconds(15);
+
+        record Login(Uri Server, string Slot, string? Password);
+
+        readonly Action<string> log; // may be called from the socket thread
+        Login? lastLogin;            // the last one that worked; null = don't reconnect
+        bool busy;
+        bool retrying;
+        bool goalSent;
+        int failedRetries;
+        TimeSpan retryDelay;
+        DateTime nextRetry;
+
+        public ApConnection(Action<string> log) => this.log = log;
+
+        public ArchipelagoSession? Session { get; private set; }
+
+        public bool Connected => Session != null && Session.Socket.Connected;
+
+        // Turns the server and port boxes into an address. A port in the server text wins.
+        // Throws FormatException with a message for the player.
+        public static Uri ParseServer(string text, int port)
+        {
+            string rest = text.Trim().TrimEnd('/');
+            string scheme = "unspecified"; // the library tries wss, then ws
+            int at = rest.IndexOf("://", StringComparison.Ordinal);
+            if (at >= 0)
+            {
+                string given = rest.Substring(0, at).ToLowerInvariant();
+                if (given is "ws" or "wss") scheme = given;
+                else if (given != "archipelago") throw new FormatException("The server address can't start with " + given + "://. Use just the name, e.g. archipelago.gg.");
+                rest = rest.Substring(at + 3);
+            }
+            if (rest == "") throw new FormatException("Enter the server address, e.g. archipelago.gg.");
+
+            // A bare IPv6 address needs brackets before a port can follow it.
+            if (!rest.StartsWith('[') && IPAddress.TryParse(rest, out IPAddress? ip) && ip.AddressFamily == AddressFamily.InterNetworkV6)
+            {
+                rest = "[" + rest + "]";
+            }
+            // A made-up scheme, so a missing port reads as -1 instead of a default.
+            if (!Uri.TryCreate("unspecified://" + rest, UriKind.Absolute, out Uri? uri)
+                || Uri.CheckHostName(uri.Host) == UriHostNameType.Unknown || uri.AbsolutePath.Trim('/') != "")
+            {
+                throw new FormatException("\"" + text.Trim() + "\" isn't a server address. Use a name like archipelago.gg.");
+            }
+            if (uri.Port != -1) port = uri.Port;
+            if (port < 1 || port > 65535) throw new FormatException("The port must be a number from 1 to 65535, e.g. 38281.");
+
+            // archipelago.gg supports encryption, so don't let it fall back to plain ws.
+            bool official = uri.Host == "archipelago.gg" || uri.Host.EndsWith(".archipelago.gg");
+            if (scheme == "unspecified" && official) scheme = "wss";
+            return new Uri(scheme + "://" + uri.Host + ":" + port);
+        }
+
+        // Connects as the player asked. If it fails, an earlier connection that still works is kept.
+        public async Task<LoginResult> ConnectAsync(Uri server, string slot, string? password)
+        {
+            if (busy) return new LoginFailure("Already connecting.");
+            retrying = false;
+            LoginResult result = await TryLogin(new Login(server, slot, password));
+            if (!result.Successful && !Connected) lastLogin = null;
+            return result;
+        }
+
+        // Call regularly. Retries a lost connection when it is due; returns the login if it worked.
+        public async Task<LoginSuccessful?> ReconnectIfLost()
+        {
+            if (busy || lastLogin == null || Connected) return null;
+            if (!retrying)
+            {
+                retrying = true;
+                failedRetries = 0;
+                retryDelay = FirstRetryDelay;
+                nextRetry = DateTime.UtcNow + retryDelay;
+                log("Connection lost. Trying to reconnect; checks you earn meanwhile are sent afterwards.");
+                return null;
+            }
+            if (DateTime.UtcNow < nextRetry) return null;
+
+            LoginResult result = await TryLogin(lastLogin);
+            if (result is LoginSuccessful success)
+            {
+                retrying = false;
+                log("Reconnected.");
+                return success;
+            }
+            LoginFailure failure = (LoginFailure)result;
+            if (failure.ErrorCodes.Length > 0)
+            {
+                // The server answered and said no, so trying again won't help.
+                Disconnect();
+                log("The server refused to reconnect: " + string.Join(" ", failure.Errors));
+                return null;
+            }
+            if (++failedRetries == RoomPageTipAfter)
+            {
+                log("Still can't reconnect. If the room is on archipelago.gg, open its page: that wakes it up, and its port may have changed.");
+            }
+            retryDelay = retryDelay * 2 < MaxRetryDelay ? retryDelay * 2 : MaxRetryDelay;
+            nextRetry = DateTime.UtcNow + retryDelay;
+            return null;
+        }
+
+        // Drops the connection and stops reconnecting.
+        public void Disconnect()
+        {
+            lastLogin = null;
+            retrying = false;
+            Release(Session);
+            Session = null;
+        }
+
+        async Task<LoginResult> TryLogin(Login login)
+        {
+            busy = true;
+            try
+            {
+                ArchipelagoSession session = ArchipelagoSessionFactory.CreateSession(login.Server);
+                session.MessageLog.OnMessageReceived += LogMessage;
+                LoginResult result;
+                try
+                {
+                    result = await Task.Run(() => session.TryConnectAndLogin(GameName, login.Slot, ItemsHandlingFlags.AllItems, password: login.Password))
+                        .WaitAsync(LoginTimeout);
+                }
+                catch (Exception ex)
+                {
+                    result = new LoginFailure(ex is TimeoutException ? "Connection timed out." : ex.GetBaseException().Message);
+                }
+                if (!result.Successful)
+                {
+                    // A slow server may still answer after the library gave up.
+                    session.Socket.SocketOpened += () => Release(session);
+                    Release(session);
+                    return result;
+                }
+                Release(Session);
+                Session = session;
+                lastLogin = login;
+                goalSent = false;
+                return result;
+            }
+            finally
+            {
+                busy = false;
+            }
+        }
+
+        void LogMessage(LogMessage message) => log(message.ToString());
+
+        // Closes a session we no longer use, without waiting for it.
+        void Release(ArchipelagoSession? session)
+        {
+            if (session == null) return;
+            session.MessageLog.OnMessageReceived -= LogMessage;
+            _ = Task.Run(async () =>
+            {
+                try { if (session.Socket.Connected) await session.Socket.DisconnectAsync(); }
+                catch (Exception) { } // already gone
+            });
+        }
+
+        // Finishes once the checks are recorded locally. The sending itself isn't waited for:
+        // if it fails, the game logs still have the checks and they go out after reconnecting.
+        public Task SendChecks(long[] ids) => Connected ? Session!.Locations.CompleteLocationChecksAsync(ids) : Task.CompletedTask;
+
+        public void SendGoal()
+        {
+            if (goalSent || !Connected) return;
+            goalSent = true;
+            _ = Session!.Socket.SendPacketAsync(new StatusUpdatePacket { Status = ArchipelagoClientState.ClientGoal });
+        }
+
+        public void SendChat(string text)
+        {
+            if (Connected) _ = Session!.Socket.SendPacketAsync(new SayPacket { Text = text });
+        }
+    }
+}

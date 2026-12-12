@@ -11,7 +11,7 @@ Supreme Commander:
   mapset: all
   local_items: []
   non_local_items: []
-  start_inventory: {"Zeus":2021,"Scorcher":1020,"Sinnve":4016,"Shimmer":3018}
+  start_inventory_from_pool: {"Zeus (Cybran T1 Attack Bomber)":1,"Scorcher (UEF T1 Attack Bomber)":1,"Sinnve (Seraphim T1 Attack Bomber)":1,"Shimmer (Aeon T1 Attack Bomber)":1}
   start_hints: []
   start_location_hints: []
   exclude_locations: []

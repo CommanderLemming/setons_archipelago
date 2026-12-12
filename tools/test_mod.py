@@ -1,0 +1,220 @@
+"""Offline tests for the SupComAP FAF mod (mod/SupComAP), run in stock Lua 5.1 via lupa.
+
+FA's engine isn't available here, so this fakes the few engine and FAF functions the mod's hooks
+touch, appends each hook to a stand-in for the game file it hooks (as the engine does), and
+checks the behaviour. It catches syntax errors and logic slips; the real check is still a game.
+
+  pip install lupa
+  python tools/test_mod.py
+"""
+from pathlib import Path
+
+from lupa import lua51
+
+MOD = Path(__file__).resolve().parent.parent / "mod" / "SupComAP"
+
+PRELUDE = r"""
+LOGS = {}
+function LOG(s) table.insert(LOGS, s) end
+function WARN(s) table.insert(LOGS, 'WARN ' .. s) end
+function SPEW() end
+function WaitTicks() end
+function WaitSeconds() end
+function ForkThread(fn, ...) fn(...) end
+
+-- Category stand-in: a set of blueprint ids; `+` is union.
+local CatMT = {}
+CatMT.__add = function(a, b)
+    local ids = {}
+    for k in pairs(a.ids) do ids[k] = true end
+    for k in pairs(b.ids) do ids[k] = true end
+    return setmetatable({ ids = ids }, CatMT)
+end
+local function cat(...)
+    local ids = {}
+    for _, id in ipairs({...}) do ids[id] = true end
+    return setmetatable({ ids = ids }, CatMT)
+end
+categories = { ALLUNITS = cat('ALL') }
+for _, id in ipairs({ 'urb1103', 'ueb1103', 'uab1103', 'xsb1103', 'url0001', 'uel0001', 'ual0001',
+                      'xsl0001', 'url0301', 'uel0301', 'uaa0102', 'urb0101', 'ueb0101' }) do
+    categories[id] = cat(id)
+end
+
+__blueprints = {
+    uel0301 = { Enhancements = { Shield = {}, ResourceAllocation = {} } },
+}
+
+FILES = {}   -- virtual file system: path -> source
+function DiskGetFileInfo(path) return FILES[path] ~= nil end
+function doscript(path, env)
+    local chunk = assert(loadstring(assert(FILES[path], 'no file ' .. path), path))
+    if env then setfenv(chunk, env) end
+    chunk()
+end
+local modules = {}
+function import(path)
+    path = string.lower(path)
+    if modules[path] then return modules[path] end
+    local env = setmetatable({}, { __index = _G })
+    modules[path] = env
+    doscript(path, env)
+    return env
+end
+function reset_modules() modules = {} end
+
+ArmyBrains = { { Name = 'Player1' }, { Name = 'UEF' } }
+function GetArmyBrain(name) for i, b in ipairs(ArmyBrains) do if b.Name == name then return { GetArmyIndex = function() return i end } end end end
+ScenarioInfo = { Options = { ScenarioFile = '/maps/scca_coop_r01.v0020/scca_coop_r01_scenario.lua', Difficulty = 1 },
+                 HumanPlayers = { Player1 = 1 } }
+"""
+
+# Stand-ins for the game files the mod hooks: each records what reaches the "real" function.
+BASE_SF = r"""
+CALLS = {}
+local function rec(...) table.insert(CALLS, {...}) end
+function AddRestriction(army, cats) rec('add', army, cats) end
+function RemoveRestriction(army, cats, silent) rec('remove', army, cats) end
+function RestrictEnhancements(list) rec('enh', list) end
+function PlayUnlockDialogue() rec('dialogue') end
+function EndOperation(success) rec('end', success) end
+function SpawnCommander(brain, unit, effect, name, pause, death, enh) rec('spawn', brain, unit, enh) end
+function RefreshRestrictions(army) rec('refresh', army) end
+function SimAnnouncement() end
+"""
+BASE_OBJECTIVES = r"""
+function AddObjective(objType, complete, title)
+    local obj = { Title = title, cbs = {} }
+    function obj:AddResultCallback(cb) table.insert(self.cbs, cb) end
+    function obj:Finish(ok) for _, cb in ipairs(self.cbs) do cb(ok) end end
+    return obj
+end
+"""
+BASE_ENV = "function OnPopulate() end\nfunction OnStart() end\n"
+
+
+def read(rel):
+    return (MOD / rel).read_text(encoding="utf-8")
+
+
+def fresh(state):
+    lua = lua51.LuaRuntime(unpack_returned_tuples=True)
+    lua.execute(PRELUDE)
+    files = lua.globals().FILES
+    for p in (MOD / "lua" / "ap").glob("*.lua"):
+        files["/mods/supcomap/lua/ap/" + p.name.lower()] = p.read_text(encoding="utf-8")
+    files["/lua/scenarioframework.lua"] = BASE_SF + read("hook/lua/ScenarioFramework.lua")
+    files["/lua/simobjectives.lua"] = BASE_OBJECTIVES + read("hook/lua/SimObjectives.lua")
+    files["/lua/scenarioenvironment.lua"] = BASE_ENV + read("hook/lua/scenarioEnvironment.lua")
+    if state is not None:
+        files["/mods/supcomap/ap_state.lua"] = state
+    return lua
+
+
+def logs(lua):
+    return list(lua.globals().LOGS.values())
+
+
+def calls(lua):
+    sf = lua.eval("import('/lua/scenarioframework.lua')")
+    return [list(c.values()) for c in sf.CALLS.values()]
+
+
+STATE = """State = { Seed = 'S-1', Map = 'scca_coop_r01', Faction = %d, Difficulty = 3, Seq = 1,
+  Units = { 'uaa0102' }, Enhancements = { 'Shield' } }"""
+
+
+def test_syntax():
+    lua = lua51.LuaRuntime()
+    for p in MOD.rglob("*.lua"):
+        if p.name == "ap_state.lua":
+            continue
+        ok = lua.eval("function(src, name) local f, err = loadstring(src, name); return err end")(
+            p.read_text(encoding="utf-8"), str(p.relative_to(MOD)))
+        assert ok is None, ok
+
+
+def test_inactive_without_state():
+    lua = fresh(None)
+    sf = lua.eval("import('/lua/scenarioframework.lua')")
+    sf.AddRestriction(1, lua.eval("categories.ALLUNITS"))
+    assert calls(lua)[0][0] == "add", "without a state file the game must be untouched"
+
+
+def test_restrictions_and_blocking():
+    lua = fresh(STATE % 1)
+    sf = lua.eval("import('/lua/scenarioframework.lua')")
+    lua.eval("import('/mods/supcomap/lua/ap/restrictions.lua')").Apply()
+    kinds = [c[0] for c in calls(lua)]
+    assert kinds == ["add", "remove", "enh", "refresh"], kinds
+    removed = calls(lua)[1][2]
+    assert removed.ids["uaa0102"] and removed.ids["urb0101"], "received + basic units are allowed"
+    n = len(calls(lua))
+    sf.RemoveRestriction(1, lua.eval("categories.urb1103"))     # map script, human army: ignored
+    sf.RemoveRestriction(2, lua.eval("categories.urb1103"))     # map script, enemy army: passes
+    sf.RestrictEnhancements(lua.table())                         # map script: ignored
+    sf.PlayUnlockDialogue()                                      # ignored
+    assert [c[0] for c in calls(lua)[n:]] == ["remove"], calls(lua)[n:]
+    assert calls(lua)[n][1] == 2
+
+
+def test_win_and_objective_logging():
+    lua = fresh(STATE % 1)
+    sf = lua.eval("import('/lua/scenarioframework.lua')")
+    sf.EndOperation(True)
+    so = lua.eval("import('/lua/simobjectives.lua')")
+    obj = so.AddObjective("primary", "incomplete", "<LOC X_1>Build Three Mass Extractors")
+    lua.globals().ScenarioInfo.M1P2Obj = obj
+    obj.Finish(obj, True)
+    failed = so.AddObjective("primary", "incomplete", "Lose")
+    failed.Finish(failed, False)
+    lines = [l for l in logs(lua) if l.startswith("APLOG-")]
+    assert lines == ["APLOG-WIN scca_coop_r01", "APLOG-OBJ scca_coop_r01 M1P2 Build Three Mass Extractors"], lines
+
+
+def test_wrong_map_is_inactive():
+    lua = fresh((STATE % 1).replace("scca_coop_r01", "scca_coop_r02"))
+    sf = lua.eval("import('/lua/scenarioframework.lua')")
+    sf.EndOperation(True)
+    assert not [l for l in logs(lua) if l.startswith("APLOG-")]
+
+
+def test_faction_remap_uef():
+    lua = fresh(STATE % 0)
+    env = lua.eval("import('/lua/scenarioenvironment.lua')")
+    assert lua.globals().ScenarioInfo.Options.Difficulty == 3
+    mex = env.categories.urb1103
+    assert mex.ids["urb1103"] and mex.ids["ueb1103"] and not mex.ids["uab1103"]
+    enemy = env.categories.uaa0102
+    assert list(enemy.ids.keys()) == ["uaa0102"], "non-Cybran ids are unchanged"
+    assert env.categories.nosuchunit is None
+
+    lua.execute("""Scenario = { Armies = {
+        Player1 = { Units = { Units = { INITIAL = { Units = {
+            CDR = { type = 'url0001' }, Jericho = { type = 'url0301' }, Mex = { type = 'urb1103' } } } } } },
+        UEF = { Units = { Units = { X = { type = 'url0001' } } } } } }""")
+    core = lua.eval("import('/mods/supcomap/lua/ap/core.lua')")
+    assert core.SwapPlayerSaveUnits() == 3
+    sc = lua.globals().Scenario
+    assert sc.Armies.Player1.Units.Units.INITIAL.Units.CDR.type == "uel0001"
+    assert sc.Armies.UEF.Units.Units.X.type == "url0001", "other armies are untouched"
+
+    sf = lua.eval("import('/lua/scenarioframework.lua')")
+    enh = lua.table_from(["ResourceAllocation", "NaniteMissileSystem", "Switchback"])
+    sf.SpawnCommander("Player1", "Jericho", None, None, False, None, enh)
+    spawn = [c for c in calls(lua) if c[0] == "spawn"][0]
+    assert list(spawn[3].values()) == ["ResourceAllocation"], "Cybran-only enhancements are dropped"
+
+
+def test_cybran_needs_no_remap():
+    lua = fresh(STATE % 1)
+    env = lua.eval("import('/lua/scenarioenvironment.lua')")
+    assert list(env.categories.urb1103.ids.keys()) == ["urb1103"]
+
+
+if __name__ == "__main__":
+    tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
+    for t in tests:
+        t()
+        print("ok  ", t.__name__)
+    print(f"{len(tests)} tests passed")

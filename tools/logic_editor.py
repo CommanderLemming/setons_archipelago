@@ -1,0 +1,300 @@
+"""Local editor for the world's locations, unit requirements and item classifications (stdlib only).
+
+Usage:
+  python tools/logic_editor.py [--port 8765] [--no-browser]
+
+Serves tools/logic_editor.html and loads the real world files on every page load. Save writes:
+  requirements.json   unit groups each objective adds (data.py carries them forward), plus "_groups" (group names) and "_note" keys,
+                      which the world ignores
+  data.py             only the item classifications and EXCLUDED_OBJECTIVES, only where changed
+Objective keys and titles come from missions.json (tools/extract_faf_data.py) and are read-only.
+"""
+import argparse
+import ast
+import hashlib
+import json
+import re
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+TOOLS = Path(__file__).resolve().parent
+WORLD = TOOLS.parent / "world" / "supreme-commander"
+FACTIONS = ["UEF", "Cybran", "Aeon", "Sera"]
+CLASSES = {
+    "progression+useful": "ItemClassification.progression | ItemClassification.useful",
+    "progression": "ItemClassification.progression",
+    "useful": "ItemClassification.useful",
+    "filler": "ItemClassification.filler",
+}
+# Starting names for Qsfff's 18 groups, until the file has its own: (first UEF unit, UEF unit count).
+DEFAULT_NAMES = {
+    ("MA12 Striker (UEF T1 Medium Tank)", 1): "T1 tank",
+    ("Scorcher (UEF T1 Attack Bomber)", 1): "T1 bomber",
+    ("Cyclone (UEF T1 Interceptor)", 3): "T1 anti-air",
+    ("Triad (UEF T2 Point Defense)", 5): "Early naval / T2 PD",
+    ("Mongoose (UEF T2 Gatling Bot)", 5): "T2 ground or PD",
+    ("Air Cleaner (UEF T2 Anti-Air Flak Artillery)", 2): "T2 flak",
+    ("Valiant Class (UEF T2 Destroyer)", 6): "T2 strike",
+    ("Valiant Class (UEF T2 Destroyer)", 2): "T2 warship",
+    ("Governor Class (UEF T2 Cruiser)", 1): "T2 cruiser",
+    ("C14 Star Lifter (UEF T2 Air Transport)", 1): "T2 transport",
+    ("Mass Pump 2 (UEF T2 Mass Extractor)", 1): "T2 mass",
+    ("EG - 200 Fusion Reactor (UEF T2 Power Generator)", 1): "T2 power",
+    ("Wasp (UEF T3 Air Superiority Fighter)", 3): "T3 anti-air",
+    ("Titan (UEF T3 Heavy Assault Bot)", 12): "T3 strike (any)",
+    ("Titan (UEF T3 Heavy Assault Bot)", 8): "T3 mobile strike",
+    ("Mass Pump 3 (UEF T3 Mass Extractor)", 1): "T3 mass",
+    ("EG 900 Fusion Reactor (UEF T3 Power Generator)", 1): "T3 power",
+    ("QGW R-32 (UEF T3 Quantum Gateway)", 1): "T3 gateway",
+}
+
+
+def read(name):
+    return (WORLD / name).read_bytes().decode("utf-8")
+
+
+def write(name, text):
+    (WORLD / name).write_bytes(text.encode("utf-8"))
+
+
+def version():
+    h = hashlib.sha256()
+    for name in ("data.py", "requirements.json", "missions.json"):
+        h.update((WORLD / name).read_bytes())
+    return h.hexdigest()
+
+
+def assignments(src):
+    """Top-level NAME = <expr> nodes of data.py, without importing it (it needs Archipelago)."""
+    return {n.targets[0].id: n.value for n in ast.parse(src).body
+            if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name)}
+
+
+def classifications(nodes):
+    by_source = {v: k for k, v in CLASSES.items()}
+    node = nodes["DEFAULT_ITEM_CLASSIFICATIONS"]
+    return {k.value: by_source.get(ast.unparse(v), ast.unparse(v)) for k, v in zip(node.keys, node.values)}
+
+
+def load_groups(req, missions):
+    """Turns the per-faction lists into shared groups: ([{name, units}], {map: {key: [group index]}})."""
+    groups, index, needs = [], {}, {}
+
+    def signature(units):
+        return tuple(tuple(units.get(f, [])) for f in FACTIONS)
+
+    def add(units, name=None):
+        units = {f: list(units.get(f, [])) for f in FACTIONS}
+        taken = {g["name"] for g in groups}
+        base = name or DEFAULT_NAMES.get((next(iter(units["UEF"]), None), len(units["UEF"]))) or "Unnamed group"
+        name, n = base, 2
+        while name in taken:
+            name, n = f"{base} {n}", n + 1
+        groups.append({"name": name, "units": units})
+        return index.setdefault(signature(units), len(groups) - 1)
+
+    for name, units in req.get("_groups", {}).items():
+        add(units, name)
+    named = {g["name"]: i for i, g in enumerate(groups)}
+    for mission in missions:
+        needs[mission["map"]] = {}
+        for obj in mission["objectives"]:
+            entry = req.get(mission["map"], {}).get(obj["key"], {})
+            ids = [named.get(n) for n in entry.get("_groups", [])]
+            # Trust the stored names only while they still match the unit lists (hand edits win).
+            if "_groups" not in entry or None in ids or any(
+                    [groups[i]["units"][f] for i in ids if groups[i]["units"][f]] != entry.get(f, []) for f in FACTIONS):
+                ids = []
+                for i in range(max((len(entry.get(f, [])) for f in FACTIONS), default=0)):
+                    units = {f: entry[f][i] for f in FACTIONS if i < len(entry.get(f, []))}
+                    found = index.get(signature(units))
+                    ids.append(add(units) if found is None else found)
+            needs[mission["map"]][obj["key"]] = ids
+    if "_groups" not in req:  # first run: show columns in DEFAULT_NAMES (tier) order
+        rank = {n: i for i, n in enumerate(DEFAULT_NAMES.values())}
+        order = sorted(range(len(groups)), key=lambda i: rank.get(groups[i]["name"], 99))
+        new = {old: i for i, old in enumerate(order)}
+        groups = [groups[i] for i in order]
+        needs = {m: {k: [new[i] for i in ids] for k, ids in objs.items()} for m, objs in needs.items()}
+    return groups, needs
+
+
+def load():
+    nodes = assignments(read("data.py"))
+    literal = {k: ast.literal_eval(nodes[k]) for k in ("ITEM_NAME_TO_ID", "LEVELS", "EXCLUDED_OBJECTIVES")}
+    faction_of = {n: f for f in FACTIONS for n in ast.literal_eval(nodes[f"{f.lower()}_items"])}
+    classes = classifications(nodes)
+    missions = json.loads(read("missions.json"))["missions"]
+    req = json.loads(read("requirements.json"))
+    groups, needs = load_groups(req, missions)
+    levels = {m: (name, number, tiers) for name, (number, m, tiers) in literal["LEVELS"].items()}
+    return {
+        "version": version(),
+        "factions": FACTIONS,
+        "classes": list(CLASSES),
+        "items": [{"name": n, "id": i, "faction": faction_of.get(n, ""), "cls": classes[n]}
+                  for n, i in literal["ITEM_NAME_TO_ID"].items()],
+        "groups": groups,
+        "missions": [{
+            "map": m["map"],
+            "level": levels[m["map"]][0], "number": levels[m["map"]][1], "tiers": levels[m["map"]][2],
+            "objectives": [{**o, "needs": needs[m["map"]][o["key"]],
+                            "note": req.get(m["map"], {}).get(o["key"], {}).get("_note", ""),
+                            "excluded": (m["map"], o["key"]) in literal["EXCLUDED_OBJECTIVES"]}
+                           for o in m["objectives"]],
+        } for m in missions],
+    }
+
+
+def dump_requirements(req):
+    """Same layout as the original file: one line per faction, so git diffs stay readable."""
+    def line(v):
+        return json.dumps(v, ensure_ascii=False)
+
+    top = []
+    for key, value in req.items():
+        if not isinstance(value, dict):
+            top.append(f" {line(key)}: {line(value)}")
+            continue
+        entries = []
+        for k, entry in value.items():
+            body = ",\n".join(f"   {line(a)}: {line(b)}" for a, b in entry.items())
+            entries.append(f"  {line(k)}: {{\n{body}\n  }}")
+        top.append(f" {line(key)}: {{\n" + ",\n".join(entries) + "\n }")
+    return "{\n" + ",\n".join(top) + "\n}\n"
+
+
+def new_requirements(data, old):
+    groups = data["groups"]
+    names = [g["name"].strip() for g in groups]
+    if len(set(names)) != len(names) or "" in names:
+        raise ValueError("Every unit group needs its own name.")
+    out = {"_comment": old.get("_comment", ""),
+           "_groups": {n: {f: g["units"][f] for f in FACTIONS} for n, g in zip(names, groups)}}
+    for mission in data["missions"]:
+        out[mission["map"]] = {}
+        for obj in mission["objectives"]:
+            entry = dict(old.get(mission["map"], {}).get(obj["key"], {}))
+            entry = {"_title": entry.get("_title", obj["title"])}
+            if obj["note"].strip():
+                entry["_note"] = obj["note"].strip()
+            if obj["needs"]:
+                entry["_groups"] = [names[i] for i in obj["needs"]]
+            for f in FACTIONS:
+                # An empty any-of list would break requirement_rule(), so it means "not needed".
+                lists = [groups[i]["units"][f] for i in obj["needs"] if groups[i]["units"][f]]
+                if lists:
+                    entry[f] = lists
+            out[mission["map"]][obj["key"]] = entry
+    return out
+
+
+def new_data_py(data, src):
+    nodes = assignments(src)
+    old = classifications(nodes)
+    eol = "\r\n" if "\r\n" in src else "\n"
+    lines = src.split(eol)
+
+    row = nodes["DEFAULT_ITEM_CLASSIFICATIONS"].lineno - 1
+    for item in data["items"]:
+        if item["cls"] != old[item["name"]]:
+            pattern = re.compile(re.escape(json.dumps(item["name"], ensure_ascii=False)) + r": [^,}]+")
+            lines[row], hits = pattern.subn(
+                lambda _: f"{json.dumps(item['name'], ensure_ascii=False)}: {CLASSES[item['cls']]}", lines[row])
+            if hits != 1:
+                raise ValueError(f"Could not update the classification of {item['name']} in data.py.")
+
+    was = ast.literal_eval(nodes["EXCLUDED_OBJECTIVES"])
+    now = {(m["map"], o["key"]): f'{m["level"]}: "{o["title"]}"'
+           for m in data["missions"] for o in m["objectives"] if o["excluded"]}
+    if set(now) != set(was):
+        node = nodes["EXCLUDED_OBJECTIVES"]
+        # Kept entries keep their line, and so their hand-written comment.
+        kept = [l for l in lines[node.lineno:node.end_lineno - 1]
+                if not (m := re.match(r'\s*\("([^"]+)", "([^"]+)"\)', l)) or m.groups() in now]
+        added = [f'    ("{m}", "{k}"),  # {label}' for (m, k), label in now.items() if (m, k) not in was]
+        body = kept + added
+        block = ["EXCLUDED_OBJECTIVES = {", *body, "}"] if now else ["EXCLUDED_OBJECTIVES = set()"]
+        lines[node.lineno - 1:node.end_lineno] = block
+    return eol.join(lines)
+
+
+def save(data):
+    if data["version"] != version():
+        raise ValueError("The world files changed on disk since this page loaded. Reload the page, then redo your edits.")
+    classes = {i["name"]: i["cls"] for i in data["items"]}
+    for mission in data["missions"]:
+        for obj in mission["objectives"]:
+            for i in obj["needs"]:
+                for unit in sum(data["groups"][i]["units"].values(), []):
+                    if not classes[unit].startswith("progression"):
+                        raise ValueError(f"{unit} is required by an objective, so it must be progression.")
+    src = read("data.py")
+    requirements = dump_requirements(new_requirements(data, json.loads(read("requirements.json"))))
+    data_py = new_data_py(data, src)
+    reparsed = assignments(data_py)  # never write a data.py that doesn't say what was asked for
+    if classifications(reparsed) != classes:
+        raise ValueError("data.py would not parse back to the same classifications; nothing was saved.")
+    write("requirements.json", requirements)
+    if data_py != src:
+        write("data.py", data_py)
+
+
+class Handler(BaseHTTPRequestHandler):
+    def reply(self, status, body, kind="application/json"):
+        raw = body if isinstance(body, bytes) else json.dumps(body).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", f"{kind}; charset=utf-8")
+        self.send_header("Content-Length", str(len(raw)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(raw)
+
+    def local(self):
+        """Only this machine's own page may talk to the server, not other sites open in the browser."""
+        port = self.server.server_address[1]
+        hosts = (f"127.0.0.1:{port}", f"localhost:{port}")
+        origin = self.headers.get("Origin")
+        return self.headers.get("Host") in hosts and (origin is None or origin in [f"http://{h}" for h in hosts])
+
+    def do_GET(self):
+        if not self.local():
+            return self.reply(403, {"error": "Local use only."})
+        if self.path == "/":
+            return self.reply(200, (TOOLS / "logic_editor.html").read_bytes(), "text/html")
+        if self.path == "/data":
+            return self.reply(200, load())
+        self.reply(404, {"error": "Not found."})
+
+    def do_POST(self):
+        if not self.local() or self.path != "/save":
+            return self.reply(403, {"error": "Local use only."})
+        try:
+            save(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
+            self.reply(200, load())
+        except (ValueError, KeyError, IndexError, OSError) as e:
+            self.reply(400, {"error": str(e) if isinstance(e, (ValueError, OSError)) else f"Bad data: {e!r}"})
+
+    def log_message(self, *args):
+        pass
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--no-browser", action="store_true")
+    a = ap.parse_args()
+    server = ThreadingHTTPServer(("127.0.0.1", a.port), Handler)
+    url = f"http://127.0.0.1:{a.port}/"
+    print(f"Logic editor: {url}  (Ctrl+C to stop)", flush=True)
+    if not a.no_browser:
+        webbrowser.open(url)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+
+
+if __name__ == "__main__":
+    main()

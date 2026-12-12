@@ -3,11 +3,9 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:colorpicker="clr-namespace:ColorPicker;assembly=ColorPicker"
-        xmlns:local="clr-namespace:SupComClient"
-    xmlns:theme="clr-namespace:Microsoft.Windows.Themes;assembly=PresentationFramework.Aero2" xmlns:Models="clr-namespace:ColorPicker.Models;assembly=ColorPicker.Models" x:Class="SupComClient.MainWindow"
+        x:Class="SupComClient.MainWindow"
         mc:Ignorable="d"
-        Title="SupCom Launcher" Height="1080" Width="1920" Left="0" Top="0" Icon="/cybran.png" WindowStartupLocation="CenterScreen" WindowState="Maximized" Background="#FF232F92" WindowStyle="None"
+        Title="SupCom Launcher" Height="760" Width="1200" MinHeight="600" MinWidth="900" Icon="/cybran.png" WindowStartupLocation="CenterScreen" Background="#FF232F92"
     >
     <Window.Resources>
 
@@ -286,12 +284,53 @@
             </Setter>
         </Style>
 
+        <!-- Shared look of the client's own controls -->
+        <Style TargetType="Label">
+            <Setter Property="Foreground" Value="#FF71EFFF"/>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Foreground" Value="#FF71EFFF"/>
+            <Setter Property="Background" Value="#FF232F92"/>
+            <Setter Property="CaretBrush" Value="#FF71EFFF"/>
+            <Setter Property="Padding" Value="4,3"/>
+        </Style>
+        <Style TargetType="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Foreground" Value="#FF71EFFF"/>
+            <Setter Property="Background" Value="#FF172E4C"/>
+            <Setter Property="BorderBrush" Value="#FF38777F"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Border" Property="Background" Value="#FF232F92"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
     </Window.Resources>
-    <Grid Margin="0,0,0,0" Background="#FF172E4C">
-        <TabControl Background="Black">
+    <Grid Background="#FF172E4C">
+        <TabControl Background="Black" FontSize="16">
 
             <TabControl.Resources>
                 <Style TargetType="TabItem">
+                    <Setter Property="FontSize" Value="20" />
+                    <Setter Property="Foreground" Value="#FF71EFFF" />
                     <Setter Property="Template">
                         <Setter.Value>
                             <ControlTemplate TargetType="TabItem">
@@ -316,74 +355,133 @@
                 </Style>
             </TabControl.Resources>
 
-            <TabItem Header="Connection" FontSize="48" Foreground="#FF71EFFF" IsSelected="True">
-                <Grid Background="#FF0F2037">
+            <TabItem Header="Connection" IsSelected="True">
+                <Grid Background="#FF0F2037" TextElement.FontSize="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="280"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
 
-                    <ListBox  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                              ScrollViewer.VerticalScrollBarVisibility="Visible"
-                              
-                              x:Name="MessageBox" 
-                              Margin="10,10,395,100"
-                              Foreground="#FF71EFFF" 
-                              Background="#FF232F92" 
-                              Padding="5,0,0,0" 
-                              FontSize="24" d:ItemsSource="{d:SampleData ItemCount=5}">
-
+                    <!-- Follows new messages unless the user scrolled up (see LogScrollChanged) -->
+                    <ListBox x:Name="MessageBox"
+                             Margin="10,10,10,5"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             ScrollViewer.VerticalScrollBarVisibility="Visible"
+                             ScrollViewer.CanContentScroll="False"
+                             ScrollViewer.ScrollChanged="LogScrollChanged"
+                             Foreground="#FF71EFFF"
+                             Background="#FF232F92"
+                             Padding="5,0,0,0"
+                             d:ItemsSource="{d:SampleData ItemCount=5}">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
-                    <Label Content="Server" Margin="0,32,115,0" VerticalAlignment="Top" Height="72" FontSize="48" Foreground="#FF71EFFF" HorizontalAlignment="Right" Width="259"/>
-                    <Label Content="Numbers" Margin="0,178,115,0" VerticalAlignment="Top" Height="72" FontSize="48" Foreground="#FF71EFFF" HorizontalAlignment="Right" Width="259"/>
-                    <TextBox x:Name="ServerNumbers" Margin="0,256,15,0" TextWrapping="Wrap" Text="38281" VerticalAlignment="Top" Foreground="#FF71EFFF" Background="#FF232F92" HorizontalAlignment="Right" Width="365" TextChanged="SaveChangedColor"/>
-                    <Label Content="Slot Name" Margin="0,324,115,0" VerticalAlignment="Top" Height="72" FontSize="48" Foreground="#FF71EFFF" HorizontalAlignment="Right" Width="259"/>
-                    <TextBox x:Name="ServerName" Margin="0,106,15,0" TextWrapping="Wrap" Text="archipelago.gg" VerticalAlignment="Top" Foreground="#FF71EFFF" Background="#FF232F92" HorizontalAlignment="Right" Width="365" TextChanged="SaveChangedColor"/>
-                    <TextBox x:Name="SlotName" Margin="0,400,15,0" TextWrapping="Wrap" VerticalAlignment="Top" Foreground="#FF71EFFF" Background="#FF232F92" HorizontalAlignment="Right" Width="365" Text="SupCom" TextChanged="SaveChangedColor"/>
-                    <TextBox x:Name="InputMsg" Margin="10,0,395,15" TextWrapping="Wrap" Height="66" VerticalAlignment="Bottom" Foreground="#FF71EFFF" Background="#FF232F92" Padding="5,0,0,0" KeyUp="SayHelloWorldToServer"/>
-                    <Button Content="Connect" Margin="0,648,77,0" VerticalAlignment="Top" Height="96" Click="Connect" FontSize="48" Foreground="#FF71EFFF" Background="#FF172E4C" HorizontalAlignment="Right" Width="202"/>
-                    <Label Content="Password" Margin="0,470,115,0" VerticalAlignment="Top" Height="72" FontSize="48" Foreground="#FF71EFFF" HorizontalAlignment="Right" Width="259"/>
-                    <TextBox x:Name="ServerPassword" Margin="0,547,15,0" TextWrapping="Wrap" VerticalAlignment="Top" Foreground="#FF71EFFF" Background="#FF232F92" HorizontalAlignment="Right" Width="365" TextChanged="SaveChangedColor"/>
+                    <TextBox x:Name="InputMsg" Grid.Row="1" Margin="10,5,10,10" KeyUp="SayHelloWorldToServer"/>
+
+                    <ScrollViewer Grid.Column="1" Grid.RowSpan="2" VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="5,5,15,10">
+                            <Label Content="Server"/>
+                            <TextBox x:Name="ServerName" Text="archipelago.gg" TextChanged="SettingChanged"/>
+                            <Label Content="Port" Margin="0,8,0,0"/>
+                            <TextBox x:Name="ServerNumbers" Text="38281" TextChanged="SettingChanged"/>
+                            <Label Content="Slot Name" Margin="0,8,0,0"/>
+                            <TextBox x:Name="SlotName" Text="SupCom" TextChanged="SettingChanged"/>
+                            <Label Content="Password" Margin="0,8,0,0"/>
+                            <TextBox x:Name="ServerPassword" TextChanged="SettingChanged"/>
+                            <Button x:Name="ConnectButton" Content="Connect" Margin="0,20,0,0" Padding="24,8" HorizontalAlignment="Center" Click="Connect"/>
+                        </StackPanel>
+                    </ScrollViewer>
                 </Grid>
             </TabItem>
-            <TabItem Header="Hints" FontSize="48" Foreground="#FF71EFFF">
-                <Grid Background="#FF0F2037">
-                    <ListBox  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                        ScrollViewer.VerticalScrollBarVisibility="Visible"
-                              
-                        x:Name="HintBox" 
-                        Margin="10,88,17,38"
-                        Foreground="#FF71EFFF" 
-                        Background="#FF232F92" 
-                        Padding="5,0,0,0" 
-                        FontSize="30" d:ItemsSource="{d:SampleData ItemCount=5}">
 
+            <TabItem Header="Hints">
+                <DockPanel Background="#FF0F2037" TextElement.FontSize="16">
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="10,5,10,0">
+                        <Label Content="Points:"/>
+                        <Label x:Name="Points" Content="-" Margin="0,0,30,0"/>
+                        <Label Content="Hint cost:"/>
+                        <Label x:Name="Costs" Content="-"/>
+                    </StackPanel>
+                    <ListBox x:Name="HintBox"
+                             Margin="10,5,10,10"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             ScrollViewer.VerticalScrollBarVisibility="Visible"
+                             ScrollViewer.CanContentScroll="False"
+                             Foreground="#FF71EFFF"
+                             Background="#FF232F92"
+                             Padding="5,0,0,0"
+                             d:ItemsSource="{d:SampleData ItemCount=5}">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
-                    <Label Content="Points:" Margin="0,2,1750,0" VerticalAlignment="Top" Height="72" FontSize="48" Foreground="#FF71EFFF" HorizontalAlignment="Right" Width="150"/>
-                    <Label x:Name="Points" Content="999999999" Margin="0,2,1400,0" VerticalAlignment="Top" Height="72" FontSize="48" Foreground="#FF71EFFF" HorizontalAlignment="Right" Width="348"/>
-                    <Label Content="Hint cost:" Margin="0,2,1182,0" VerticalAlignment="Top" Height="72" FontSize="48" Foreground="#FF71EFFF" HorizontalAlignment="Right" Width="205"/>
-                    <Label x:Name="Costs" Content="999999999" Margin="0,2,826,0" VerticalAlignment="Top" Height="72" FontSize="48" Foreground="#FF71EFFF" HorizontalAlignment="Right" Width="348"/>
+                </DockPanel>
+            </TabItem>
+
+            <TabItem Header="Launcher">
+                <Grid Background="#FF0F2037" TextElement.FontSize="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="360"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- The mission grid; filled by makeLevels() after connecting -->
+                    <ContentControl x:Name="ButtonHolder" Margin="10,10,5,10" Focusable="False"/>
+
+                    <Border Grid.Column="1" Margin="5,10,10,10" Background="#FF172E4C">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="14,10">
+                                <TextBlock x:Name="LaunchTitle" FontSize="20" FontWeight="Bold" Text="Not connected"/>
+                                <TextBlock x:Name="LaunchText" Margin="0,6,0,0" Text="Connect to your multiworld on the Connection tab first. Your missions will show up here."/>
+
+                                <StackPanel x:Name="LaunchSteps" Visibility="Collapsed">
+                                    <TextBlock Margin="0,14,0,0" FontWeight="Bold" Text="To launch it:"/>
+                                    <TextBlock Margin="0,8,0,0">
+                                        1. In the FAF client's co-op section, choose <Run x:Name="StepCampaign" FontWeight="Bold"/> in the first dropdown and <Run x:Name="StepMission" FontWeight="Bold"/> in the second.
+                                    </TextBlock>
+                                    <TextBlock Margin="0,8,0,0">
+                                        2. Host it alone. Set a password so nobody joins.
+                                    </TextBlock>
+                                    <TextBlock Margin="0,8,0,0">
+                                        3. In the lobby, open <Bold>Mods</Bold> and enable <Bold>SupComAP (Archipelago)</Bold>.
+                                    </TextBlock>
+                                    <TextBlock Margin="0,8,0,0">
+                                        4. Set your faction to <Run x:Name="StepFaction" FontWeight="Bold"/>.
+                                    </TextBlock>
+                                    <TextBlock Margin="0,8,0,0">
+                                        5. Launch, and leave this client open so unlocks and checks keep syncing.
+                                    </TextBlock>
+                                    <TextBlock Margin="0,16,0,0" FontSize="13" Text="A newer version number in FAF is fine to pick."/>
+                                    <TextBlock Margin="0,6,0,0" FontSize="13" Text="Your seed sets the difficulty, whatever the lobby says."/>
+                                    <TextBlock Margin="0,6,0,0" FontSize="13" Text="If the game says &quot;Archipelago inactive&quot;, you launched a different mission from the one picked here."/>
+                                </StackPanel>
+
+                                <StackPanel x:Name="LaunchLegend" Visibility="Collapsed" Margin="0,20,0,0">
+                                    <TextBlock Text="Bright: available"/>
+                                    <TextBlock Text="Dim: locked" Foreground="#FF38777F"/>
+                                    <TextBlock Text="Green: done" Foreground="#FF50FF00"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Border>
                 </Grid>
             </TabItem>
-            <TabItem x:Name="ButtonHolder" Header="Launcher" FontSize="48" Foreground="#FF71EFFF">
-                <Grid Background="#FF0F2037">
-                </Grid>
-            </TabItem>
-            <TabItem Header="Settings" FontSize="48" Foreground="#FF71EFFF">
-                <Grid Background="#FF0F2037">
-                    <colorpicker:PortableColorPicker x:Name="ColorPick" ColorState="{Binding ColorState, ElementName=main, Mode=TwoWay}" Margin="283,14,0,0" Height="64" ColorChanged="SaveChangedColor" FontSize="11" Width="118" HorizontalAlignment="Left" VerticalAlignment="Top"/>
-                    <Label Content="Player color" Margin="17,-1,0,0" Height="72" FontSize="48" Foreground="#FF71EFFF" Width="260" HorizontalAlignment="Left" VerticalAlignment="Top"/>
-                    <Label Content="FAF maps and mods folder (blank = read from FAF)" Margin="17,243,0,0" Height="72" FontSize="48" Foreground="#FF71EFFF" Width="1400" HorizontalAlignment="Left" VerticalAlignment="Top"/>
-                    <TextBox x:Name="SettingMapFolder" Margin="17,336,0,0" TextWrapping="Wrap" Foreground="#FF71EFFF" Background="#FF232F92" Padding="5,0,0,0" TextChanged="SaveChangedColor" HorizontalAlignment="Left" Width="1519" Height="66" VerticalAlignment="Top"/>
-                </Grid>
+
+            <TabItem Header="Settings">
+                <StackPanel Background="#FF0F2037" TextElement.FontSize="16">
+                    <Label Content="FAF maps and mods folder (blank = read from FAF)" Margin="10,10,10,0"/>
+                    <TextBox x:Name="SettingMapFolder" Margin="10,4,10,0" TextChanged="SettingChanged"/>
+                </StackPanel>
             </TabItem>
         </TabControl>
-        <Button Margin="0,2,4,0" VerticalAlignment="Top" Height="64" Click="ExitAPP" FontSize="48" Foreground="#FF71EFFF" Background="Red" HorizontalAlignment="Right" Width="64" ForceCursor="True"/>
     </Grid>
 </Window>

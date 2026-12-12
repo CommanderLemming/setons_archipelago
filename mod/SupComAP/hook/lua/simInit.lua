@@ -20,10 +20,6 @@ do
         if AP.Active() then
             -- The client only counts checks that follow a START line carrying its seed tag.
             AP.Log('START ' .. AP.MapKey() .. ' ' .. tostring(state.Faction) .. ' ' .. tostring(state.Seed))
-            local army = AP.PlayerArmy()
-            if state.Color then
-                SetArmyColor(army, state.Color[1], state.Color[2], state.Color[3])
-            end
             -- Apply unlocks before OnPopulate so the script's own restriction setup is moot.
             local Restrictions = import('/mods/supcomap/lua/ap/restrictions.lua')
             Restrictions.Apply()

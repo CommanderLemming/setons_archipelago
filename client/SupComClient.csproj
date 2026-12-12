@@ -18,8 +18,6 @@
   <ItemGroup>
     <PackageReference Include="Archipelago.MultiClient.Net" Version="6.7.1" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
-    <PackageReference Include="PixiEditor.ColorPicker" Version="3.4.2.3" />
-    <PackageReference Include="PixiEditor.ColorPicker.Models" Version="1.0.11" />
   </ItemGroup>
 
   <ItemGroup>

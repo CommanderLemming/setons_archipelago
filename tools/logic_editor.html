@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SupCom logic editor</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f4f6f7, #14181b); --panel: light-dark(#fff, #1c2226);
+  --text: light-dark(#1b2327, #e3e9ec); --dim: light-dark(#59676e, #97a5ac);
+  --line: light-dark(#d7dee1, #313a40); --hover: light-dark(#e9eff1, #262e33);
+  --accent: light-dark(#0b6b7d, #4fb9cd); --on-accent: light-dark(#fff, #0c1a1e);
+  --soft: light-dark(#b9dbe2, #24505a); --edit: light-dark(#b45a00, #f0a04b);
+  --bad: light-dark(#b3261e, #ff8a80);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 "Segoe UI", system-ui, sans-serif; }
+button, select, input, textarea { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 5px; padding: 5px 10px; }
+button { cursor: pointer; }
+button:hover:not(:disabled) { background: var(--hover); }
+button:disabled { opacity: .45; cursor: default; }
+button.primary:not(:disabled) { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+h1 { font-size: 16px; margin: 0; }
+h2 { font-size: 16px; margin: 0; }
+p { margin: 0; }
+.dim { color: var(--dim); }
+header { position: sticky; top: 0; z-index: 10; background: var(--panel); border-bottom: 1px solid var(--line); padding: 10px 20px; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+nav { display: flex; gap: 4px; }
+nav button { border-color: transparent; background: none; }
+nav button[aria-current=page] { background: var(--hover); font-weight: 600; }
+.spacer { flex: 1; }
+main { padding: 16px 20px 80px; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin-bottom: 14px; }
+.msg { padding: 8px 12px; border-left: 3px solid var(--edit); background: var(--panel); margin-bottom: 14px; }
+.msg.bad { border-color: var(--bad); }
+.msg ul { margin: 4px 0 0; padding-left: 18px; max-height: 160px; overflow: auto; }
+.scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+table { border-collapse: separate; border-spacing: 0; }
+th { text-align: left; font-weight: 600; }
+
+/* Objective grid */
+.grid { table-layout: fixed; width: max-content; }
+.grid .obj { position: sticky; left: 0; z-index: 2; background: var(--panel); width: 300px; border-right: 1px solid var(--line); }
+.grid thead th { vertical-align: bottom; border-bottom: 1px solid var(--line); padding: 8px 0; }
+.grid thead .obj { padding: 8px 12px; }
+.grid .g { width: 64px; }
+.grid .g button { width: 100%; border: 0; background: none; padding: 4px 2px; font-size: 12px; line-height: 1.25; font-weight: 400; text-align: center; overflow-wrap: break-word; }
+.grid tbody td { padding: 2px; border-bottom: 1px solid var(--line); text-align: center; }
+.grid tbody td.obj { padding: 0; text-align: left; }
+.grid .obj > button { display: flex; gap: 8px; width: 100%; text-align: left; border: 0; border-radius: 0; background: none; padding: 5px 12px; align-items: baseline; }
+.grid .key { font-family: Consolas, monospace; font-size: 12px; color: var(--dim); flex: 0 0 38px; }
+.grid .title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.grid .kind { font-size: 12px; color: var(--dim); }
+.grid tr.phase td { border-top: 1px solid var(--dim); }
+.cell { width: 100%; height: 24px; padding: 0; border-radius: 4px; line-height: 1; }
+.cell.on { background: var(--soft); border-color: transparent; }
+.cell[aria-disabled] { cursor: not-allowed; }
+.cell.on.new { background: var(--accent); }
+.cell.edited { outline: 2px solid var(--edit); outline-offset: -1px; }
+.cell:focus-visible { outline: 2px solid var(--text); }
+.swatch { display: inline-block; width: 16px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 5px; border: 1px solid var(--line); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--dim); font-size: 13px; }
+.detail { position: sticky; left: 0; width: min(1000px, calc(100vw - 60px)); text-align: left; padding: 12px 14px 16px; }
+.detail textarea { width: 100%; min-height: 52px; resize: vertical; display: block; margin-top: 3px; }
+.detail table { margin: 10px 0; }
+.grid .detail th, .grid .detail td { height: auto; border: 0; padding: 3px 14px 3px 0; text-align: left; vertical-align: top; font-size: 13px; }
+.mission { margin-bottom: 26px; }
+.mission > .bar { margin-bottom: 8px; }
+
+/* Groups */
+.group { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; margin-bottom: 12px; }
+.group .bar { margin-bottom: 10px; }
+.group .name { font-weight: 600; width: 240px; }
+.cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.cols ul { list-style: none; margin: 4px 0 6px; padding: 0; }
+.cols li { display: flex; justify-content: space-between; gap: 6px; font-size: 13px; padding: 2px 0; }
+.cols li button { border: 0; background: none; padding: 0 6px; color: var(--dim); }
+.cols select { width: 100%; font-size: 13px; padding: 3px 6px; }
+@media (max-width: 900px) { .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid .obj { width: 210px; } }
+
+/* Items */
+.items { width: 100%; }
+.items th, .items td { padding: 4px 12px; border-bottom: 1px solid var(--line); text-align: left; }
+.items th button { border: 0; background: none; padding: 2px 6px; margin: 0 -6px; font-weight: 600; white-space: nowrap; }
+.items select { padding: 2px 6px; }
+.items .num { text-align: right; font-variant-numeric: tabular-nums; }
+.items select.edited { border-color: var(--edit); }
+</style>
+</head>
+<body>
+<header>
+  <h1>SupCom logic editor</h1>
+  <nav id="nav"></nav>
+  <span class="spacer"></span>
+  <span id="status" class="dim" role="status"></span>
+  <button id="undo" title="Ctrl+Z">Undo</button>
+  <button id="discard">Discard changes</button>
+  <button id="save" class="primary" title="Ctrl+S">Save to world files</button>
+</header>
+<main id="main"><p>Loading…</p></main>
+
+<script>
+// State: D is what the page edits, saved is the last copy from disk. tools/logic_editor.py does the file work.
+let D, saved, undoStack = [], notice = null;
+const ui = { tab: 'objectives', mission: 'all', open: null, itemText: '', itemFac: '', itemCls: '', itemUse: '', sort: 'id', desc: false };
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const clone = x => JSON.parse(JSON.stringify(x));
+const short = n => n.replace(/ \(\w+ (T\d .*)\)$/, ' · $1');  // "Zeus (Cybran T1 Attack Bomber)" -> "Zeus · T1 Attack Bomber"
+const obj = ref => { const [m, o] = ref.split(',').map(Number); return D.missions[m].objectives[o]; };
+const isDirty = () => JSON.stringify(D) !== JSON.stringify(saved);
+const progression = cls => cls.startsWith('progression');
+
+function edit(change, redraw = true) {
+  const before = JSON.stringify(D);
+  change();
+  if (JSON.stringify(D) === before) return;
+  undoStack.push(before);
+  notice = null;
+  redraw ? render() : renderHeader();
+}
+
+// Groups an objective gets from the primary objectives before it. o.needs only holds what it adds itself.
+// Same rule as gating_objectives() in data.py: change both together.
+function inherited(m, o) {
+  const phase = x => Number(x.phase.slice(1));
+  return new Set(m.objectives.filter(p => p.kind === 'primary' && (o.key === 'WIN' || phase(p) < phase(o))).flatMap(p => p.needs));
+}
+const allNeeds = (m, o) => new Set([...inherited(m, o), ...o.needs]);
+
+// Group index -> number of objectives that need it, inherited or not.
+function usage() {
+  const n = D.groups.map(() => 0);
+  for (const m of D.missions) for (const o of m.objectives) for (const g of allNeeds(m, o)) n[g]++;
+  return n;
+}
+
+function issues() {
+  const errors = [], warnings = [], used = usage();
+  const cls = Object.fromEntries(D.items.map(i => [i.name, i.cls]));
+  const names = D.groups.map(g => g.name.trim());
+  names.forEach((n, i) => { if (!n || names.indexOf(n) !== i) errors.push(`Group name "${n}" is empty or used twice.`); });
+  D.groups.forEach((g, i) => {
+    if (!used[i]) return;
+    for (const f of D.factions) {
+      if (!g.units[f].length) warnings.push(`"${g.name}" has no ${f} units, so ${f} skips that requirement.`);
+      for (const u of g.units[f]) if (!progression(cls[u])) errors.push(`${u} is in "${g.name}", which objectives require, so it must be progression.`);
+    }
+  });
+  return { errors, warnings };
+}
+
+function renderHeader() {
+  const tabs = { objectives: 'Objectives', groups: `Unit groups (${D.groups.length})`, items: `Items (${D.items.length})` };
+  $('nav').innerHTML = Object.entries(tabs).map(([k, v]) => `<button data-act="tab" data-v="${k}" ${ui.tab === k ? 'aria-current="page"' : ''}>${v}</button>`).join('');
+  const dirty = isDirty(), blocked = issues().errors.length > 0;
+  $('status').textContent = notice && !notice.bad ? notice.text : blocked ? 'Fix the errors to save' : dirty ? 'Unsaved changes' : 'Matches the files on disk';
+  $('save').disabled = !dirty || blocked;
+  $('discard').disabled = !dirty;
+  $('undo').disabled = !undoStack.length;
+}
+
+function renderMessages() {
+  const { errors, warnings } = issues();
+  const box = (list, title, bad) => list.length ? `<div class="msg ${bad ? 'bad' : ''}"><strong>${title}</strong><ul>${list.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '';
+  return (notice?.bad ? `<div class="msg bad" role="alert">${esc(notice.text)}</div>` : '')
+    + box(errors, 'Must be fixed before saving', true) + box(warnings, 'Worth checking (you can still save)', false);
+}
+
+function detail(m, o, ref) {
+  const before = inherited(m, o);
+  const rows = [...allNeeds(m, o)].map(g => `<tr><th>${esc(D.groups[g].name)}${before.has(g) ? '<br><span class="dim" style="font-weight:400">inherited</span>' : ''}</th>${D.factions.map(f => `<td>${D.groups[g].units[f].map(u => esc(short(u))).join('<br><span class="dim">or</span> ') || '<span class="dim">not needed</span>'}</td>`).join('')}</tr>`).join('');
+  return `<tr><td colspan="${D.groups.length + 1}" style="padding:0"><div class="detail">
+    <p><strong>${esc(o.title)}</strong> <span class="dim">${o.kind}, ${m.map} ${o.key}</span></p>
+    ${rows ? `<p class="dim" style="margin-top:6px">Needs one unit from every row.</p><table><tr><th></th>${D.factions.map(f => `<th>${f}</th>`).join('')}</tr>${rows}</table>` : '<p style="margin:10px 0">No units needed: reachable as soon as the mission is unlocked.</p>'}
+    <p style="margin-bottom:10px"><label><input type="checkbox" data-act="excluded" data-v="${ref}" ${o.excluded ? 'checked' : ''}> Excluded: never holds a useful or progression item</label></p>
+    <label class="dim">Note<textarea data-act="note" data-v="${ref}" placeholder="Why it needs these units">${esc(o.note)}</textarea></label>
+  </div></td></tr>`;
+}
+
+function missionTable(m, mi) {
+  let phase = null;
+  const was = saved.missions[mi].objectives;
+  const savedName = g => saved.groups[g]?.name;
+  const body = m.objectives.map((o, oi) => {
+    const ref = `${mi},${oi}`;
+    const before = inherited(m, o);
+    const wasNeeded = new Set([...allNeeds(saved.missions[mi], was[oi])].map(savedName));
+    const cells = D.groups.map((g, gi) => {
+      const locked = before.has(gi), on = locked || o.needs.includes(gi), fresh = on && !locked;
+      const origin = g.was ?? g.name;
+      const changed = on !== wasNeeded.has(origin);
+      return `<td><button class="cell ${on ? 'on' : ''} ${fresh ? 'new' : ''} ${changed ? 'edited' : ''}" data-act="cell" data-v="${ref},${gi}" aria-pressed="${on}" ${locked ? 'aria-disabled="true"' : ''} aria-label="${esc(`${o.key} ${g.name}${locked ? ', inherited' : ''}`)}" title="${esc(`${g.name}\n${o.key} ${o.title}${locked ? '\nInherited: change it on the earlier objective that adds it' : ''}`)}"></button></td>`;
+    }).join('');
+    const first = phase !== null && phase !== o.phase;
+    phase = o.phase;
+    const tag = [o.kind === 'primary' || o.kind === 'complete' ? '' : o.kind, o.excluded ? 'excluded' : '', o.note ? 'note' : ''].filter(Boolean).join(', ');
+    return `<tr class="${first ? 'phase' : ''}"><td class="obj"><button data-act="open" data-v="${ref}" aria-expanded="${ui.open === ref}" title="${esc(o.title)}"><span class="key">${o.key}</span><span class="title">${esc(o.title)}</span><span class="kind">${tag}</span></button></td>${cells}</tr>${ui.open === ref ? detail(m, o, ref) : ''}`;
+  }).join('');
+  const free = m.objectives.filter(o => !allNeeds(m, o).size).length;
+  return `<section class="mission"><div class="bar"><h2>${m.number}. ${esc(m.level)}</h2><span class="dim">${m.objectives.length} objectives, ${free} with no requirement, grid tier ${m.tiers.join('/')}</span></div>
+    <div class="scroll"><table class="grid"><thead><tr><th class="obj">Objective</th>${D.groups.map((g, i) => `<th class="g"><button data-act="gotoGroup" data-v="${i}" title="Edit the units in &quot;${esc(g.name)}&quot;">${esc(g.name)}</button></th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div></section>`;
+}
+
+function viewObjectives() {
+  return `<div class="bar">
+      <label>Mission <select data-act="mission"><option value="all">All missions</option>${D.missions.map((m, i) => `<option value="${i}" ${ui.mission === String(i) ? 'selected' : ''}>${m.number}. ${esc(m.level)}</option>`).join('')}</select></label>
+      <span class="dim">Requirements of primary objectives carry over to every later phase. Mission Complete needs them all.</span>
+    </div>
+    <div class="legend" style="margin-bottom:14px"><span><i class="swatch" style="background:var(--accent)"></i>Added by this objective</span><span><i class="swatch" style="background:var(--soft)"></i>Inherited from an earlier phase (locked)</span><span><i class="swatch" style="border:2px solid var(--edit)"></i>Changed since last save</span><span>Click an objective for its units and notes.</span></div>
+    ${D.missions.map((m, i) => ui.mission === 'all' || ui.mission === String(i) ? missionTable(m, i) : '').join('')}`;
+}
+
+function viewGroups() {
+  const used = usage();
+  return `<div class="bar"><button data-act="addGroup">New group</button><span class="dim">An objective needs one unit from each of its groups. Editing a group changes every objective that uses it.</span></div>
+    ${D.groups.map((g, i) => `<section class="group" id="group-${i}"><div class="bar">
+      <input class="name" aria-label="Group name" data-act="groupName" data-v="${i}" value="${esc(g.name)}">
+      <span class="dim">${used[i] ? `needed by ${used[i]} objective${used[i] > 1 ? 's' : ''}` : 'not used'}</span><span class="spacer"></span>
+      <button data-act="copyGroup" data-v="${i}">Duplicate</button>
+      <button data-act="dropGroup" data-v="${i}" ${used[i] ? `title="Also removes it from ${used[i]} objectives"` : ''}>Delete</button></div>
+      <div class="cols">${D.factions.map(f => `<div><strong>${f}</strong><ul>${g.units[f].map((u, k) => `<li><span>${esc(short(u))}</span><button data-act="dropUnit" data-v="${i},${f},${k}" aria-label="Remove ${esc(u)}" title="Remove">×</button></li>`).join('') || '<li class="dim">No units</li>'}</ul>
+        <select data-act="addUnit" data-v="${i},${f}" aria-label="Add ${f} unit to ${esc(g.name)}"><option value="">Add a unit…</option>${D.items.filter(x => x.faction === f && !g.units[f].includes(x.name)).map(x => `<option value="${esc(x.name)}">${esc(short(x.name))}</option>`).join('')}</select></div>`).join('')}</div>
+    </section>`).join('')}`;
+}
+
+function itemRows() {
+  const used = usage(), inGroups = {}, was = Object.fromEntries(saved.items.map(i => [i.name, i.cls]));
+  D.groups.forEach((g, i) => { if (used[i]) Object.values(g.units).flat().forEach(u => (inGroups[u] ??= []).push(g.name)); });
+  const text = ui.itemText.toLowerCase();
+  const list = D.items.filter(i => (!text || i.name.toLowerCase().includes(text)) && (!ui.itemFac || i.faction === ui.itemFac) && (!ui.itemCls || i.cls === ui.itemCls)
+    && (!ui.itemUse || (ui.itemUse === 'yes') === !!inGroups[i.name]));
+  const rank = { name: i => i.name, faction: i => D.factions.indexOf(i.faction), id: i => i.id, cls: i => D.classes.indexOf(i.cls), use: i => inGroups[i.name] ? `0 ${inGroups[i.name].join()}` : '1' }[ui.sort];
+  const compare = (a, b) => typeof a === 'string' ? a.localeCompare(b) : a - b;
+  list.sort((a, b) => (ui.desc ? -1 : 1) * compare(rank(a), rank(b)) || a.id - b.id);  // ties stay in id order
+  ui.shown = list.map(i => i.name);
+  return { count: list.length, html: list.map(i => {
+    const options = D.classes.includes(i.cls) ? D.classes : [i.cls, ...D.classes];
+    return `<tr><td>${esc(i.name)}</td><td>${i.faction}</td><td class="num dim">${i.id}</td>
+      <td><select class="${i.cls !== was[i.name] ? 'edited' : ''}" aria-label="Classification of ${esc(i.name)}" data-act="cls" data-v="${esc(i.name)}">${options.map(c => `<option ${c === i.cls ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></td>
+      <td>${inGroups[i.name]?.map(esc).join(', ') ?? '<span class="dim">never required</span>'}</td></tr>`;
+  }).join('') };
+}
+
+function viewItems() {
+  const rows = itemRows();
+  const head = (key, label, cls = '') => `<th class="${cls}" ${ui.sort === key ? `aria-sort="${ui.desc ? 'descending' : 'ascending'}"` : ''}><button data-act="sort" data-v="${key}" title="Sort by ${label.toLowerCase()}">${label}${ui.sort === key ? (ui.desc ? ' ▼' : ' ▲') : ''}</button></th>`;
+  const select = (key, label, opts) => `<label>${label} <select data-act="filter" data-v="${key}">${opts.map(([v, t]) => `<option value="${v}" ${ui[key] === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`;
+  return `<div class="bar"><input type="search" placeholder="Find an item" aria-label="Find an item" data-act="search" value="${esc(ui.itemText)}">
+      ${select('itemFac', 'Faction', [['', 'All'], ...D.factions.map(f => [f, f])])}
+      ${select('itemCls', 'Classification', [['', 'All'], ...D.classes.map(c => [c, c])])}
+      ${select('itemUse', 'Required', [['', 'All'], ['yes', 'By some objective'], ['no', 'Never']])}
+      <span class="spacer"></span><label>Set all <span id="itemCount">${rows.count}</span> shown to <select data-act="bulk"><option value="">Choose…</option>${D.classes.map(c => `<option>${c}</option>`).join('')}</select></label></div>
+    <div class="scroll"><table class="items"><thead><tr>${head('name', 'Item')}${head('faction', 'Faction')}${head('id', 'ID', 'num')}${head('cls', 'Classification')}${head('use', 'Required through')}</tr></thead><tbody id="itemRows">${rows.html}</tbody></table></div>`;
+}
+
+function render() {
+  const left = [...document.querySelectorAll('.scroll')].map(e => e.scrollLeft), top = scrollY;
+  const a = document.activeElement, focus = a?.dataset?.act && [a.dataset.act, a.dataset.v];
+  renderHeader();
+  $('main').innerHTML = renderMessages() + { objectives: viewObjectives, groups: viewGroups, items: viewItems }[ui.tab]();
+  document.querySelectorAll('.scroll').forEach((e, i) => e.scrollLeft = left[i] ?? 0);
+  scrollTo(0, top);
+  if (focus) [...document.querySelectorAll(`[data-act="${focus[0]}"]`)].find(e => e.dataset.v === focus[1])?.focus({ preventScroll: true });
+}
+
+const clicks = {
+  tab(v) { ui.tab = v; render(); scrollTo(0, 0); },
+  open(v) { ui.open = ui.open === v ? null : v; render(); },
+  gotoGroup(v) { ui.tab = 'groups'; render(); const e = $(`group-${v}`); scrollTo(0, e.offsetTop - document.querySelector('header').offsetHeight - 12); e.querySelector('input').focus({ preventScroll: true }); },
+  cell(v) {
+    const [m, o, g] = v.split(',').map(Number), x = D.missions[m].objectives[o];
+    if (inherited(D.missions[m], x).has(g)) return;
+    edit(() => x.needs = x.needs.includes(g) ? x.needs.filter(i => i !== g) : [...x.needs, g]);
+  },
+  sort(v) { ui.desc = ui.sort === v && !ui.desc; ui.sort = v; render(); },
+  addGroup() { edit(() => D.groups.push({ name: freeName('New group'), units: Object.fromEntries(D.factions.map(f => [f, []])) })); focusLastGroup(); },
+  copyGroup(v) { edit(() => D.groups.push({ name: freeName(D.groups[v].name + ' copy'), units: clone(D.groups[v].units) })); focusLastGroup(); },
+  dropGroup(v) {
+    const g = Number(v);
+    edit(() => { D.groups.splice(g, 1); for (const m of D.missions) for (const o of m.objectives) o.needs = o.needs.filter(i => i !== g).map(i => i > g ? i - 1 : i); });
+  },
+  dropUnit(v) { const [g, f, k] = v.split(','); edit(() => D.groups[g].units[f].splice(k, 1)); },
+};
+const changes = {
+  mission(_, e) { ui.mission = e.value; ui.open = null; render(); },
+  excluded(v, e) { edit(() => obj(v).excluded = e.checked); },
+  note(v, e) { edit(() => obj(v).note = e.value, false); },
+  groupName(v, e) { edit(() => { const g = D.groups[v]; if (saved.groups.some(s => s.name === g.name)) g.was ??= g.name; g.name = e.value.trim(); if (g.was === g.name) delete g.was; }); },
+  addUnit(v, e) { const [g, f] = v.split(','); if (e.value) edit(() => D.groups[g].units[f].push(e.value)); },
+  filter(v, e) { ui[v] = e.value; render(); },
+  cls(v, e) { edit(() => D.items.find(i => i.name === v).cls = e.value); },
+  bulk(_, e) { const shown = new Set(ui.shown); if (e.value) edit(() => D.items.forEach(i => { if (shown.has(i.name)) i.cls = e.value; })); },
+};
+function freeName(base) { let n = base, i = 2; while (D.groups.some(g => g.name === n)) n = `${base} ${i++}`; return n; }
+function focusLastGroup() { const e = $(`group-${D.groups.length - 1}`); e.scrollIntoView(); e.querySelector('input').select(); }
+
+$('main').addEventListener('click', e => { const t = e.target.closest('button[data-act]'); if (t) clicks[t.dataset.act](t.dataset.v); });
+$('nav').addEventListener('click', e => { const t = e.target.closest('button'); if (t) clicks.tab(t.dataset.v); });
+$('main').addEventListener('change', e => changes[e.target.dataset.act]?.(e.target.dataset.v, e.target));
+$('main').addEventListener('input', e => {
+  if (e.target.dataset.act !== 'search') return;
+  ui.itemText = e.target.value;
+  const rows = itemRows();
+  $('itemRows').innerHTML = rows.html; $('itemCount').textContent = rows.count;
+});
+
+function undo() { if (undoStack.length) { D = JSON.parse(undoStack.pop()); notice = null; render(); } }
+async function save() {
+  document.activeElement?.blur();  // commit a note or name still being typed
+  if ($('save').disabled) return;
+  const out = clone(D);  // don't store what is inherited anyway
+  for (const m of out.missions) for (const o of m.objectives) { const before = inherited(m, o); o.needs = o.needs.filter(g => !before.has(g)); }
+  try {
+    const r = await fetch('/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(out) });
+    const body = await r.json();
+    if (!r.ok) throw new Error(body.error);
+    D = body; saved = clone(D); undoStack = [];
+    notice = { text: 'Saved. Run tools/build_apworld.py to package it.' };
+  } catch (err) {
+    notice = { bad: true, text: `Not saved. ${err instanceof TypeError ? 'The editor server is not running: start tools/logic_editor.py again and keep this page open.' : err.message}` };
+    scrollTo(0, 0);
+  }
+  render();
+}
+$('undo').onclick = undo;
+$('save').onclick = save;
+$('discard').onclick = () => edit(() => D = clone(saved));  // goes on the undo stack, so it can be taken back
+addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey)) return;
+  if (e.key === 's') { e.preventDefault(); save(); }
+  if (e.key === 'z' && !e.target.matches('textarea, input:not([type=checkbox])')) { e.preventDefault(); undo(); }
+});
+addEventListener('beforeunload', e => { if (D && isDirty()) e.preventDefault(); });
+
+fetch('/data').then(r => r.json()).then(d => { D = d; saved = clone(d); render(); })
+  .catch(() => { $('main').innerHTML = '<div class="msg bad">Could not load the world files. Open this page by running <code>python tools/logic_editor.py</code>, not by opening the HTML file directly.</div>'; });
+</script>
+</body>
+</html>

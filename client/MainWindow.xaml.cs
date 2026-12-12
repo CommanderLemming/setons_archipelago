@@ -2,16 +2,16 @@
 // player has unlocked, and turns the mod's log lines into location checks.
 // Based on original work by Qsfff.
 using Archipelago.MultiClient.Net;
-using Archipelago.MultiClient.Net.Enums;
-using Archipelago.MultiClient.Net.MessageLog.Messages;
 using Archipelago.MultiClient.Net.Models;
 using Newtonsoft.Json;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -23,7 +23,12 @@ namespace SupComClient
 {
     public partial class MainWindow : Window
     {
-        List<string> UnsentMessages = new List<string>();
+        // Filled from the Archipelago socket thread, shown by UpdTimer_TickShort.
+        ConcurrentQueue<string> UnsentMessages = new ConcurrentQueue<string>();
+        const int MaxLogLines = 2000;
+        // True while the log is scrolled to the bottom, so new messages keep it there.
+        bool followLog = true;
+        List<string> shownHints = new List<string>();
 
         int GridHeight;
         int GridWidth;
@@ -31,7 +36,9 @@ namespace SupComClient
         Dictionary<(string, int), Button> ADATA = new Dictionary<(string, int), Button>();
         List<LevelData> LDATA = new List<LevelData>();
 
-        Dictionary<string, object> daT;
+        // From the slot data
+        int Difficulty;
+        long LocationCopies; // how many locations each objective has
         DispatcherTimer updTimer = new DispatcherTimer();
         DispatcherTimer updTimer2 = new DispatcherTimer();
 
@@ -39,12 +46,15 @@ namespace SupComClient
         Dictionary<string, LevelEntry> Levels = new Dictionary<string, LevelEntry>();
         // FAF map key ("scca_coop_r01") -> objective key ("M1P2", "WIN") -> index in missions.json
         Dictionary<string, Dictionary<string, int>> ObjectiveIndex = new Dictionary<string, Dictionary<string, int>>();
+        // FAF map key -> version shown in FAF's mission dropdown ("0020" -> 20)
+        Dictionary<string, int> MapVersion = new Dictionary<string, int>();
         Dictionary<string, string> ACU_Upgrades = new Dictionary<string, string>();
         Dictionary<string, string> Units = new Dictionary<string, string>();
         List<string> Unlocked_Upgrades = new List<string>();
         List<string> Unlocked_Units = new List<string>();
 
-        ArchipelagoSession TheSession;
+        readonly ApConnection Ap;
+        ArchipelagoSession? TheSession => Ap.Session; // null until the first successful connect
         bool initialised = false;
         static readonly string AppDir = AppContext.BaseDirectory;
         static readonly string BundledMod = Path.Combine(AppDir, "mod", "SupComAP");
@@ -56,6 +66,8 @@ namespace SupComClient
         // The mission the player picked last; written to ap_state.lua for the mod.
         LevelData? CurrentLevel;
         string lastStateBody = "";
+        // The last reason a mission couldn't be prepared, for the Launcher tab.
+        string LastProblem = "";
         // Identifies this multiworld slot in the game log, so old logs from other seeds are ignored.
         string SeedTag = "";
         HashSet<string> reportedUnknown = new HashSet<string>();
@@ -63,6 +75,7 @@ namespace SupComClient
         public MainWindow()
         {
             InitializeComponent();
+            Ap = new ApConnection(UnsentMessages.Enqueue);
             CheckDefaultOptions();
             ReadData();
             updTimer.Interval = new TimeSpan(0, 0, 1);
@@ -95,6 +108,7 @@ namespace SupComClient
                 var index = new Dictionary<string, int>();
                 for (int i = 0; i < mission.Objectives.Count; i++) index[mission.Objectives[i].Key] = i;
                 ObjectiveIndex[mission.Map] = index;
+                MapVersion[mission.Map] = int.Parse(mission.Version);
             }
         }
 
@@ -135,12 +149,12 @@ namespace SupComClient
         {
             if (VaultFolder() == "")
             {
-                Say("Can't find FAF's maps and mods folder. Set it on the Settings tab.");
+                Fail("Can't find FAF's maps and mods folder. Set it on the Settings tab.");
                 return false;
             }
             if (!Directory.Exists(BundledMod))
             {
-                Say("The client is missing its mod files: " + BundledMod);
+                Fail("The client is missing its mod files: " + BundledMod);
                 return false;
             }
             try
@@ -148,9 +162,9 @@ namespace SupComClient
                 CopyAll(new DirectoryInfo(BundledMod), new DirectoryInfo(ModFolder()));
                 return true;
             }
-            catch (IOException ex)
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                Say("Couldn't update the SupComAP mod (is a game running?): " + ex.Message);
+                Fail("Couldn't update the SupComAP mod (is a game running?): " + ex.Message);
                 return Directory.Exists(ModFolder());
             }
         }
@@ -170,17 +184,17 @@ namespace SupComClient
         }
 
         // Writes ap_state.lua, which the mod reads at mission start and re-reads every 30 seconds.
-        void WriteState(bool force)
+        // Returns false if the mod won't see the current mission.
+        bool WriteState(bool force)
         {
-            if (CurrentLevel == null || VaultFolder() == "") return;
+            if (CurrentLevel == null || VaultFolder() == "") return false;
             string facName = CurrentLevel.faction switch { 0 => "UEF", 1 => "Cybran", 2 => "Aeon", _ => "Sera" };
 
             StringBuilder body = new StringBuilder();
             body.AppendLine("    Seed = '" + SeedTag + "',");
             body.AppendLine("    Map = '" + MapKey(CurrentLevel.Name) + "',");
             body.AppendLine("    Faction = " + CurrentLevel.faction + ",");
-            body.AppendLine("    Difficulty = " + daT["difficulty"] + ",");
-            body.AppendLine("    Color = { " + ColorPick.SelectedColor.R + ", " + ColorPick.SelectedColor.G + ", " + ColorPick.SelectedColor.B + " },");
+            body.AppendLine("    Difficulty = " + Difficulty + ",");
             body.AppendLine("    Units = {");
             foreach (string unit in Unlocked_Units) body.AppendLine("        '" + Units[unit] + "',");
             body.AppendLine("    },");
@@ -196,8 +210,7 @@ namespace SupComClient
             body.AppendLine("    },");
 
             string bodyText = body.ToString();
-            if (!force && bodyText == lastStateBody) return;
-            lastStateBody = bodyText;
+            if (!force && bodyText == lastStateBody) return true;
 
             string text = "-- Written by the SupComAP client; it is overwritten while you play." + Environment.NewLine
                         + "State = {" + Environment.NewLine
@@ -207,10 +220,13 @@ namespace SupComClient
             {
                 Directory.CreateDirectory(ModFolder());
                 File.WriteAllText(Path.Combine(ModFolder(), "ap_state.lua"), text);
+                lastStateBody = bodyText;
+                return true;
             }
-            catch (IOException ex)
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                Say("Couldn't write the mission state: " + ex.Message);
+                Fail("Couldn't write the mission state: " + ex.Message);
+                return false;
             }
         }
 
@@ -229,10 +245,9 @@ namespace SupComClient
         //   APLOG-START <map> <faction> <seed tag>   APLOG-OBJ <map> <key> <title>   APLOG-WIN <map>
         // and sends the matching location checks (the server ignores duplicates). Only lines after a
         // START with this slot's seed tag count.
-        void SendLocationsFromLogs()
+        async Task SendLocationsFromLogs()
         {
             if (!Directory.Exists(FafLogFolder)) return;
-            long copies = (long)daT["locamount"];
             List<long> toSend = new List<long>();
             foreach (FileInfo log in new DirectoryInfo(FafLogFolder).GetFiles("game_*.log"))
             {
@@ -269,7 +284,7 @@ namespace SupComClient
                         }
                         continue;
                     }
-                    for (int copy = 0; copy < copies; copy++)
+                    for (int copy = 0; copy < LocationCopies; copy++)
                     {
                         toSend.Add(LocationId(faction, MissionNumber(level), objective, copy));
                     }
@@ -277,7 +292,7 @@ namespace SupComClient
             }
             if (toSend.Count > 0)
             {
-                TheSession.Locations.CompleteLocationChecks(toSend.Distinct().ToArray());
+                await Ap.SendChecks(toSend.Distinct().ToArray());
             }
         }
 
@@ -288,6 +303,7 @@ namespace SupComClient
         // Marks levels done (their WIN location is checked) and unlocks their grid neighbours.
         void ReceiveLocations()
         {
+            if (TheSession == null) return;
             HashSet<(string, int)> done = new HashSet<(string, int)>();
             foreach (long id in TheSession.Locations.AllLocationsChecked)
             {
@@ -326,7 +342,7 @@ namespace SupComClient
                     item.ButtonText.Foreground = new SolidColorBrush(Color.FromRgb(80, 255, 0));
                     if (item.PositionHorisontal == GridWidth - 1 && item.PositionVertical == GridHeight - 1)
                     {
-                        TheSession.SetGoalAchieved();
+                        Ap.SendGoal();
                     }
                 }
                 else if (item.bSTATE == ButtonState.unfinished)
@@ -342,6 +358,7 @@ namespace SupComClient
 
         void ReceiveItems()
         {
+            if (TheSession == null) return;
             foreach (ItemInfo item in TheSession.Items.AllItemsReceived)
             {
                 string name = item.ItemName;
@@ -350,52 +367,49 @@ namespace SupComClient
             }
         }
 
-        private void UpdTimer_TickShort(object? sender, EventArgs e)
+        // The server sends the hints once, then again whenever they change.
+        void ShowHints(ArchipelagoSession session, Hint[]? hints)
         {
-            if (TheSession.Socket.Connected)
+            if (session != TheSession) return; // from before a reconnect
+            List<string> hintTexts = new List<string>();
+            foreach (Hint hint in hints ?? Array.Empty<Hint>())
             {
-                for (int i = 0; i < UnsentMessages.Count; i++)
-                {
-                    MessageBox.Items.Add(UnsentMessages[i]);
-                }
-                UnsentMessages.Clear();
-                MessageBox.Items.Refresh();
-
-                #region receive hints and display them
-                HintBox.Items.Clear();
-                List<Hint> THE_hints = new List<Hint>();
-                System.Threading.Tasks.Task<Hint[]> tskHNT = TheSession.Hints.GetHintsAsync();
-                THE_hints.AddRange(tskHNT.Result);
-                for (int i = 0; i < THE_hints.Count(); i++)
-                {
-                    string Wants = TheSession.Players.GetPlayerName(THE_hints[i].ReceivingPlayer);
-                    string Has = TheSession.Players.GetPlayerName(THE_hints[i].FindingPlayer);
-                    string Item = TheSession.Items.GetItemName(THE_hints[i].ItemId, TheSession.Players.GetPlayerInfo(TheSession.ConnectionInfo.Team, THE_hints[i].ReceivingPlayer).Game);
-                    string Place = TheSession.Locations.GetLocationNameFromId(THE_hints[i].LocationId, TheSession.Players.GetPlayerInfo(TheSession.ConnectionInfo.Team, THE_hints[i].FindingPlayer).Game);
-                    string Hint = "Player \"" + Wants;
-                    if (!THE_hints[i].Found)
-                    {
-                        Hint += "\" desires to get item \"";
-                    }
-                    else
-                    {
-                        Hint += "\" got item \"";
-                    }
-                    Hint += Item + "\" from Player \"" + Has + "\" located at \"" + Place + "\"";
-                    HintBox.Items.Add(Hint);
-                }
-                Points.Content = TheSession.RoomState.HintPoints;
-                Costs.Content = TheSession.RoomState.HintCost;
-                #endregion
+                int team = session.ConnectionInfo.Team;
+                string Wants = session.Players.GetPlayerName(hint.ReceivingPlayer);
+                string Has = session.Players.GetPlayerName(hint.FindingPlayer);
+                string Item = session.Items.GetItemName(hint.ItemId, session.Players.GetPlayerInfo(team, hint.ReceivingPlayer)?.Game);
+                string Place = session.Locations.GetLocationNameFromId(hint.LocationId, session.Players.GetPlayerInfo(team, hint.FindingPlayer)?.Game);
+                string verb = hint.Found ? "got" : "desires to get";
+                hintTexts.Add("Player \"" + Wants + "\" " + verb + " item \"" + Item + "\" from Player \"" + Has + "\" located at \"" + Place + "\"");
             }
+            // Only refill on a change, so the list keeps its scroll position.
+            if (hintTexts.SequenceEqual(shownHints)) return;
+            HintBox.Items.Clear();
+            foreach (string hint in hintTexts) HintBox.Items.Add(hint);
+            shownHints = hintTexts;
         }
 
-        private void UpdTimer_TickLong(object? sender, EventArgs e)
+        private async void UpdTimer_TickShort(object? sender, EventArgs e)
         {
-            if (!TheSession.Socket.Connected) return;
+            while (UnsentMessages.TryDequeue(out string? message)) Say(message);
+            if (TheSession != null && Ap.Connected)
+            {
+                Points.Content = TheSession.RoomState.HintPoints;
+                Costs.Content = TheSession.RoomState.HintCost;
+            }
+            LoginSuccessful? login = await Ap.ReconnectIfLost();
+            if (login != null && SetUpSlot(login)) await SyncWithGame();
+        }
+
+        private async void UpdTimer_TickLong(object? sender, EventArgs e) => await SyncWithGame();
+
+        // Passes new unlocks to the mod and new checks to the server.
+        async Task SyncWithGame()
+        {
+            if (!Ap.Connected) return;
             ReceiveItems();
             WriteState(false);
-            SendLocationsFromLogs();
+            await SendLocationsFromLogs();
             ReceiveLocations();
         }
 
@@ -404,21 +418,92 @@ namespace SupComClient
         void Say(string message)
         {
             MessageBox.Items.Add(message);
-            MessageBox.Items.Refresh();
+            // Trimming moves the text, so wait until the user isn't reading older lines.
+            while (followLog && MessageBox.Items.Count > MaxLogLines) MessageBox.Items.RemoveAt(0);
         }
+
+        void Fail(string problem)
+        {
+            LastProblem = problem;
+            Say(problem);
+        }
+
+        // Keeps the log at the bottom as messages arrive, unless the user scrolled up.
+        private void LogScrollChanged(object sender, ScrollChangedEventArgs e)
+        {
+            if (e.OriginalSource is not ScrollViewer viewer) return;
+            if (e.ExtentHeightChange == 0 && e.ViewportHeightChange == 0)
+            {
+                followLog = viewer.VerticalOffset >= viewer.ScrollableHeight - 2;
+            }
+            else if (followLog)
+            {
+                viewer.ScrollToEnd();
+            }
+        }
+
+        #region launcher panel
+
+        static string FactionName(int faction) => faction switch { 0 => "UEF", 1 => "Cybran", 2 => "Aeon", _ => "Seraphim" };
+
+        // The mission as FAF's dropdown lists it, e.g. "Liberation - V20"
+        string FafMissionName(string level) => level + " - V" + MapVersion[MapKey(level)];
+
+        void ShowLaunchMessage(string title, string text)
+        {
+            LaunchTitle.Text = title;
+            LaunchText.Text = text;
+            LaunchSteps.Visibility = Visibility.Collapsed;
+            LaunchLegend.Visibility = Visibility.Visible;
+        }
+
+        // Shows how to launch the prepared mission and outlines it on the grid.
+        void ShowLaunchSteps(LevelData level)
+        {
+            string difficulty = Difficulty switch { 1 => "Easy", 2 => "Medium", _ => "Hard" };
+            LaunchTitle.Text = level.Name + " (" + FactionName(level.faction) + ")";
+            LaunchText.Text = "Ready to play on " + difficulty + " difficulty.";
+            StepCampaign.Text = Levels[level.Name].Faf_Campaign;
+            StepMission.Text = FafMissionName(level.Name);
+            StepFaction.Text = FactionName(level.faction);
+            LaunchSteps.Visibility = Visibility.Visible;
+            LaunchLegend.Visibility = Visibility.Visible;
+            foreach (var entry in BDATA)
+            {
+                bool picked = entry.Value == level;
+                entry.Key.BorderThickness = new Thickness(picked ? 3 : 1);
+                entry.Key.BorderBrush = new SolidColorBrush(picked ? Color.FromRgb(113, 239, 255) : Color.FromRgb(56, 119, 127));
+            }
+        }
+
+        #endregion
 
         private void OpenM1(object sender, RoutedEventArgs e)
         {
-            if (!TheSession.Socket.Connected) return;
             LevelData level = BDATA[(Button)sender];
-            if (level.bSTATE == ButtonState.locked) return;
-            if (!InstallMod()) return;
+            if (!Ap.Connected)
+            {
+                ShowLaunchMessage("Disconnected", "The client reconnects by itself after a dropped connection. If it doesn't, use the Connection tab, then pick the mission again.");
+                return;
+            }
+            if (level.bSTATE == ButtonState.locked)
+            {
+                string text = "Finish a mission next to it on the grid to unlock it.";
+                if (CurrentLevel != null) text += " " + CurrentLevel.Name + " (" + FactionName(CurrentLevel.faction) + ") is still ready to launch; click it to see the steps.";
+                ShowLaunchMessage(level.Name + " is locked", text);
+                return;
+            }
             ReceiveItems();
+            LevelData? previous = CurrentLevel;
             CurrentLevel = level;
-            WriteState(true);
-            Say("Ready: " + level.Name + " as " + (level.faction switch { 0 => "UEF", 1 => "Cybran", 2 => "Aeon", _ => "Seraphim" })
-                + ". In the FAF client, host the co-op mission " + Levels[level.Name].Faf_Map
-                + " alone, enable the \"SupComAP (Archipelago)\" mod (Mods button) and start the game.");
+            if (!InstallMod() || !WriteState(true))
+            {
+                CurrentLevel = previous;
+                ShowLaunchMessage("Couldn't prepare " + level.Name, LastProblem);
+                return;
+            }
+            ShowLaunchSteps(level);
+            Say("Ready: " + level.Name + " as " + FactionName(level.faction) + ". The Launcher tab shows how to start it.");
         }
 
         #region settings
@@ -434,7 +519,6 @@ namespace SupComClient
             {
                 setData = new SettingsData
                 {
-                    PlayerColor = Color.FromArgb(255, 255, 255, 0),
                     ServerName = "archipelago.gg",
                     ServerNumbers = "38281",
                     PlayerName = "SupCom",
@@ -443,7 +527,6 @@ namespace SupComClient
                 };
                 File.WriteAllText(SettingsSaved, JsonConvert.SerializeObject(setData));
             }
-            ColorPick.SelectedColor = setData.PlayerColor;
             ServerName.Text = setData.ServerName;
             ServerNumbers.Text = setData.ServerNumbers;
             SlotName.Text = setData.PlayerName;
@@ -451,12 +534,7 @@ namespace SupComClient
             SettingMapFolder.Text = setData.MapModFolder;
         }
 
-        private void SaveChangedColor(object sender, RoutedEventArgs e)
-        {
-            SaveSettings();
-        }
-
-        private void SaveChangedColor(object sender, TextChangedEventArgs e)
+        private void SettingChanged(object sender, TextChangedEventArgs e)
         {
             SaveSettings();
         }
@@ -466,7 +544,6 @@ namespace SupComClient
             if (!initialised) return;
             SettingsData setData = new SettingsData
             {
-                PlayerColor = ColorPick.SelectedColor,
                 ServerName = ServerName.Text,
                 ServerNumbers = ServerNumbers.Text,
                 PlayerName = SlotName.Text,
@@ -480,48 +557,100 @@ namespace SupComClient
 
         #region connection and level grid
 
-        private void Connect(object sender, RoutedEventArgs e)
+        private async void Connect(object sender, RoutedEventArgs e)
         {
-            LDATA.Clear();
-            BDATA.Clear();
-            ADATA.Clear();
-            TheSession = ArchipelagoSessionFactory.CreateSession(ServerName.Text, int.Parse(ServerNumbers.Text));
-            string? pWord = ServerPassword.Text == "" ? null : ServerPassword.Text;
-            LoginResult TheResult = TheSession.TryConnectAndLogin("Supreme Commander", SlotName.Text, ItemsHandlingFlags.AllItems, null, null, null, pWord);
-            if (TheResult.Successful)
+            Uri server;
+            try
             {
-                TheSession.MessageLog.OnMessageReceived += ReceiveMessage;
-                daT = TheSession.DataStorage.GetSlotData();
-                SeedTag = TheSession.RoomState.Seed + "-" + TheSession.ConnectionInfo.Slot;
-                makeLevels();
-                ReceiveItems();
-                ReceiveLocations();
-                if (InstallMod())
+                server = ApConnection.ParseServer(ServerName.Text, int.TryParse(ServerNumbers.Text.Trim(), out int port) ? port : 0);
+            }
+            catch (FormatException ex)
+            {
+                Say(ex.Message);
+                return;
+            }
+            updTimer.Start(); // shows messages and reconnects
+            ConnectButton.IsEnabled = false;
+            try
+            {
+                LoginResult result = await Ap.ConnectAsync(server, SlotName.Text, ServerPassword.Text == "" ? null : ServerPassword.Text);
+                if (result is not LoginSuccessful login)
+                {
+                    foreach (string error in ((LoginFailure)result).Errors) Say(error);
+                }
+                else if (SetUpSlot(login) && InstallMod())
                 {
                     Say("SupComAP mod installed in " + ModFolder() + ". Pick a mission on the Launcher tab.");
                 }
-                updTimer.Start();
-                updTimer2.Start();
             }
-            else
+            finally
             {
-                LoginFailure a = (LoginFailure)TheResult;
-                for (int i = 0; i < a.Errors.Length; i++)
-                {
-                    MessageBox.Items.Add(a.Errors[i]);
-                    MessageBox.Items.Refresh();
-                }
+                ConnectButton.IsEnabled = true;
             }
         }
 
-        private void makeLevels()
+        // Shows the slot we just logged in to. Returns false, disconnected, if its data makes no sense.
+        bool SetUpSlot(LoginSuccessful login)
         {
-            Newtonsoft.Json.Linq.JArray a = (Newtonsoft.Json.Linq.JArray)daT["GRID"];
-            List<List<string>> gridC = new List<List<string>>();
-            for (int i = 0; i < a.Count; i++)
+            ArchipelagoSession session = TheSession!;
+            // This goes into ap_state.lua (which the game runs) and the game log, so keep it plain.
+            string newSeedTag = Regex.Replace(session.RoomState.Seed ?? "", "[^A-Za-z0-9_-]", "") + "-" + login.Slot;
+            if (newSeedTag != SeedTag)
             {
-                gridC.Add(a[i].ToObject<List<string>>()!);
+                // A different slot: forget the old one's mission and unlocks.
+                CurrentLevel = null;
+                Unlocked_Units.Clear();
+                Unlocked_Upgrades.Clear();
             }
+            SeedTag = newSeedTag;
+            LDATA.Clear();
+            BDATA.Clear();
+            ADATA.Clear();
+            try
+            {
+                ReadSlotData(login.SlotData);
+                makeLevels();
+            }
+            catch (Exception ex)
+            {
+                Ap.Disconnect();
+                CurrentLevel = null;
+                LDATA.Clear();
+                BDATA.Clear();
+                ADATA.Clear();
+                ButtonHolder.Content = null;
+                Say("This client can't read the seed's settings, so it disconnected. Was the seed made with a different version? (" + ex.Message + ")");
+                ShowLaunchMessage("Not connected", "The seed's settings couldn't be read. See the Connection tab.");
+                return false;
+            }
+            session.Hints.TrackHints(hints => Dispatcher.BeginInvoke(() => ShowHints(session, hints)));
+            ReceiveItems();
+            ReceiveLocations();
+            if (CurrentLevel != null && ADATA.TryGetValue((CurrentLevel.Name, CurrentLevel.faction), out Button? button))
+            {
+                // Reconnected to the same slot: keep the mission that was ready to launch.
+                CurrentLevel = BDATA[button];
+                ShowLaunchSteps(CurrentLevel);
+            }
+            else
+            {
+                CurrentLevel = null;
+                ShowLaunchMessage("Pick a mission", "Click a bright mission on the grid to get it ready. The steps to launch it in FAF will show up here.");
+            }
+            updTimer2.Start();
+            return true;
+        }
+
+        // Reads the apworld's fill_slot_data(). The values come from the server, so check them.
+        void ReadSlotData(Dictionary<string, object> slotData)
+        {
+            if (slotData["difficulty"] is not long difficulty || difficulty < 1 || difficulty > 3) throw new InvalidDataException("bad difficulty");
+            // Location ids have two digits for the copy.
+            if (slotData["locamount"] is not long copies || copies < 1 || copies > 99) throw new InvalidDataException("bad locamount");
+            Difficulty = (int)difficulty;
+            LocationCopies = copies;
+
+            List<List<string>> gridC = ((Newtonsoft.Json.Linq.JArray)slotData["GRID"]).ToObject<List<List<string>>>()!;
             GridWidth = gridC.Count;
             GridHeight = gridC[0].Count;
             for (int i = 0; i < GridWidth; i++)
@@ -532,10 +661,14 @@ namespace SupComClient
                     string cell = gridC[i][j];
                     string levlnm = cell.Substring(0, cell.IndexOf("(") - 1);
                     string facU = cell.Substring(cell.IndexOf("(") + 1, cell.IndexOf(")") - (cell.IndexOf("(") + 1));
-                    int Lfaction = facU switch { "UEF" => 0, "Cybran" => 1, "Aeon" => 2, "Sera" => 3, _ => -1 };
+                    int Lfaction = facU switch { "UEF" => 0, "Cybran" => 1, "Aeon" => 2, "Sera" => 3, _ => throw new InvalidDataException("unknown faction " + facU) };
                     LDATA.Add(new LevelData(levlnm, Lfaction, Levels[levlnm].Map, j, i));
                 }
             }
+        }
+
+        private void makeLevels()
+        {
             Grid ALL_OF_BUTTONS = new Grid();
             for (int i = 0; i < GridWidth; i++)
             {
@@ -559,24 +692,25 @@ namespace SupComClient
 
         private Button makeMeAButton(int faction, string labelText, int index)
         {
-            Grid Launch = new Grid();
-            Launch.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            Launch.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(5, GridUnitType.Star) });
-            Launch.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-
-            Label buttonName = new Label
+            // Faction icon above the mission name, so names fit in a small window.
+            TextBlock buttonName = new TextBlock
             {
-                Content = labelText,
+                Text = labelText,
                 Foreground = new SolidColorBrush(Color.FromRgb(113, 239, 255)),
-                FontSize = 20,
+                FontSize = 15,
+                TextWrapping = TextWrapping.WrapWithOverflow,
+                TextAlignment = TextAlignment.Center,
             };
             string icon = faction switch { 0 => "uef", 2 => "aeon", 3 => "seraphim", _ => "cybran" };
-            Image buttonIcon = new Image { Source = new BitmapImage(new Uri("pack://application:,,,/" + icon + ".png")) };
-
+            Image buttonIcon = new Image
+            {
+                Source = new BitmapImage(new Uri("pack://application:,,,/" + icon + ".png")),
+                Height = 32,
+                Margin = new Thickness(0, 0, 0, 4),
+            };
+            StackPanel Launch = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
             Launch.Children.Add(buttonIcon);
             Launch.Children.Add(buttonName);
-            Grid.SetColumn(buttonIcon, 0);
-            Grid.SetColumn(buttonName, 1);
 
             LDATA[index].ButtonText = buttonName;
 
@@ -584,6 +718,9 @@ namespace SupComClient
             {
                 Background = new SolidColorBrush(Color.FromRgb(23, 46, 76)),
                 Content = Launch,
+                HorizontalContentAlignment = HorizontalAlignment.Stretch,
+                Padding = new Thickness(2),
+                Margin = new Thickness(2),
             };
             a.Click += (sender, e) => { OpenM1(sender, e); };
             return a;
@@ -591,23 +728,13 @@ namespace SupComClient
 
         #endregion
 
-        void ReceiveMessage(LogMessage message)
-        {
-            UnsentMessages.Add(message.ToString());
-        }
-
         private void SayHelloWorldToServer(object sender, System.Windows.Input.KeyEventArgs e)
         {
-            if (e.Key == System.Windows.Input.Key.Enter && InputMsg.Text != "" && TheSession.Socket.Connected)
+            if (e.Key == System.Windows.Input.Key.Enter && InputMsg.Text != "" && Ap.Connected)
             {
-                TheSession.Say(InputMsg.Text);
+                Ap.SendChat(InputMsg.Text);
                 InputMsg.Text = "";
             }
-        }
-
-        private void ExitAPP(object sender, RoutedEventArgs e)
-        {
-            Application.Current.Shutdown();
         }
     }
 
@@ -627,6 +754,8 @@ namespace SupComClient
         public string Map = "";
         public int Tier;
         public string Faf_Map = "";
+        // Campaign name in the FAF client's first co-op dropdown
+        public string Faf_Campaign = "";
     }
     // Shape of missions.json (shared with the apworld; generated by tools/extract_faf_data.py)
     public class MissionsFile
@@ -636,6 +765,7 @@ namespace SupComClient
     public class MissionData
     {
         public string Map = "";
+        public string Version = "";
         public List<ObjectiveData> Objectives = new List<ObjectiveData>();
     }
     public class ObjectiveData
@@ -645,7 +775,6 @@ namespace SupComClient
     }
     public class SettingsData
     {
-        public Color PlayerColor;
         public string ServerName = "";
         public string ServerNumbers = "";
         public string PlayerName = "";
@@ -660,7 +789,7 @@ namespace SupComClient
         public int PositionVertical;
         public int PositionHorisontal;
         public ButtonState bSTATE;
-        public Label ButtonText;
+        public TextBlock ButtonText;
         public LevelData(string NAME, int FACTION, string LEVELID, int Vertical, int Horisontal)
         {
             Name = NAME;
