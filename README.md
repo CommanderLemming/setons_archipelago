@@ -18,7 +18,7 @@ NOTE: I did yoink an archipelago logo to use as the mod icon, that has a slightl
   
 ## Development Process, and AI Disclaimer
 - I chose to use AI to do this project because I know very little about .NET apps and LUA scripting. I've done software development for work, but it has been a mix of other languages/functionality. I've learned from this project that modding is a different beast. If I went back and did this project manually, it would've likely been a couple months of trial/error + documentation reading to develop skills in modding a fairly old game. The main issue here would've been the time investment in skills that I likely will not use again.
-- I am aware that's a dealbreaker for a lot of people. I'd recommend starting from Qsfff's repo if you want to redo this project with human-only code. I used to have a few commits with manual code changes but that had to remake the repo since i committed a bunch of garbage/had email in the commits. The main changes to get Qsfff's code working were:
+- I am aware that's a dealbreaker for a lot of people - My first 1-2 commits on this repo are human-made, and aimed to move from .NET 8 to .NET 10 since it was the most recent version of .NET that works with Archipelago network-wise. The early commits also fixed a few bugs with the original code, such as:
   - Loyalist had a leading space character in the data file
   - The client hard-coded Qsfff's directories into the .NET code, so the user-entered file paths were ignored
   - ^If you want to pick up from human-only code and do this project differently, this would be where to do it.
