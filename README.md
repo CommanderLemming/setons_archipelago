@@ -1,12 +1,20 @@
 # setons_archipelago
 Project aiming to integrate the SupCom 1 campaigns, and the SupCom FA campaign into [Archipelago](https://archipelago.gg/).
 
+NOTE: I did yoink an archipelago logo to use as the mod icon, that has a slightly different license than this repo, which is included.
+
 ## Background
 - The original code Qsfff wrote was human-written (one of my favorite functions was DeleteOldShit(), AI could never aspire to name functions like this). This project uses their code as a starting point, but has branched significantly.
   - Qsfff had no plans to continue the project due to a disagreement with Archipelago mods on copyright + some copy-pasted code in the .py files that required a total re-do of their project.
   - Their original client called the supcom executable with a full mission to run + some additional code added in to log to the console/inform the client when locations are complete. The full mission part became controversial since that required committing some of the campaign's original files into the repo.
     - The legality is kind of hard to unpack since FAF also distributes the campaign's original files with some small modifications. 
     - **Basically, this project aims to accomplish the same goal, without putting ANY proprietary content in the repo.** Users will get the files from FAF, and run them through FAF, the mod will just monitor the game progress and cough up data into the log, while we monitor archipelago and send it data back.
+- SupCom and SupCom FA have pretty decent mod support out of the box, and theoretically we could try to monitor the real campaigns from the games themselves. However, we'd lose out on a lot of nice-to-have things that FAF provides, such as:
+    - Patches to game stability
+    - Unit balance and factory HQs
+    - Potential for more mods in the run, such as total mayhem
+- The main con of this approach is that you will not get the original cutscenes/mission briefs between missions. These are copyrighted and FAF does not have access to them.
+  - I personally recommend buying SupCom 1 and playing the base campaigns at some point. You'll likely have to do the workarounds at the bottom of this doc to make the games work, but the intro/end cutscenes are great.
   
 ## Development Process, and AI Disclaimer
 - I chose to use AI to do this project because I know very little about .NET apps and LUA scripting. I've done software development for work, but it has been a mix of other languages/functionality. I've learned from this project that modding is a different beast. If I went back and did this project manually, it would've likely been a couple months of trial/error + documentation reading to develop skills in modding a fairly old game. The main issue here would've been the time investment in skills that I likely will not use again.
@@ -15,6 +23,7 @@ Project aiming to integrate the SupCom 1 campaigns, and the SupCom FA campaign i
   - The client hard-coded Qsfff's directories into the .NET code, so the user-entered file paths were ignored
   - ^If you want to pick up from human-only code and do this project differently, this would be where to do it.
 - I prompt with a target of a small piece of functionality in plan mode, read through it and double-check everything + add/remove stuff as necessary from the plan, let it run, then spot-check the code myself. Once a piece of functionality is done, wipe context. I'm aiming to do a bigger code readability pass since some of the loops get a little gross. Commits are all human after this review, which is why the commit documentation is pretty horrible (sorry about that).
+- Once a decent enough grouping of new features/functionality exists, I try to play through a quick test run and look for issues
 - I'm also aiming to keep the markdown files as 90%+ human written to inspire a bit more confidence that I didn't just fling AI at the problem and hope for the best.
 - Classifying units has been a manual process - I just had AI throw me together `tools/logic_editor.py`, and then I went and classified things myself. Most of the bread-and-butter units are in a progression + useful classification, with some arbitrary unlock spot. The rest are useful, and late game artillery/niche units/T1 radar + sonar/nukes.
 
@@ -30,6 +39,10 @@ Project aiming to integrate the SupCom 1 campaigns, and the SupCom FA campaign i
   - Swaps your commander and starting units to the faction the seed picked for the mission
     (FAF defaults to the mission's normal faction).
   - Writes `APLOG-...` lines to the game log when objectives and missions are completed.
+  - Displays feed of items exchanged between players
+    - Green = stuff sent to you
+    - Blue = stuff sent from you to others
+    - Grey = stuff exchanged between others
 - **`client/`: C# client.** Talks to the Archipelago server and tracks progress.
   - Installs the mod into FAF's mods folder when you initially connect, if you don't have it. <!-- TODO: maybe remove this and just let people do it? -->
   - Writes `ap_state.lua` (mission, faction, difficulty, unlocks) for the mod to read.
@@ -46,6 +59,8 @@ Project aiming to integrate the SupCom 1 campaigns, and the SupCom FA campaign i
 
 ## Installing and Getting Started
 ### TODO
+2. Set a path to your maps & mods folder. If blank, we'll default to whatever path is defined in `C:\ProgramData\FAForever\fa_path.lua`
+  - i.e. if you have FAF installed in a drive besides C:/, you NEED to configure this.
 
 ## Playing
 1. Generate a seed with the apworld, then connect the client.
@@ -54,6 +69,7 @@ Project aiming to integrate the SupCom 1 campaigns, and the SupCom FA campaign i
 3. In the FAF client's co-op section, choose **Vanilla Cybran campaign**, then the mission
    (e.g. **Liberation - V20**). Host it alone, with a password so nobody joins.
 4. In the lobby, open **Mods** and enable **SupComAP (Archipelago)**.
+ - You may want to also set other UI mods, or set the speed to adjustable for QOL
 5. Set your faction to match the mission, then launch. Leave the client open while you play.
 
 The client keeps updating unlocks while you play. Finishing a mission unlocks its neighbours on

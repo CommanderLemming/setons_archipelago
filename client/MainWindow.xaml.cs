@@ -46,12 +46,16 @@ namespace SupComClient
         Dictionary<string, LevelEntry> Levels = new Dictionary<string, LevelEntry>();
         // FAF map key ("scca_coop_r01") -> objective key ("M1P2", "WIN") -> index in missions.json
         Dictionary<string, Dictionary<string, int>> ObjectiveIndex = new Dictionary<string, Dictionary<string, int>>();
+        // FAF map key -> its objectives, in missions.json order
+        Dictionary<string, List<ObjectiveData>> Objectives = new Dictionary<string, List<ObjectiveData>>();
         // FAF map key -> version shown in FAF's mission dropdown ("0020" -> 20)
         Dictionary<string, int> MapVersion = new Dictionary<string, int>();
         Dictionary<string, string> ACU_Upgrades = new Dictionary<string, string>();
         Dictionary<string, string> Units = new Dictionary<string, string>();
         List<string> Unlocked_Upgrades = new List<string>();
         List<string> Unlocked_Units = new List<string>();
+        // What the mod announces in-game
+        readonly GameFeed Feed = new GameFeed();
 
         readonly ApConnection Ap;
         ArchipelagoSession? TheSession => Ap.Session; // null until the first successful connect
@@ -75,12 +79,12 @@ namespace SupComClient
         public MainWindow()
         {
             InitializeComponent();
-            Ap = new ApConnection(UnsentMessages.Enqueue);
+            Ap = new ApConnection(UnsentMessages.Enqueue, Feed.ItemSent);
             CheckDefaultOptions();
             ReadData();
             updTimer.Interval = new TimeSpan(0, 0, 1);
             updTimer.Tick += UpdTimer_TickShort;
-            updTimer2.Interval = new TimeSpan(0, 0, 30);
+            updTimer2.Interval = new TimeSpan(0, 0, 5);
             updTimer2.Tick += UpdTimer_TickLong;
             initialised = true;
         }
@@ -108,6 +112,14 @@ namespace SupComClient
                 var index = new Dictionary<string, int>();
                 for (int i = 0; i < mission.Objectives.Count; i++) index[mission.Objectives[i].Key] = i;
                 ObjectiveIndex[mission.Map] = index;
+                // Number repeated titles like objective_names() in data.py, so they match the AP location names.
+                var titles = new Dictionary<string, int>();
+                foreach (ObjectiveData objective in mission.Objectives)
+                {
+                    int part = titles[objective.Title] = titles.GetValueOrDefault(objective.Title) + 1;
+                    if (part > 1) objective.Title += " (Part " + part + ")";
+                }
+                Objectives[mission.Map] = mission.Objectives;
                 MapVersion[mission.Map] = int.Parse(mission.Version);
             }
         }
@@ -183,11 +195,11 @@ namespace SupComClient
             }
         }
 
-        // Writes ap_state.lua, which the mod reads at mission start and re-reads every 30 seconds.
+        // Writes ap_state.lua, which the mod reads at mission start and re-reads every 5 seconds.
         // Returns false if the mod won't see the current mission.
         bool WriteState(bool force)
         {
-            if (CurrentLevel == null || VaultFolder() == "") return false;
+            if (CurrentLevel == null) return false;
             string facName = CurrentLevel.faction switch { 0 => "UEF", 1 => "Cybran", 2 => "Aeon", _ => "Sera" };
 
             StringBuilder body = new StringBuilder();
@@ -208,13 +220,18 @@ namespace SupComClient
                 }
             }
             body.AppendLine("    },");
+            body.AppendLine("    Unlocks = " + (Unlocked_Units.Count + Unlocked_Upgrades.Count) + ",");
+            Feed.AppendTo(body);
 
             string bodyText = body.ToString();
             if (!force && bodyText == lastStateBody) return true;
+            if (VaultFolder() == "") return false;
 
             string text = "-- Written by the SupComAP client; it is overwritten while you play." + Environment.NewLine
                         + "State = {" + Environment.NewLine
-                        + "    Seq = " + DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "," + Environment.NewLine
+                        // Quoted: the game's Lua numbers are 32-bit floats, which round a timestamp to about
+                        // two minutes, so the mod would miss a change soon after the last one.
+                        + "    Seq = '" + DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "'," + Environment.NewLine
                         + bodyText + "}" + Environment.NewLine;
             try
             {
@@ -225,7 +242,9 @@ namespace SupComClient
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                Fail("Couldn't write the mission state: " + ex.Message);
+                // Unforced writes are retried every second, so don't repeat the message.
+                string problem = "Couldn't write the mission state: " + ex.Message;
+                if (force || problem != LastProblem) Fail(problem);
                 return false;
             }
         }
@@ -243,7 +262,7 @@ namespace SupComClient
 
         // Scans recent FAF game logs for the mod's APLOG lines:
         //   APLOG-START <map> <faction> <seed tag>   APLOG-OBJ <map> <key> <title>   APLOG-WIN <map>
-        // and sends the matching location checks (the server ignores duplicates). Only lines after a
+        // and sends the matching location checks that the server doesn't have yet. Only lines after a
         // START with this slot's seed tag count.
         async Task SendLocationsFromLogs()
         {
@@ -290,17 +309,15 @@ namespace SupComClient
                     }
                 }
             }
-            if (toSend.Count > 0)
-            {
-                await Ap.SendChecks(toSend.Distinct().ToArray());
-            }
+            long[] missing = toSend.Intersect(TheSession!.Locations.AllMissingLocations).ToArray();
+            if (missing.Length > 0) await Ap.SendChecks(missing);
         }
 
         #endregion
 
         #region tracking
 
-        // Marks levels done (their WIN location is checked) and unlocks their grid neighbours.
+        // Marks levels done (their WIN location is checked), unlocks their grid neighbours and counts objectives.
         void ReceiveLocations()
         {
             if (TheSession == null) return;
@@ -325,7 +342,8 @@ namespace SupComClient
             {
                 if (ADATA.TryGetValue(key, out Button? b)) BDATA[b].bSTATE = ButtonState.done;
             }
-            foreach (LevelData item in BDATA.Values)
+            HashSet<long> checkedIds = new HashSet<long>(TheSession.Locations.AllLocationsChecked);
+            foreach ((Button button, LevelData item) in BDATA)
             {
                 if (item.bSTATE == ButtonState.locked)
                 {
@@ -337,34 +355,48 @@ namespace SupComClient
                         if (dx + dy == 1) item.bSTATE = ButtonState.unfinished;
                     }
                 }
-                if (item.bSTATE == ButtonState.done)
+                if (item.bSTATE == ButtonState.done && item.PositionHorisontal == GridWidth - 1 && item.PositionVertical == GridHeight - 1)
                 {
-                    item.ButtonText.Foreground = new SolidColorBrush(Color.FromRgb(80, 255, 0));
-                    if (item.PositionHorisontal == GridWidth - 1 && item.PositionVertical == GridHeight - 1)
-                    {
-                        Ap.SendGoal();
-                    }
+                    Ap.SendGoal();
                 }
-                else if (item.bSTATE == ButtonState.unfinished)
+                item.ButtonText.Foreground = item.CountText.Foreground = new SolidColorBrush(item.bSTATE switch
                 {
-                    item.ButtonText.Foreground = new SolidColorBrush(Color.FromRgb(113, 239, 255));
-                }
-                else
-                {
-                    item.ButtonText.Foreground = new SolidColorBrush(Color.FromRgb(56, 119, 127));
-                }
+                    ButtonState.done => Color.FromRgb(80, 255, 0),
+                    ButtonState.unfinished => Color.FromRgb(113, 239, 255),
+                    _ => Color.FromRgb(56, 119, 127),
+                });
+
+                List<ObjectiveData> objectives = Objectives[MapKey(item.Name)];
+                item.Unfinished = objectives.Where((_, i) => !ObjectiveChecked(checkedIds, item, i)).ToList();
+                item.CountText.Text = "Objectives complete: " + (objectives.Count - item.Unfinished.Count) + "/" + objectives.Count;
+                // Nothing left to earn there, so it can't be picked any more.
+                button.IsEnabled = !item.FullyComplete;
+                button.Opacity = item.FullyComplete ? 0.5 : 1;
             }
+        }
+
+        // True if every copy of the objective's location is checked.
+        bool ObjectiveChecked(HashSet<long> checkedIds, LevelData level, int index)
+        {
+            for (int copy = 0; copy < LocationCopies; copy++)
+            {
+                if (!checkedIds.Contains(LocationId(level.faction, MissionNumber(level.Name), index, copy))) return false;
+            }
+            return true;
         }
 
         void ReceiveItems()
         {
             if (TheSession == null) return;
-            foreach (ItemInfo item in TheSession.Items.AllItemsReceived)
+            IReadOnlyList<ItemInfo> items = TheSession.Items.AllItemsReceived;
+            foreach (ItemInfo item in items)
             {
-                string name = item.ItemName;
+                string name = item.ItemName ?? "";
                 if (Units.ContainsKey(name) && !Unlocked_Units.Contains(name)) Unlocked_Units.Add(name);
                 else if (ACU_Upgrades.ContainsKey(name) && !Unlocked_Upgrades.Contains(name)) Unlocked_Upgrades.Add(name);
             }
+            Feed.AddReceived(items, TheSession.ConnectionInfo.Slot,
+                item => Units.ContainsKey(item.ItemName ?? "") || ACU_Upgrades.ContainsKey(item.ItemName ?? ""));
         }
 
         // The server sends the hints once, then again whenever they change.
@@ -396,6 +428,8 @@ namespace SupComClient
             {
                 Points.Content = TheSession.RoomState.HintPoints;
                 Costs.Content = TheSession.RoomState.HintCost;
+                ReceiveItems();
+                WriteState(false);
             }
             LoginSuccessful? login = await Ap.ReconnectIfLost();
             if (login != null && SetUpSlot(login)) await SyncWithGame();
@@ -411,6 +445,7 @@ namespace SupComClient
             WriteState(false);
             await SendLocationsFromLogs();
             ReceiveLocations();
+            RefreshLaunchPanel();
         }
 
         #endregion
@@ -453,6 +488,7 @@ namespace SupComClient
         {
             LaunchTitle.Text = title;
             LaunchText.Text = text;
+            SkippedPanel.Visibility = Visibility.Collapsed;
             LaunchSteps.Visibility = Visibility.Collapsed;
             LaunchLegend.Visibility = Visibility.Visible;
         }
@@ -468,6 +504,38 @@ namespace SupComClient
             StepFaction.Text = FactionName(level.faction);
             LaunchSteps.Visibility = Visibility.Visible;
             LaunchLegend.Visibility = Visibility.Visible;
+            ShowSkipped(level);
+            OutlineLevel(level);
+        }
+
+        // Lists what a completed mission still has left.
+        void ShowSkipped(LevelData level)
+        {
+            List<string> skipped = level.Unfinished.Where(o => o.Key != "WIN").Select(o => "\u2022 " + o.Title).ToList();
+            SkippedText.Text = string.Join(Environment.NewLine, skipped);
+            SkippedPanel.Visibility = level.bSTATE == ButtonState.done && skipped.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        // Keeps the panel right as the picked mission's objectives get done.
+        void RefreshLaunchPanel()
+        {
+            if (CurrentLevel == null) return;
+            bool showingSteps = LaunchSteps.Visibility == Visibility.Visible;
+            if (CurrentLevel.FullyComplete)
+            {
+                // It stays the current mission, so a game that is still running keeps syncing.
+                OutlineLevel(null);
+                if (showingSteps) ShowLaunchMessage(CurrentLevel.Name + " is fully complete", "Every objective is done. Pick another mission.");
+            }
+            else if (showingSteps)
+            {
+                ShowSkipped(CurrentLevel);
+            }
+        }
+
+        // Outlines the picked mission on the grid; null = none.
+        void OutlineLevel(LevelData? level)
+        {
             foreach (var entry in BDATA)
             {
                 bool picked = entry.Value == level;
@@ -489,7 +557,7 @@ namespace SupComClient
             if (level.bSTATE == ButtonState.locked)
             {
                 string text = "Finish a mission next to it on the grid to unlock it.";
-                if (CurrentLevel != null) text += " " + CurrentLevel.Name + " (" + FactionName(CurrentLevel.faction) + ") is still ready to launch; click it to see the steps.";
+                if (CurrentLevel != null && !CurrentLevel.FullyComplete) text += " " + CurrentLevel.Name + " (" + FactionName(CurrentLevel.faction) + ") is still ready to launch; click it to see the steps.";
                 ShowLaunchMessage(level.Name + " is locked", text);
                 return;
             }
@@ -601,6 +669,7 @@ namespace SupComClient
                 CurrentLevel = null;
                 Unlocked_Units.Clear();
                 Unlocked_Upgrades.Clear();
+                Feed.Clear();
             }
             SeedTag = newSeedTag;
             LDATA.Clear();
@@ -631,6 +700,7 @@ namespace SupComClient
                 // Reconnected to the same slot: keep the mission that was ready to launch.
                 CurrentLevel = BDATA[button];
                 ShowLaunchSteps(CurrentLevel);
+                RefreshLaunchPanel();
             }
             else
             {
@@ -708,11 +778,20 @@ namespace SupComClient
                 Height = 32,
                 Margin = new Thickness(0, 0, 0, 4),
             };
+            TextBlock objectiveCount = new TextBlock
+            {
+                FontSize = 12,
+                Margin = new Thickness(0, 2, 0, 0),
+                TextWrapping = TextWrapping.WrapWithOverflow,
+                TextAlignment = TextAlignment.Center,
+            };
             StackPanel Launch = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
             Launch.Children.Add(buttonIcon);
             Launch.Children.Add(buttonName);
+            Launch.Children.Add(objectiveCount);
 
             LDATA[index].ButtonText = buttonName;
+            LDATA[index].CountText = objectiveCount;
 
             Button a = new Button
             {
@@ -789,7 +868,11 @@ namespace SupComClient
         public int PositionVertical;
         public int PositionHorisontal;
         public ButtonState bSTATE;
-        public TextBlock ButtonText;
+        public TextBlock ButtonText = null!; // both set by makeMeAButton()
+        public TextBlock CountText = null!;
+        // Objectives with checks left; filled by ReceiveLocations()
+        public List<ObjectiveData> Unfinished = new List<ObjectiveData>();
+        public bool FullyComplete => Unfinished.Count == 0;
         public LevelData(string NAME, int FACTION, string LEVELID, int Vertical, int Horisontal)
         {
             Name = NAME;

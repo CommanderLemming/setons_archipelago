@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         x:Class="SupComClient.MainWindow"
         mc:Ignorable="d"
-        Title="SupCom Launcher" Height="760" Width="1200" MinHeight="600" MinWidth="900" Icon="/cybran.png" WindowStartupLocation="CenterScreen" Background="#FF232F92"
+        Title="SupCom Launcher" Height="760" Width="1200" MinHeight="660" MinWidth="900" Icon="/cybran.png" WindowStartupLocation="CenterScreen" Background="#FF232F92"
     >
     <Window.Resources>
 
@@ -443,6 +443,11 @@
                                 <TextBlock x:Name="LaunchTitle" FontSize="20" FontWeight="Bold" Text="Not connected"/>
                                 <TextBlock x:Name="LaunchText" Margin="0,6,0,0" Text="Connect to your multiworld on the Connection tab first. Your missions will show up here."/>
 
+                                <StackPanel x:Name="SkippedPanel" Visibility="Collapsed" Margin="0,14,0,0">
+                                    <TextBlock FontWeight="Bold" Text="Skipped objectives:"/>
+                                    <TextBlock x:Name="SkippedText" Margin="0,4,0,0"/>
+                                </StackPanel>
+
                                 <StackPanel x:Name="LaunchSteps" Visibility="Collapsed">
                                     <TextBlock Margin="0,14,0,0" FontWeight="Bold" Text="To launch it:"/>
                                     <TextBlock Margin="0,8,0,0">
@@ -469,6 +474,7 @@
                                     <TextBlock Text="Bright: available"/>
                                     <TextBlock Text="Dim: locked" Foreground="#FF38777F"/>
                                     <TextBlock Text="Green: done" Foreground="#FF50FF00"/>
+                                    <TextBlock Text="Faded green: fully complete" Foreground="#FF50FF00" Opacity="0.5"/>
                                 </StackPanel>
                             </StackPanel>
                         </ScrollViewer>

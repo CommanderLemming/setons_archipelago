@@ -16,8 +16,9 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 MISSIONS = ["SCCA_Coop_R01", "SCCA_Coop_R02", "SCCA_Coop_R03", "SCCA_Coop_R04", "SCCA_Coop_R05", "SCCA_Coop_R06"]
 
-OBJ_RE = re.compile(r"ScenarioInfo\.(M(\d+)([PSBH])(\d+)\w*)\s*=\s*Objectives\.(\w+)\(")
+OBJ_RE = re.compile(r"ScenarioInfo\.(M(\d+)([PSBH])(\d+)\w*)\s*=\s*Objectives\.(\w+)\s*\(")
 KEY_RE = re.compile(r"^(M\d+[PSBH]\d+)")
+REF_RE = re.compile(r"ScenarioInfo\.(M\d+[PSBH]\d+\w*)")
 
 
 def norm_key(key):
@@ -98,6 +99,9 @@ def extract_mission(map_dir, mission):
         title = strings.get(tm.group(1), tm.group(1)) if tm else strip_loc(title_expr.strip("'\""))
         title = title.replace("%s ", "").replace("%d ", "")
         objectives.append({"key": key, "phase": "M" + m.group(2), "kind": kind, "title": title})
+    # Catch objectives OBJ_RE can't parse. Expected: R05 M1S1, which the script mentions but never creates.
+    for key in sorted({norm_key(k) for k in REF_RE.findall(text)} - seen):
+        print(f"WARNING: {mission} mentions {key}, but no objective was extracted for it")
     # Keep script order within a phase, phases in mission order.
     objectives.sort(key=lambda o: int(o["phase"][1:]))
     objectives.append({"key": "WIN", "phase": "WIN", "kind": "complete", "title": "Mission Complete"})

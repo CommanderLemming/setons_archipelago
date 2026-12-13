@@ -1,0 +1,10 @@
+mod_icon.png is the Archipelago logo.
+
+The Archipelago Logo is (c) 2022 by Krista Corkos and Christopher Wilson and is licensed under
+Attribution-NonCommercial 4.0 International (CC BY-NC 4.0).
+To view a copy of this license, visit http://creativecommons.org/licenses/by-nc/4.0/
+
+Source: https://github.com/ArchipelagoMW/Archipelago/blob/main/data/icon.png
+Changes: resized from 512x512 to 128x128.
+
+This repository's MIT license does not cover this image.

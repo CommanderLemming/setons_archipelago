@@ -6,6 +6,7 @@
 -- ScenarioFramework hook), so this is the only place that changes them.
 
 local AP = import('/mods/supcomap/lua/ap/core.lua')
+local Messages = import('/mods/supcomap/lua/ap/messages.lua')
 
 local function AddIds(cats, ids)
     for _, id in ipairs(ids or {}) do
@@ -35,16 +36,32 @@ function Apply()
         end
         SF.RestrictEnhancements(state.Enhancements or {})
     end)
-    SF.RefreshRestrictions(army)
+    -- Don't call SF.RefreshRestrictions here: it also restricts an HQ factory that is still being
+    -- built or upgraded, and FAF never lifts that when the HQ finishes (only for support factories),
+    -- so the HQ couldn't build its own tier. FAF keeps support factories up to date itself.
     AP.Log('UNLOCKS ' .. AP.MapKey() .. ' ' .. tostring(state.Seq))
 end
 
---- Re-reads the state file every 30 s and re-applies unlocks when the client changed it.
-function RefreshThread()
-    while true do
-        WaitSeconds(30)
-        if AP.Refresh() then
+local function Count(list)
+    return table.getn(list or {})
+end
+
+--- If the client changed the state file, applies new unlocks and announces what happened.
+function CheckForChanges()
+    local old = AP.GetState()
+    if AP.Refresh() then
+        local new = AP.GetState()
+        -- Most changes are only announcements; re-applying locks and unlocks the whole build menu.
+        if Count(new.Units) ~= Count(old.Units) or Count(new.Enhancements) ~= Count(old.Enhancements) then
             Apply()
         end
+        Messages.AnnounceNew(old, new)
+    end
+end
+
+function RefreshThread()
+    while true do
+        WaitSeconds(5)
+        CheckForChanges()
     end
 end

@@ -24,7 +24,9 @@ namespace SupComClient
 
         record Login(Uri Server, string Slot, string? Password);
 
-        readonly Action<string> log; // may be called from the socket thread
+        // Both may be called from the socket thread.
+        readonly Action<string> log;
+        readonly Action<ItemSendLogMessage> itemSent;
         Login? lastLogin;            // the last one that worked; null = don't reconnect
         bool busy;
         bool retrying;
@@ -33,7 +35,11 @@ namespace SupComClient
         TimeSpan retryDelay;
         DateTime nextRetry;
 
-        public ApConnection(Action<string> log) => this.log = log;
+        public ApConnection(Action<string> log, Action<ItemSendLogMessage> itemSent)
+        {
+            this.log = log;
+            this.itemSent = itemSent;
+        }
 
         public ArchipelagoSession? Session { get; private set; }
 
@@ -169,7 +175,12 @@ namespace SupComClient
             }
         }
 
-        void LogMessage(LogMessage message) => log(message.ToString());
+        void LogMessage(LogMessage message)
+        {
+            log(message.ToString());
+            // Hints count as item messages too, but nothing was sent.
+            if (message is ItemSendLogMessage sent and not HintItemSendLogMessage) itemSent(sent);
+        }
 
         // Closes a session we no longer use, without waiting for it.
         void Release(ArchipelagoSession? session)

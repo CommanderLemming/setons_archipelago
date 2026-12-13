@@ -21,6 +21,9 @@ function SPEW() end
 function WaitTicks() end
 function WaitSeconds() end
 function ForkThread(fn, ...) fn(...) end
+SHOWN = {}   -- on-screen text
+COLORS = {}  -- and the color of each line
+function PrintText(text, size, color, duration, location) table.insert(SHOWN, text) table.insert(COLORS, color) end
 
 -- Category stand-in: a set of blueprint ids; `+` is union.
 local CatMT = {}
@@ -80,7 +83,6 @@ function PlayUnlockDialogue() rec('dialogue') end
 function EndOperation(success) rec('end', success) end
 function SpawnCommander(brain, unit, effect, name, pause, death, enh) rec('spawn', brain, unit, enh) end
 function RefreshRestrictions(army) rec('refresh', army) end
-function SimAnnouncement() end
 """
 BASE_OBJECTIVES = r"""
 function AddObjective(objType, complete, title)
@@ -90,6 +92,7 @@ function AddObjective(objType, complete, title)
     return obj
 end
 """
+BASE_INIT = "function SetupSession() end\nfunction BeginSessionMapSetup() end\n"
 BASE_ENV = "function OnPopulate() end\nfunction OnStart() end\n"
 
 
@@ -113,6 +116,10 @@ def fresh(state):
 
 def logs(lua):
     return list(lua.globals().LOGS.values())
+
+
+def shown(lua):
+    return list(lua.globals().SHOWN.values())
 
 
 def calls(lua):
@@ -146,7 +153,8 @@ def test_restrictions_and_blocking():
     sf = lua.eval("import('/lua/scenarioframework.lua')")
     lua.eval("import('/mods/supcomap/lua/ap/restrictions.lua')").Apply()
     kinds = [c[0] for c in calls(lua)]
-    assert kinds == ["add", "remove", "enh", "refresh"], kinds
+    # No "refresh": it would lock HQ factories that are still under construction.
+    assert kinds == ["add", "remove", "enh"], kinds
     removed = calls(lua)[1][2]
     assert removed.ids["uaa0102"] and removed.ids["urb0101"], "received + basic units are allowed"
     n = len(calls(lua))
@@ -204,6 +212,111 @@ def test_faction_remap_uef():
     sf.SpawnCommander("Player1", "Jericho", None, None, False, None, enh)
     spawn = [c for c in calls(lua) if c[0] == "spawn"][0]
     assert list(spawn[3].values()) == ["ResourceAllocation"], "Cybran-only enhancements are dropped"
+
+
+GREEN, BLUE, GREY = "ff50ff00", "ff60b0ff", "ffc0c0c0"
+
+
+def shown_colors(lua):
+    return list(zip(shown(lua), lua.globals().COLORS.values()))
+
+
+def with_received(lines, seq=1, feed=()):
+    """A state file with these (Lua-quoted) Received lines and (id, kind, text) Feed events."""
+    events = ", ".join("{ Id = '%s', Kind = '%s', Text = '%s' }" % e for e in feed)
+    return (STATE % 2).replace("Seq = 1", "Seq = %d, Unlocks = %d, Received = { %s }, Feed = { %s }"
+                               % (seq, len(lines), ", ".join(lines), events))
+
+
+def update(lua, state):
+    lua.globals().FILES["/mods/supcomap/ap_state.lua"] = state
+    lua.eval("import('/mods/supcomap/lua/ap/restrictions.lua')").CheckForChanges()
+
+
+def test_new_unlocks_are_announced():
+    lua = fresh(with_received(["'Old'"]))
+    restrictions = lua.eval("import('/mods/supcomap/lua/ap/restrictions.lua')")
+    restrictions.CheckForChanges()
+    assert not shown(lua) and not calls(lua), "nothing changed"
+
+    files = lua.globals().FILES
+    # Quoted the way the client writes it (LuaString in GameFeed.cs).
+    files["/mods/supcomap/ap_state.lua"] = with_received(
+        ["'Old'", r"'Unlocked: The \'Billy\''"], 2).replace("'uaa0102'", "'uaa0102', 'urb1103'")
+    restrictions.CheckForChanges()
+    assert shown(lua) == ["Unlocked: The 'Billy'"], shown(lua)
+    assert "add" in [c[0] for c in calls(lua)], "the unlocks are applied too"
+    restrictions.CheckForChanges()
+    assert len(shown(lua)) == 1, "announced only once"
+
+
+def test_many_unlocks_are_capped():
+    lua = fresh(STATE % 2)  # no Received list at all
+    restrictions = lua.eval("import('/mods/supcomap/lua/ap/restrictions.lua')")
+    restrictions.CheckForChanges()
+    lua.globals().FILES["/mods/supcomap/ap_state.lua"] = with_received(["'U%d'" % i for i in range(9)], 2)
+    restrictions.CheckForChanges()
+    assert shown(lua) == ["U%d" % i for i in range(6)] + ["...and 3 more"], shown(lua)
+
+
+def test_feed_colors():
+    old = ("1-1", "other", "before")
+    lua = fresh(with_received([], 1, [old]))
+    lua.eval("import('/mods/supcomap/lua/ap/core.lua')").GetState()  # loaded at mission start
+    feed = [old, ("1-2", "other", "Bob sent Bow to Alice"), ("1-3", "sent", "Sent: Hookshot to Alice")]
+    update(lua, with_received(["'Unlocked: A'"], 2, feed))
+    expected = [("Unlocked: A", GREEN), ("Sent: Hookshot to Alice", BLUE), ("Bob sent Bow to Alice", GREY)]
+    assert shown_colors(lua) == expected, shown_colors(lua)
+    assert not calls(lua), "no new units, so restrictions stay as they are"
+    update(lua, with_received(["'Unlocked: A'"], 3, feed[1:]))
+    assert len(shown(lua)) == 3, "shown only once"
+
+
+def test_feed_cap_keeps_our_items():
+    lua = fresh(with_received([]))
+    lua.eval("import('/mods/supcomap/lua/ap/core.lua')").GetState()
+    update(lua, with_received(["'Unlocked: A'"], 2, [("1-%d" % i, "other", "O%d" % i) for i in range(20)]))
+    expected = [("Unlocked: A", GREEN)] + [("O%d" % i, GREY) for i in range(5)] + [("...and 15 more", GREY)]
+    assert shown_colors(lua) == expected, shown_colors(lua)
+
+
+def test_client_restart_repeats_nothing():
+    lua = fresh(with_received(["'A'", "'B'"]))
+    lua.eval("import('/mods/supcomap/lua/ap/core.lua')").GetState()
+    update(lua, with_received([], 2))
+    update(lua, with_received(["'A'"], 3))
+    assert not shown(lua), shown(lua)
+    update(lua, with_received(["'A'", "'B'", "'C'"], 4))
+    assert shown(lua) == ["C"], shown(lua)
+
+
+def start_mission(state):
+    lua = fresh(state)
+    # The refresh loop never ends, so don't run it here.
+    lua.eval("import('/mods/supcomap/lua/ap/restrictions.lua')").RefreshThread = lua.eval("function() end")
+    lua.globals().FILES["/lua/siminit.lua"] = BASE_INIT + read("hook/lua/simInit.lua")
+    lua.execute("ScenarioInfo.OpEnded = true")  # a cinematic that never ends must not block the message
+    lua.eval("import('/lua/siminit.lua')").BeginSessionMapSetup()
+    return shown(lua)
+
+
+def test_start_messages():
+    assert start_mission(with_received(["'A'", "'B'"])) == ["Archipelago active: playing as Aeon, 2 unlocks received"]
+    none = start_mission(None)
+    assert none[0] == "Archipelago inactive" and "no state from the client" in none[1], none
+    other = start_mission((STATE % 1).replace("scca_coop_r01", "scca_coop_r02"))
+    assert other[0] == "Archipelago inactive" and "scca_coop_r02" in other[1], other
+
+
+def test_mod_info():
+    lua = lua51.LuaRuntime()
+    lua.execute(read("mod_info.lua"))
+    author, icon = lua.globals().author, lua.globals().icon
+    # FAF's GetModAuthor (ModsManager.lua)
+    if len(author) >= 20:
+        author = author.split("," if "," in author else " ")[0]
+    assert author == "Cmdr Lemming & Qsfff", author
+    assert icon.startswith("/mods/SupComAP/") and (MOD / icon.removeprefix("/mods/SupComAP/")).is_file(), icon
 
 
 def test_cybran_needs_no_remap():

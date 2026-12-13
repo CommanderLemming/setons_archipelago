@@ -17,6 +17,7 @@ do
     local APBaseBeginSessionMapSetup = BeginSessionMapSetup
     function BeginSessionMapSetup()
         local state = AP.GetState()
+        local Messages = import('/mods/supcomap/lua/ap/messages.lua')
         if AP.Active() then
             -- The client only counts checks that follow a START line carrying its seed tag.
             AP.Log('START ' .. AP.MapKey() .. ' ' .. tostring(state.Faction) .. ' ' .. tostring(state.Seed))
@@ -25,16 +26,14 @@ do
             Restrictions.Apply()
             APBaseBeginSessionMapSetup()
             ForkThread(Restrictions.RefreshThread)
+            Messages.AnnounceActive()
         else
             local reason = state and ('the client prepared ' .. tostring(state.Map) .. ', not this map')
                 or 'no state from the client (connect the SupComAP client and pick this mission first)'
             WARN('SupComAP: inactive for ' .. AP.MapKey() .. ': ' .. reason)
             AP.Log('INACTIVE ' .. AP.MapKey())
             APBaseBeginSessionMapSetup()
-            ForkThread(function()
-                WaitSeconds(5)
-                import('/lua/scenarioframework.lua').SimAnnouncement('Archipelago inactive', reason)
-            end)
+            Messages.AnnounceInactive(reason)
         end
     end
 end
