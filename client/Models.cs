@@ -53,7 +53,7 @@ namespace SupComClient
     {
         public string Key = "";
         public string Title = "";
-        // What to do, from objective_descriptions.json; empty for primary objectives
+        // What to do, from objective_descriptions.json; empty for required objectives
         public string Description = "";
     }
 

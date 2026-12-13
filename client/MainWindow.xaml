@@ -580,13 +580,13 @@
                                         Margin="0,6,0,0"
                                         Text="Connect to your multiworld on the Connection tab first. Your missions will show up here."/>
 
-                                <!-- Objectives left over in a mission that is already won -->
-                                <StackPanel x:Name="SkippedPanel"
+                                <!-- Optional objectives left in the picked mission, or everything left once it is won -->
+                                <StackPanel x:Name="ObjectivesLeftPanel"
                                         Visibility="Collapsed"
                                         Margin="0,14,0,0">
-                                    <TextBlock FontWeight="Bold"
-                                            Text="Skipped objectives:"/>
-                                    <TextBlock x:Name="SkippedText"
+                                    <TextBlock x:Name="ObjectivesLeftTitle"
+                                            FontWeight="Bold"/>
+                                    <TextBlock x:Name="ObjectivesLeftText"
                                             Margin="0,4,0,0"/>
                                 </StackPanel>
 

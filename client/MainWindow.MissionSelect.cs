@@ -148,7 +148,7 @@ namespace SupComClient
         {
             MissionTitle.Text = title;
             MissionText.Text = text;
-            SkippedPanel.Visibility = Visibility.Collapsed;
+            ObjectivesLeftPanel.Visibility = Visibility.Collapsed;
             MissionSteps.Visibility = Visibility.Collapsed;
             GridLegend.Visibility = Visibility.Visible;
         }
@@ -163,7 +163,7 @@ namespace SupComClient
             StepMission.Text = FafMissionName(level.Name);
             MissionSteps.Visibility = Visibility.Visible;
             GridLegend.Visibility = Visibility.Visible;
-            ShowSkipped(level);
+            ShowObjectivesLeft(level);
             OutlineLevel(level);
         }
 
@@ -176,12 +176,17 @@ namespace SupComClient
             return objective.Title + ": " + text;
         }
 
-        /// <summary>Lists what a completed mission still has left, and how to do it.</summary>
-        void ShowSkipped(LevelData level)
+        /// <summary>Lists the objectives a mission still has left, and how to do them: only the optional ones
+        /// until the mission is won, then everything that was skipped.</summary>
+        void ShowObjectivesLeft(LevelData level)
         {
-            List<string> skipped = level.Unfinished.Where(o => o.Key != "WIN").Select(o => "• " + DescribeObjective(o)).ToList();
-            SkippedText.Text = string.Join(Environment.NewLine, skipped);
-            SkippedPanel.Visibility = level.State == ButtonState.done && skipped.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            bool won = level.State == ButtonState.done;
+            // Only optional objectives have a description.
+            List<string> left = level.Unfinished.Where(o => won ? o.Key != "WIN" : o.Description != "")
+                .Select(o => "• " + DescribeObjective(o)).ToList();
+            ObjectivesLeftTitle.Text = won ? "Skipped objectives:" : "Optional objectives:";
+            ObjectivesLeftText.Text = string.Join(Environment.NewLine, left);
+            ObjectivesLeftPanel.Visibility = left.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         }
 
         /// <summary>Keeps the panel right as the picked mission's objectives get done.</summary>
@@ -197,7 +202,7 @@ namespace SupComClient
             }
             else if (showingSteps)
             {
-                ShowSkipped(CurrentLevel);
+                ShowObjectivesLeft(CurrentLevel);
             }
         }
 

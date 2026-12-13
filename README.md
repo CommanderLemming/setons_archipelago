@@ -51,8 +51,8 @@ NOTE: I did yoink an archipelago logo to use as the mod icon, that has a slightl
   - Writes `mods/SupComAP/ap_state.lua` (mission, faction, difficulty, unlocks) for the mod to read.
   - Reads the mod's log lines and sends the location checks. Ones the server hasn't accepted yet are kept in
     `PendingChecks.json`, next to the client, since FAF only keeps the 10 newest game logs.
-  - `objective_descriptions.json` holds what each optional objective asks for, shown for the ones you skipped in a
-    mission you've won. `{70/85/100}` means the number on easy/medium/hard.
+  - `objective_descriptions.json` holds what each optional objective asks for, shown for the ones still left in the
+    mission you've picked. `{70/85/100}` means the number on easy/medium/hard.
 - **`world/supreme-commander/`: the apworld.** Each FAF co-op objective (`M1P1`, `M2S1`, ...) plus
   "Mission Complete" is a location (`missions.json`). Unit requirements per objective are in
   `requirements.json`.
