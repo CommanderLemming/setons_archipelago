@@ -19,9 +19,6 @@ class SupComWorld(World):
     Supreme Commander: Forged Alliance is a real-time strategy game about building huge robot armies.
     Play the Supreme Commander 1 and Forged Alliance campaigns through FAF, with your units and commander upgrades shuffled into the multiworld.
     """
-    # Mission grid as [column][row] of names like "Liberation (Cybran)" ("" = blank), filled in by data.makeEverything().
-    THE_GRID = []
-
     # Must match archipelago.json, the client and players' YAMLs.
     game = "Supreme Commander"
 
@@ -34,17 +31,25 @@ class SupComWorld(World):
     location_name_to_id = data.LOCATION_NAME_TO_ID
     item_name_to_id = data.ITEM_NAME_TO_ID
 
-    # Archipelago calls create_regions, create_items and set_rules in that order. The item pool depends
-    # on which missions were picked, so makeEverything() does all three jobs in the first step.
-    def create_regions(self) -> None:
-        """Builds the whole seed, not just the regions (see above)."""
-        data.makeEverything(self)
+    # What this player's seed looks like, decided in generate_early() and used by every later step.
+    plan: data.SeedPlan
 
-    def set_rules(self) -> None:
-        """Nothing to do: data.makeEverything() already set the rules."""
+    # Archipelago calls the next four methods in this order.
+    def generate_early(self) -> None:
+        """Decides everything the other steps need to know: missions, grid, drops and units."""
+        self.plan = data.plan_seed(self)
+
+    def create_regions(self) -> None:
+        """Creates the missions and objectives, and connects them."""
+        data.create_regions(self, self.plan)
 
     def create_items(self) -> None:
-        """Nothing to do: data.makeEverything() already filled the item pool."""
+        """Puts one item per location in the item pool."""
+        data.fill_item_pool(self, self.plan)
+
+    def set_rules(self) -> None:
+        """Sets the units each objective needs, and the goal."""
+        data.set_rules(self, self.plan)
 
     def create_item(self, name: str) -> data.SupComItem:
         """Creates one item by name. Archipelago also calls this, e.g. for start_inventory."""
@@ -59,5 +64,7 @@ class SupComWorld(World):
         the chosen options, plus the mission grid it draws on the Mission Select tab."""
         DictToReturn = self.options.as_dict("difficulty", "sc1_campaigns", "sc1_missions", "fa_missions", "faction",
                                             "sc1_play_as", "fa_play_as", "seraphim_missions")
-        DictToReturn["GRID"] = self.THE_GRID
+        # Grid as [column][row] of names like "Liberation (Cybran)"; "" = blank.
+        DictToReturn["GRID"] = [[data.level_label(*cell) if cell else "" for cell in column]
+                                for column in self.plan.grid]
         return DictToReturn

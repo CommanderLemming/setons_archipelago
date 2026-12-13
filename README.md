@@ -25,7 +25,7 @@ NOTE: I did yoink an archipelago logo to use as the mod icon, that has a slightl
 - I prompt with a target of a small piece of functionality in plan mode, read through it and double-check everything + add/remove stuff as necessary from the plan, let it run, then spot-check the code myself. Once a piece of functionality is done, wipe context. I'm aiming to do a bigger code readability pass since some of the loops get a little gross. Commits are all human after this review process, which is why the commit documentation is pretty horrible (sorry about that).
 - Once a decent enough grouping of new features/functionality exists, I try to play through a quick test run and look for issues
 - I'm also aiming to keep the markdown files as 90%+ human written to inspire a bit more confidence that I didn't just fling AI at the problem and hope for the best.
-- Classifying units has been a manual process - I just had AI throw me together `tools/logic_editor.py`, and then I went and classified things myself. Most of the bread-and-butter units are in a progression + useful classification, with some arbitrary unlock spot like needing t2 econ around mission 2-3. The rest are useful, and late game artillery/niche units/t1 radar/t1 torpedo defense/nukes are marked filler. **Warning that the later missions in SupCom1/FA are still a guess, I haven't played every mission yet to confirm/deny the requirements.**
+- Classifying units has been a manual process - I just had AI throw me together `tools/logic_editor.py`, and then I went and classified things myself. Most of the bread-and-butter units are in a progression + useful classification, with some arbitrary unlock spot like needing t2 econ around mission 3-4. The rest are useful, and late game artillery/niche units/t1 radar/t1 torpedo defense/nukes are marked filler (nuke defense is NOT filler). **Warning that the later missions in SupCom1/FA are still a guess, I haven't played every mission yet to confirm/deny the requirements.**
 
 ## Credit
 - Based on original code by **Qsfff**: the apworld, client, and the unlock/objective design. See their repo [here](https://github.com/Qsfff/Supreme-Commander-APworld)
@@ -150,10 +150,10 @@ This is because the first mission of all campaigns has a hard requirement to bui
 8. Total Mayhem unit support
 9. Bells and whistles -> Ideally a sound effect when a console event happens in the game. Maybe special ones for deathlink.
 
-## Features I am not planning to implement, but have thought about
+## Features I am **not** planning to implement, but have thought about
 - Support for FAF-made seraphim campaign or others (in my experience, these have been difficulty-tuned a bit too high for the average comp-stomper)
 - Co-op support - From a naiive point of view I think this is going to be a can of worms. Unless both plays have the mod/are hooked into the same user/there is NO network delay, there's a risk of the game state desyncing between players
-- Save files? I think that these are not available in FAF, at least poking around the menu. If I've missed it somehow, it might butches synchronous events w/ save-scumming, but idk
+- Save files? I think that these are not available in FAF, at least poking around the menu. If I've missed it somehow, it might butcher synchronous events w/ save-scumming, but idk
 
 ## Feedback
 - Tag me in the Archipelago discord @commanderlemming (I may not respond to DMs due to the rampant scams)
