@@ -1,12 +1,18 @@
 ﻿<Window
-        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        x:Class="SupComClient.MainWindow"
-        mc:Ignorable="d"
-        Title="SupCom Archipelago Client" Height="760" Width="1200" MinHeight="660" MinWidth="900" Icon="/cybran.png" WindowStartupLocation="CenterScreen" Background="#FF232F92"
-    >
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    x:Class="SupComClient.MainWindow"
+    mc:Ignorable="d"
+    Title="SupCom Archipelago Client"
+        Height="760"
+        Width="1200"
+        MinHeight="660"
+        MinWidth="900"
+        Icon="/cybran.png"
+        WindowStartupLocation="CenterScreen"
+        Background="#FF232F92">
     <!-- Layout of the client's only window: four tabs (Connection, Hints, Mission Select, Settings).
          The code behind it is in the MainWindow.*.cs files; MainWindow.xaml.cs lists what is where. -->
 
@@ -20,78 +26,108 @@
          -->
 
         <!-- Brushes used in Styling of ScrollViewer -->
-        <SolidColorBrush x:Key="StandardBorderBrush" Color="#FF0F2037" />
-        <SolidColorBrush x:Key="StandardBackgroundBrush" Color="#FF0F2037" />
-        <SolidColorBrush x:Key="HoverBorderBrush" Color="#FF0F2037" />
-        <SolidColorBrush x:Key="SelectedBackgroundBrush" Color="#FF0F2037" />
-        <SolidColorBrush x:Key="SelectedForegroundBrush" Color="#FF0F2037" />
-        <SolidColorBrush x:Key="DisabledForegroundBrush" Color="#FF0F2037" />
-        <SolidColorBrush x:Key="NormalBrush" Color="#FF71EFFF" />
-        <SolidColorBrush x:Key="NormalBorderBrush" Color="#FF0F2037" />
-        <SolidColorBrush x:Key="HorizontalNormalBrush" Color="#FF71EFFF" />
-        <SolidColorBrush x:Key="HorizontalNormalBorderBrush" Color="#FF0F2037" />
+        <SolidColorBrush x:Key="StandardBorderBrush"
+                Color="#FF0F2037"/>
+        <SolidColorBrush x:Key="StandardBackgroundBrush"
+                Color="#FF0F2037"/>
+        <SolidColorBrush x:Key="HoverBorderBrush"
+                Color="#FF0F2037"/>
+        <SolidColorBrush x:Key="SelectedBackgroundBrush"
+                Color="#FF0F2037"/>
+        <SolidColorBrush x:Key="SelectedForegroundBrush"
+                Color="#FF0F2037"/>
+        <SolidColorBrush x:Key="DisabledForegroundBrush"
+                Color="#FF0F2037"/>
+        <SolidColorBrush x:Key="NormalBrush"
+                Color="#FF71EFFF"/>
+        <SolidColorBrush x:Key="NormalBorderBrush"
+                Color="#FF0F2037"/>
+        <SolidColorBrush x:Key="HorizontalNormalBrush"
+                Color="#FF71EFFF"/>
+        <SolidColorBrush x:Key="HorizontalNormalBorderBrush"
+                Color="#FF0F2037"/>
         <LinearGradientBrush x:Key="ListBoxBackgroundBrush"
-            StartPoint="0,0" EndPoint="1,0.001">
+                             StartPoint="0,0"
+                EndPoint="1,0.001">
             <GradientBrush.GradientStops>
                 <GradientStopCollection>
-                    <GradientStop Color="#FF0F2037" Offset="0.0" />
-                    <GradientStop Color="#FF0F2037" Offset="0.6" />
-                    <GradientStop Color="#FF0F2037" Offset="1.2"/>
+                    <GradientStop Color="#FF0F2037"
+                            Offset="0.0"/>
+                    <GradientStop Color="#FF0F2037"
+                            Offset="0.6"/>
+                    <GradientStop Color="#FF0F2037"
+                            Offset="1.2"/>
                 </GradientStopCollection>
             </GradientBrush.GradientStops>
         </LinearGradientBrush>
         <LinearGradientBrush x:Key="StandardBrush"
-            StartPoint="0,0" EndPoint="0,1">
+                             StartPoint="0,0"
+                EndPoint="0,1">
             <GradientBrush.GradientStops>
                 <GradientStopCollection>
-                    <GradientStop Color="#FF0F2037" Offset="0.0"/>
-                    <GradientStop Color="#FF0F2037" Offset="1.0"/>
+                    <GradientStop Color="#FF0F2037"
+                            Offset="0.0"/>
+                    <GradientStop Color="#FF0F2037"
+                            Offset="1.0"/>
                 </GradientStopCollection>
             </GradientBrush.GradientStops>
         </LinearGradientBrush>
-        <SolidColorBrush x:Key="GlyphBrush" Color="#FF0F2037" />
+        <SolidColorBrush x:Key="GlyphBrush"
+                Color="#FF0F2037"/>
         <LinearGradientBrush x:Key="PressedBrush"
-            StartPoint="0,0" EndPoint="0,1">
+                             StartPoint="0,0"
+                EndPoint="0,1">
             <GradientBrush.GradientStops>
                 <GradientStopCollection>
-                    <GradientStop Color="#FF0F2037" Offset="0.0"/>
-                    <GradientStop Color="#FF0F2037" Offset="0.1"/>
-                    <GradientStop Color="#FF0F2037" Offset="0.9"/>
-                    <GradientStop Color="#FF0F2037" Offset="1.0"/>
+                    <GradientStop Color="#FF0F2037"
+                            Offset="0.0"/>
+                    <GradientStop Color="#FF0F2037"
+                            Offset="0.1"/>
+                    <GradientStop Color="#FF0F2037"
+                            Offset="0.9"/>
+                    <GradientStop Color="#FF0F2037"
+                            Offset="1.0"/>
                 </GradientStopCollection>
             </GradientBrush.GradientStops>
         </LinearGradientBrush>
 
         <!-- SrollViewer ScrollBar Repeat Buttons (at each end) -->
-        <Style x:Key="ScrollBarLineButton" TargetType="{x:Type RepeatButton}">
-            <Setter Property="SnapsToDevicePixels" Value="True"/>
-            <Setter Property="OverridesDefaultStyle" Value="true"/>
-            <Setter Property="Focusable" Value="false"/>
+        <Style x:Key="ScrollBarLineButton"
+                TargetType="{x:Type RepeatButton}">
+            <Setter Property="SnapsToDevicePixels"
+                    Value="True"/>
+            <Setter Property="OverridesDefaultStyle"
+                    Value="true"/>
+            <Setter Property="Focusable"
+                    Value="false"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="{x:Type RepeatButton}">
                         <Border
-          Name="Border"
-          Margin="1"
-          CornerRadius="2"
-          Background="{StaticResource NormalBrush}"
-          BorderBrush="{StaticResource NormalBorderBrush}"
-          BorderThickness="1">
+                            Name="Border"
+                            Margin="1"
+                            CornerRadius="2"
+                            Background="{StaticResource NormalBrush}"
+                            BorderBrush="{StaticResource NormalBorderBrush}"
+                            BorderThickness="1">
                             <Path
-            HorizontalAlignment="Center"
-            VerticalAlignment="Center"
-            Fill="{StaticResource GlyphBrush}"
-            Data="{Binding Path=Content,
-                RelativeSource={RelativeSource TemplatedParent}}" />
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Fill="{StaticResource GlyphBrush}"
+                                Data="{Binding Path=Content,
+                RelativeSource={RelativeSource TemplatedParent}}"/>
                         </Border>
                         <ControlTemplate.Triggers>
-                            <Trigger Property="IsPressed" Value="true">
-                                <Setter TargetName="Border" Property="Background"
-                                Value="{StaticResource PressedBrush}" />
+                            <Trigger Property="IsPressed"
+                                    Value="true">
+                                <Setter TargetName="Border"
+                                        Property="Background"
+                                        Value="{StaticResource PressedBrush}"/>
                             </Trigger>
-                            <Trigger Property="IsEnabled" Value="false">
+                            <Trigger Property="IsEnabled"
+                                    Value="false">
                                 <Setter Property="Foreground"
-                                Value="{StaticResource DisabledForegroundBrush}"/>
+                                        Value="{StaticResource DisabledForegroundBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -100,34 +136,44 @@
         </Style>
         <!-- SrollViewer ScrollBar Repeat Buttons (The part in the middle, 
              not the thumb the long area between the buttons ) -->
-        <Style x:Key="ScrollBarPageButton" TargetType="{x:Type RepeatButton}">
-            <Setter Property="SnapsToDevicePixels" Value="True"/>
-            <Setter Property="OverridesDefaultStyle" Value="true"/>
-            <Setter Property="IsTabStop" Value="false"/>
-            <Setter Property="Focusable" Value="false"/>
+        <Style x:Key="ScrollBarPageButton"
+                TargetType="{x:Type RepeatButton}">
+            <Setter Property="SnapsToDevicePixels"
+                    Value="True"/>
+            <Setter Property="OverridesDefaultStyle"
+                    Value="true"/>
+            <Setter Property="IsTabStop"
+                    Value="false"/>
+            <Setter Property="Focusable"
+                    Value="false"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="{x:Type RepeatButton}">
-                        <Border Background="Transparent" />
+                        <Border Background="Transparent"/>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
         </Style>
         <!-- ScrollViewer ScrollBar Thumb, that part that can be dragged
             up/down or left/right Buttons -->
-        <Style x:Key="ScrollBarThumb" TargetType="{x:Type Thumb}">
-            <Setter Property="SnapsToDevicePixels" Value="True"/>
-            <Setter Property="OverridesDefaultStyle" Value="true"/>
-            <Setter Property="IsTabStop" Value="false"/>
-            <Setter Property="Focusable" Value="false"/>
+        <Style x:Key="ScrollBarThumb"
+                TargetType="{x:Type Thumb}">
+            <Setter Property="SnapsToDevicePixels"
+                    Value="True"/>
+            <Setter Property="OverridesDefaultStyle"
+                    Value="true"/>
+            <Setter Property="IsTabStop"
+                    Value="false"/>
+            <Setter Property="Focusable"
+                    Value="false"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="{x:Type Thumb}">
                         <Border
-          CornerRadius="2"
-          Background="{TemplateBinding Background}"
-          BorderBrush="{TemplateBinding BorderBrush}"
-          BorderThickness="1" />
+                            CornerRadius="2"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="1"/>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
@@ -135,125 +181,136 @@
 
         <!-- VerticalScrollBar Template: up button, track with the thumb, down button -->
         <ControlTemplate x:Key="VerticalScrollBar"
-            TargetType="{x:Type ScrollBar}">
-            <Grid >
+                         TargetType="{x:Type ScrollBar}">
+            <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition MaxHeight="18"/>
                     <RowDefinition Height="0.00001*"/>
                     <RowDefinition MaxHeight="18"/>
                 </Grid.RowDefinitions>
                 <Border
-      Grid.RowSpan="3"
-      CornerRadius="2"
-      Background="#FF232F92" />
+                    Grid.RowSpan="3"
+                    CornerRadius="2"
+                    Background="#FF232F92"/>
                 <RepeatButton
-      Grid.Row="0"
-      Style="{StaticResource ScrollBarLineButton}"
-      Height="18"
-      Command="ScrollBar.LineUpCommand"
-      Content="M 0 4 L 8 4 L 4 0 Z" />
+                    Grid.Row="0"
+                    Style="{StaticResource ScrollBarLineButton}"
+                    Height="18"
+                    Command="ScrollBar.LineUpCommand"
+                    Content="M 0 4 L 8 4 L 4 0 Z"/>
                 <Track
-      Name="PART_Track"
-      Grid.Row="1"
-      IsDirectionReversed="true">
+                    Name="PART_Track"
+                    Grid.Row="1"
+                    IsDirectionReversed="true">
                     <Track.DecreaseRepeatButton>
                         <RepeatButton
-          Style="{StaticResource ScrollBarPageButton}"
-          Command="ScrollBar.PageUpCommand" />
+                            Style="{StaticResource ScrollBarPageButton}"
+                            Command="ScrollBar.PageUpCommand"/>
                     </Track.DecreaseRepeatButton>
                     <Track.Thumb>
                         <Thumb
-          Style="{StaticResource ScrollBarThumb}"
-          Margin="1,0,1,0"
-          Background="{StaticResource HorizontalNormalBrush}"
-          BorderBrush="{StaticResource HorizontalNormalBorderBrush}" />
+                            Style="{StaticResource ScrollBarThumb}"
+                            Margin="1,0,1,0"
+                            Background="{StaticResource HorizontalNormalBrush}"
+                            BorderBrush="{StaticResource HorizontalNormalBorderBrush}"/>
                     </Track.Thumb>
                     <Track.IncreaseRepeatButton>
                         <RepeatButton
-          Style="{StaticResource ScrollBarPageButton}"
-          Command="ScrollBar.PageDownCommand" />
+                            Style="{StaticResource ScrollBarPageButton}"
+                            Command="ScrollBar.PageDownCommand"/>
                     </Track.IncreaseRepeatButton>
                 </Track>
                 <RepeatButton
-      Grid.Row="3"
-      Style="{StaticResource ScrollBarLineButton}"
-      Height="18"
-      Command="ScrollBar.LineDownCommand"
-      Content="M 0 0 L 4 4 L 8 0 Z"/>
+                    Grid.Row="3"
+                    Style="{StaticResource ScrollBarLineButton}"
+                    Height="18"
+                    Command="ScrollBar.LineDownCommand"
+                    Content="M 0 0 L 4 4 L 8 0 Z"/>
             </Grid>
         </ControlTemplate>
         <!-- HorizontalScrollBar Template using the previously created Templates -->
         <ControlTemplate x:Key="HorizontalScrollBar"
-            TargetType="{x:Type ScrollBar}">
-            <Grid >
+                         TargetType="{x:Type ScrollBar}">
+            <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition MaxWidth="18"/>
                     <ColumnDefinition Width="0.00001*"/>
                     <ColumnDefinition MaxWidth="18"/>
                 </Grid.ColumnDefinitions>
                 <Border
-      Grid.ColumnSpan="3"
-      CornerRadius="2"
-      Background="#FF232F92" />
+                    Grid.ColumnSpan="3"
+                    CornerRadius="2"
+                    Background="#FF232F92"/>
                 <RepeatButton
-      Grid.Column="0"
-      Style="{StaticResource ScrollBarLineButton}"
-      Width="18"
-      Command="ScrollBar.LineLeftCommand"
-      Content="M 4 0 L 4 8 L 0 4 Z" />
+                    Grid.Column="0"
+                    Style="{StaticResource ScrollBarLineButton}"
+                    Width="18"
+                    Command="ScrollBar.LineLeftCommand"
+                    Content="M 4 0 L 4 8 L 0 4 Z"/>
                 <Track
-      Name="PART_Track"
-      Grid.Column="1"
-      IsDirectionReversed="False">
+                    Name="PART_Track"
+                    Grid.Column="1"
+                    IsDirectionReversed="False">
                     <Track.DecreaseRepeatButton>
                         <RepeatButton
-          Style="{StaticResource ScrollBarPageButton}"
-          Command="ScrollBar.PageLeftCommand" />
+                            Style="{StaticResource ScrollBarPageButton}"
+                            Command="ScrollBar.PageLeftCommand"/>
                     </Track.DecreaseRepeatButton>
                     <Track.Thumb>
                         <Thumb
-          Style="{StaticResource ScrollBarThumb}"
-          Margin="0,1,0,1"
-          Background="{StaticResource NormalBrush}"
-          BorderBrush="{StaticResource NormalBorderBrush}" />
+                            Style="{StaticResource ScrollBarThumb}"
+                            Margin="0,1,0,1"
+                            Background="{StaticResource NormalBrush}"
+                            BorderBrush="{StaticResource NormalBorderBrush}"/>
                     </Track.Thumb>
                     <Track.IncreaseRepeatButton>
                         <RepeatButton
-          Style="{StaticResource ScrollBarPageButton}"
-          Command="ScrollBar.PageRightCommand" />
+                            Style="{StaticResource ScrollBarPageButton}"
+                            Command="ScrollBar.PageRightCommand"/>
                     </Track.IncreaseRepeatButton>
                 </Track>
                 <RepeatButton
-      Grid.Column="3"
-      Style="{StaticResource ScrollBarLineButton}"
-      Width="18"
-      Command="ScrollBar.LineRightCommand"
-      Content="M 0 0 L 4 4 L 0 8 Z"/>
+                    Grid.Column="3"
+                    Style="{StaticResource ScrollBarLineButton}"
+                    Width="18"
+                    Command="ScrollBar.LineRightCommand"
+                    Content="M 0 0 L 4 4 L 0 8 Z"/>
             </Grid>
         </ControlTemplate>
         <!-- Style for overall  ScrollBar -->
-        <Style x:Key="{x:Type ScrollBar}" TargetType="{x:Type ScrollBar}">
-            <Setter Property="SnapsToDevicePixels" Value="True"/>
-            <Setter Property="OverridesDefaultStyle" Value="true"/>
+        <Style x:Key="{x:Type ScrollBar}"
+                TargetType="{x:Type ScrollBar}">
+            <Setter Property="SnapsToDevicePixels"
+                    Value="True"/>
+            <Setter Property="OverridesDefaultStyle"
+                    Value="true"/>
             <Style.Triggers>
-                <Trigger Property="Orientation" Value="Horizontal">
-                    <Setter Property="Width" Value="Auto"/>
-                    <Setter Property="Height" Value="18" />
+                <Trigger Property="Orientation"
+                        Value="Horizontal">
+                    <Setter Property="Width"
+                            Value="Auto"/>
+                    <Setter Property="Height"
+                            Value="18"/>
                     <Setter Property="Template"
-                        Value="{StaticResource HorizontalScrollBar}" />
+                            Value="{StaticResource HorizontalScrollBar}"/>
                 </Trigger>
-                <Trigger Property="Orientation" Value="Vertical">
-                    <Setter Property="Width" Value="18"/>
-                    <Setter Property="Height" Value="Auto" />
+                <Trigger Property="Orientation"
+                        Value="Vertical">
+                    <Setter Property="Width"
+                            Value="18"/>
+                    <Setter Property="Height"
+                            Value="Auto"/>
                     <Setter Property="Template"
-                        Value="{StaticResource VerticalScrollBar}" />
+                            Value="{StaticResource VerticalScrollBar}"/>
                 </Trigger>
             </Style.Triggers>
         </Style>
 
         <!-- Style for overall  ScrollViewer -->
-        <Style x:Key="FavsScrollViewer" TargetType="{x:Type ScrollViewer}">
-            <Setter Property="OverridesDefaultStyle" Value="True"/>
+        <Style x:Key="FavsScrollViewer"
+                TargetType="{x:Type ScrollViewer}">
+            <Setter Property="OverridesDefaultStyle"
+                    Value="True"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="{x:Type ScrollViewer}">
@@ -270,18 +327,18 @@
                             <ScrollContentPresenter Grid.Column="1"/>
 
                             <ScrollBar Name="PART_VerticalScrollBar"
-            Value="{TemplateBinding VerticalOffset}"
-            Maximum="{TemplateBinding ScrollableHeight}"
-            ViewportSize="{TemplateBinding ViewportHeight}"
-            Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"/>
+                                       Value="{TemplateBinding VerticalOffset}"
+                                       Maximum="{TemplateBinding ScrollableHeight}"
+                                       ViewportSize="{TemplateBinding ViewportHeight}"
+                                       Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"/>
                             <ScrollBar Name="PART_HorizontalScrollBar"
-            Orientation="Horizontal"
-            Grid.Row="1"
-            Grid.Column="1"
-            Value="{TemplateBinding HorizontalOffset}"
-            Maximum="{TemplateBinding ScrollableWidth}"
-            ViewportSize="{TemplateBinding ViewportWidth}"
-            Visibility="{TemplateBinding ComputedHorizontalScrollBarVisibility}"/>
+                                       Orientation="Horizontal"
+                                       Grid.Row="1"
+                                       Grid.Column="1"
+                                       Value="{TemplateBinding HorizontalOffset}"
+                                       Maximum="{TemplateBinding ScrollableWidth}"
+                                       ViewportSize="{TemplateBinding ViewportWidth}"
+                                       Visibility="{TemplateBinding ComputedHorizontalScrollBarVisibility}"/>
 
                         </Grid>
                     </ControlTemplate>
@@ -291,23 +348,33 @@
 
         <!-- Shared look of the client's own controls. A Style without a key applies to every control of its type. -->
         <Style TargetType="Label">
-            <Setter Property="Foreground" Value="#FF71EFFF"/>
+            <Setter Property="Foreground"
+                    Value="#FF71EFFF"/>
         </Style>
         <Style TargetType="TextBox">
-            <Setter Property="Foreground" Value="#FF71EFFF"/>
-            <Setter Property="Background" Value="#FF232F92"/>
-            <Setter Property="CaretBrush" Value="#FF71EFFF"/>
-            <Setter Property="Padding" Value="4,3"/>
+            <Setter Property="Foreground"
+                    Value="#FF71EFFF"/>
+            <Setter Property="Background"
+                    Value="#FF232F92"/>
+            <Setter Property="CaretBrush"
+                    Value="#FF71EFFF"/>
+            <Setter Property="Padding"
+                    Value="4,3"/>
         </Style>
         <Style TargetType="TextBlock">
-            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="TextWrapping"
+                    Value="Wrap"/>
         </Style>
         <!-- Flat buttons that light up under the mouse, instead of the default Windows look -->
         <Style TargetType="Button">
-            <Setter Property="Foreground" Value="#FF71EFFF"/>
-            <Setter Property="Background" Value="#FF172E4C"/>
-            <Setter Property="BorderBrush" Value="#FF38777F"/>
-            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground"
+                    Value="#FF71EFFF"/>
+            <Setter Property="Background"
+                    Value="#FF172E4C"/>
+            <Setter Property="BorderBrush"
+                    Value="#FF38777F"/>
+            <Setter Property="BorderThickness"
+                    Value="1"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -320,8 +387,11 @@
                                               VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
                         </Border>
                         <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Border" Property="Background" Value="#FF232F92"/>
+                            <Trigger Property="IsMouseOver"
+                                    Value="True">
+                                <Setter TargetName="Border"
+                                        Property="Background"
+                                        Value="#FF232F92"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -331,29 +401,42 @@
 
     </Window.Resources>
     <Grid Background="#FF172E4C">
-        <TabControl Background="Black" FontSize="16">
+        <TabControl Background="Black"
+                FontSize="16">
 
             <!-- Look of the tab headers; the open tab is brighter -->
             <TabControl.Resources>
                 <Style TargetType="TabItem">
-                    <Setter Property="FontSize" Value="20" />
-                    <Setter Property="Foreground" Value="#FF71EFFF" />
+                    <Setter Property="FontSize"
+                            Value="20"/>
+                    <Setter Property="Foreground"
+                            Value="#FF71EFFF"/>
                     <Setter Property="Template">
                         <Setter.Value>
                             <ControlTemplate TargetType="TabItem">
-                                <Border Name="Border" BorderThickness="1,1,1,0" BorderBrush="Gainsboro" CornerRadius="4,4,0,0" Margin="2,0">
+                                <Border Name="Border"
+                                        BorderThickness="1,1,1,0"
+                                        BorderBrush="Gainsboro"
+                                        CornerRadius="4,4,0,0"
+                                        Margin="2,0">
                                     <ContentPresenter x:Name="ContentSite"
-                                        VerticalAlignment="Center"
-                                        HorizontalAlignment="Center"
-                                        ContentSource="Header"
-                                        Margin="10,2"/>
+                                                      VerticalAlignment="Center"
+                                                      HorizontalAlignment="Center"
+                                                      ContentSource="Header"
+                                                      Margin="10,2"/>
                                 </Border>
                                 <ControlTemplate.Triggers>
-                                    <Trigger Property="IsSelected" Value="True">
-                                        <Setter TargetName="Border" Property="Background" Value="#FF232F92" />
+                                    <Trigger Property="IsSelected"
+                                            Value="True">
+                                        <Setter TargetName="Border"
+                                                Property="Background"
+                                                Value="#FF232F92"/>
                                     </Trigger>
-                                    <Trigger Property="IsSelected" Value="False">
-                                        <Setter TargetName="Border" Property="Background" Value="#FF172E4C" />
+                                    <Trigger Property="IsSelected"
+                                            Value="False">
+                                        <Setter TargetName="Border"
+                                                Property="Background"
+                                                Value="#FF172E4C"/>
                                     </Trigger>
                                 </ControlTemplate.Triggers>
                             </ControlTemplate>
@@ -363,8 +446,10 @@
             </TabControl.Resources>
 
             <!-- Connection: message log and chat on the left, login details on the right -->
-            <TabItem Header="Connection" IsSelected="True">
-                <Grid Background="#FF0F2037" TextElement.FontSize="16">
+            <TabItem Header="Connection"
+                    IsSelected="True">
+                <Grid Background="#FF0F2037"
+                        TextElement.FontSize="16">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="280"/>
@@ -388,25 +473,46 @@
                              d:ItemsSource="{d:SampleData ItemCount=5}">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
-                                <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding}"
+                                        TextWrapping="Wrap"/>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
                     <!-- Chat box: Enter sends the text to the server -->
-                    <TextBox x:Name="InputMsg" Grid.Row="1" Margin="10,5,10,10" KeyUp="ChatKeyUp"/>
+                    <TextBox x:Name="InputMsg"
+                            Grid.Row="1"
+                            Margin="10,5,10,10"
+                            KeyUp="ChatKeyUp"/>
 
                     <!-- Login details; saved as you type -->
-                    <ScrollViewer Grid.Column="1" Grid.RowSpan="2" VerticalScrollBarVisibility="Auto">
+                    <ScrollViewer Grid.Column="1"
+                            Grid.RowSpan="2"
+                            VerticalScrollBarVisibility="Auto">
                         <StackPanel Margin="5,5,15,10">
                             <Label Content="Server"/>
-                            <TextBox x:Name="ServerName" Text="archipelago.gg" TextChanged="SettingChanged"/>
-                            <Label Content="Port" Margin="0,8,0,0"/>
-                            <TextBox x:Name="ServerNumbers" Text="38281" TextChanged="SettingChanged"/>
-                            <Label Content="Slot Name" Margin="0,8,0,0"/>
-                            <TextBox x:Name="SlotName" Text="SupCom" TextChanged="SettingChanged"/>
-                            <Label Content="Password" Margin="0,8,0,0"/>
-                            <TextBox x:Name="ServerPassword" TextChanged="SettingChanged"/>
-                            <Button x:Name="ConnectButton" Content="Connect" Margin="0,20,0,0" Padding="24,8" HorizontalAlignment="Center" Click="Connect"/>
+                            <TextBox x:Name="ServerName"
+                                    Text="archipelago.gg"
+                                    TextChanged="SettingChanged"/>
+                            <Label Content="Port"
+                                    Margin="0,8,0,0"/>
+                            <TextBox x:Name="ServerNumbers"
+                                    Text="38281"
+                                    TextChanged="SettingChanged"/>
+                            <Label Content="Slot Name"
+                                    Margin="0,8,0,0"/>
+                            <TextBox x:Name="SlotName"
+                                    Text="SupCom"
+                                    TextChanged="SettingChanged"/>
+                            <Label Content="Password"
+                                    Margin="0,8,0,0"/>
+                            <TextBox x:Name="ServerPassword"
+                                    TextChanged="SettingChanged"/>
+                            <Button x:Name="ConnectButton"
+                                    Content="Connect"
+                                    Margin="0,20,0,0"
+                                    Padding="24,8"
+                                    HorizontalAlignment="Center"
+                                    Click="Connect"/>
                         </StackPanel>
                     </ScrollViewer>
                 </Grid>
@@ -414,12 +520,18 @@
 
             <!-- Hints: the player's hint points, and a list of every hint that involves them -->
             <TabItem Header="Hints">
-                <DockPanel Background="#FF0F2037" TextElement.FontSize="16">
-                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="10,5,10,0">
+                <DockPanel Background="#FF0F2037"
+                        TextElement.FontSize="16">
+                    <StackPanel DockPanel.Dock="Top"
+                            Orientation="Horizontal"
+                            Margin="10,5,10,0">
                         <Label Content="Points:"/>
-                        <Label x:Name="Points" Content="-" Margin="0,0,30,0"/>
+                        <Label x:Name="Points"
+                                Content="-"
+                                Margin="0,0,30,0"/>
                         <Label Content="Hint cost:"/>
-                        <Label x:Name="Costs" Content="-"/>
+                        <Label x:Name="Costs"
+                                Content="-"/>
                     </StackPanel>
                     <ListBox x:Name="HintBox"
                              Margin="10,5,10,10"
@@ -432,7 +544,8 @@
                              d:ItemsSource="{d:SampleData ItemCount=5}">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
-                                <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding}"
+                                        TextWrapping="Wrap"/>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
@@ -441,33 +554,52 @@
 
             <!-- Mission Select: mission grid on the left, details of the picked mission on the right -->
             <TabItem Header="Mission Select">
-                <Grid Background="#FF0F2037" TextElement.FontSize="16">
+                <Grid Background="#FF0F2037"
+                        TextElement.FontSize="16">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="360"/>
                     </Grid.ColumnDefinitions>
 
                     <!-- The mission grid; filled by BuildMissionGrid() after connecting -->
-                    <ContentControl x:Name="ButtonHolder" Margin="10,10,5,10" Focusable="False"/>
+                    <ContentControl x:Name="ButtonHolder"
+                            Margin="10,10,5,10"
+                            Focusable="False"/>
 
                     <!-- The panel. The code shows and hides its parts, see MainWindow.MissionSelect.cs -->
-                    <Border Grid.Column="1" Margin="5,10,10,10" Background="#FF172E4C">
+                    <Border Grid.Column="1"
+                            Margin="5,10,10,10"
+                            Background="#FF172E4C">
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <StackPanel Margin="14,10">
-                                <TextBlock x:Name="MissionTitle" FontSize="20" FontWeight="Bold" Text="Not connected"/>
-                                <TextBlock x:Name="MissionText" Margin="0,6,0,0" Text="Connect to your multiworld on the Connection tab first. Your missions will show up here."/>
+                                <TextBlock x:Name="MissionTitle"
+                                        FontSize="20"
+                                        FontWeight="Bold"
+                                        Text="Not connected"/>
+                                <TextBlock x:Name="MissionText"
+                                        Margin="0,6,0,0"
+                                        Text="Connect to your multiworld on the Connection tab first. Your missions will show up here."/>
 
                                 <!-- Objectives left over in a mission that is already won -->
-                                <StackPanel x:Name="SkippedPanel" Visibility="Collapsed" Margin="0,14,0,0">
-                                    <TextBlock FontWeight="Bold" Text="Skipped objectives:"/>
-                                    <TextBlock x:Name="SkippedText" Margin="0,4,0,0"/>
+                                <StackPanel x:Name="SkippedPanel"
+                                        Visibility="Collapsed"
+                                        Margin="0,14,0,0">
+                                    <TextBlock FontWeight="Bold"
+                                            Text="Skipped objectives:"/>
+                                    <TextBlock x:Name="SkippedText"
+                                            Margin="0,4,0,0"/>
                                 </StackPanel>
 
                                 <!-- How to start the picked mission in FAF. The code fills in the Step... names. -->
-                                <StackPanel x:Name="MissionSteps" Visibility="Collapsed">
-                                    <TextBlock Margin="0,14,0,0" FontWeight="Bold" Text="To launch it:"/>
+                                <StackPanel x:Name="MissionSteps"
+                                        Visibility="Collapsed">
+                                    <TextBlock Margin="0,14,0,0"
+                                            FontWeight="Bold"
+                                            Text="To launch it:"/>
                                     <TextBlock Margin="0,8,0,0">
-                                        1. In the FAF client's co-op section, choose <Run x:Name="StepCampaign" FontWeight="Bold"/> in the first dropdown and <Run x:Name="StepMission" FontWeight="Bold"/> in the second.
+                                        1. In the FAF client's co-op section, choose <Run x:Name="StepCampaign"
+                                                FontWeight="Bold"/> in the first dropdown and <Run x:Name="StepMission"
+                                                FontWeight="Bold"/> in the second.
                                     </TextBlock>
                                     <TextBlock Margin="0,8,0,0">
                                         2. Host it alone. Set a password so nobody joins.
@@ -476,22 +608,35 @@
                                         3. In the lobby, open <Bold>Mods</Bold> and enable <Bold>SupComAP (Archipelago)</Bold>.
                                     </TextBlock>
                                     <TextBlock Margin="0,8,0,0">
-                                        4. Set your faction to <Run x:Name="StepFaction" FontWeight="Bold"/>.
+                                        4. Set your faction to <Run x:Name="StepFaction"
+                                                FontWeight="Bold"/>.
                                     </TextBlock>
                                     <TextBlock Margin="0,8,0,0">
                                         5. Launch, and leave this client open so unlocks and checks keep syncing.
                                     </TextBlock>
-                                    <TextBlock Margin="0,16,0,0" FontSize="13" Text="A newer version number in FAF is fine to pick."/>
-                                    <TextBlock Margin="0,6,0,0" FontSize="13" Text="Your seed sets the difficulty, whatever the lobby says."/>
-                                    <TextBlock Margin="0,6,0,0" FontSize="13" Text="If the game says &quot;Archipelago inactive&quot;, you launched a different mission from the one picked here."/>
+                                    <TextBlock Margin="0,16,0,0"
+                                            FontSize="13"
+                                            Text="A newer version number in FAF is fine to pick."/>
+                                    <TextBlock Margin="0,6,0,0"
+                                            FontSize="13"
+                                            Text="Your seed sets the difficulty, whatever the lobby says."/>
+                                    <TextBlock Margin="0,6,0,0"
+                                            FontSize="13"
+                                            Text="If the game says &quot;Archipelago inactive&quot;, you launched a different mission from the one picked here."/>
                                 </StackPanel>
 
                                 <!-- What the colours on the grid mean -->
-                                <StackPanel x:Name="GridLegend" Visibility="Collapsed" Margin="0,20,0,0">
+                                <StackPanel x:Name="GridLegend"
+                                        Visibility="Collapsed"
+                                        Margin="0,20,0,0">
                                     <TextBlock Text="Bright: available"/>
-                                    <TextBlock Text="Dim: locked" Foreground="#FF38777F"/>
-                                    <TextBlock Text="Green: done" Foreground="#FF50FF00"/>
-                                    <TextBlock Text="Faded green: fully complete" Foreground="#FF50FF00" Opacity="0.5"/>
+                                    <TextBlock Text="Dim: locked"
+                                            Foreground="#FF38777F"/>
+                                    <TextBlock Text="Green: done"
+                                            Foreground="#FF50FF00"/>
+                                    <TextBlock Text="Faded green: fully complete"
+                                            Foreground="#FF50FF00"
+                                            Opacity="0.5"/>
                                 </StackPanel>
                             </StackPanel>
                         </ScrollViewer>
@@ -501,9 +646,13 @@
 
             <!-- Settings: only needed if FAF's folder can't be found automatically -->
             <TabItem Header="Settings">
-                <StackPanel Background="#FF0F2037" TextElement.FontSize="16">
-                    <Label Content="FAF maps and mods folder (blank = read from FAF)" Margin="10,10,10,0"/>
-                    <TextBox x:Name="SettingMapFolder" Margin="10,4,10,0" TextChanged="SettingChanged"/>
+                <StackPanel Background="#FF0F2037"
+                        TextElement.FontSize="16">
+                    <Label Content="FAF maps and mods folder (blank = read from FAF)"
+                            Margin="10,10,10,0"/>
+                    <TextBox x:Name="SettingMapFolder"
+                            Margin="10,4,10,0"
+                            TextChanged="SettingChanged"/>
                 </StackPanel>
             </TabItem>
         </TabControl>
