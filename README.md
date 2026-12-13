@@ -66,33 +66,33 @@ NOTE: I did yoink an archipelago logo to use as the mod icon, that has a slightl
 1. Generate a seed with the apworld, then connect the client.
 2. Click an unlocked mission in the client's Launcher tab. The panel next to the grid shows the
    steps below for that mission.
-3. In the FAF client's co-op section, choose **Vanilla Cybran campaign**, then the mission
+3. In the FAF client's co-op section, choose the campaign (e.g. **Vanilla Cybran campaign**), then the mission
    (e.g. **Liberation - V20**). Host it alone, with a password so nobody joins.
 4. In the lobby, open **Mods** and enable **SupComAP (Archipelago)**.
  - You may want to also set other UI mods, or set the speed to adjustable for QOL
 5. Set your faction to match the mission, then launch. Leave the client open while you play.
 
 The client keeps updating unlocks while you play. Finishing a mission unlocks its neighbours on
-the grid. Beating the bottom-right mission completes the goal.
+the grid. Beating the bottom-right mission completes the goal!
 
 ## Features on my radar (in rough order)
 1. Rework the original code to use a mod, and remove all copyrighted content. Test with the Cybran campaign on multiple factions. <- we are here
-2. Support for all SupCom 1 missions on the FAF client and FA missions, do another functional test
-3. Nicer display of console events in-game and polish for an initial release back to discord
+2. Nicer display of console events in-game and polish for an initial release back to discord
 - Update the options editor since it is WONKY in the archipelago client
 - More accessibility work/readability on the client, potentially merge the console + map to one tab, or make the grid have (locked), (complete), (available) labels on them for colorblind users
 - ^Code readability pass and a release here - ideally make the repo public and share for more people to test and break
+3. Support for all SupCom 1 missions on the FAF client and FA missions, do another functional test <- we are here
 4. Unlockable unit cap
 5. Buffs to units/economy (and maybe debuff traps)
 6. Synchronous Events -> E.g. spawn units that attack, death link, etc.
-7. Handle Save/load functionality with events (make an event happen once per save file)
-8. Distribute events to missions if a player is playing async (maybe set mission timestamps on events?)
-9. Total Mayhem unit support
-10. Bells and whistles -> Ideally a sound effect when a console event happens in the game. Maybe special ones for deathlink.
+7. Distribute events to missions if a player is playing async (maybe set mission timestamps on events?)
+8. Total Mayhem unit support
+9. Bells and whistles -> Ideally a sound effect when a console event happens in the game. Maybe special ones for deathlink.
 
 ## Features I am not planning to implement, but have thought about
 - Support for FAF-made seraphim campaign or others (in my experience, these have been difficulty-tuned a bit too high for the average comp-stomper)
 - Co-op support - From a naiive point of view I think this is going to be a can of worms. Unless both plays have the mod/are hooked into the same user/there is NO network delay, there's a risk of the game state desyncing between players
+- Save files? I think that these are not available in FAF, at least poking around the menu. If I've missed it somehow, it might butches synchronous events w/ save-scumming, but idk
 
 ## Feedback
 - Tag me in the Archipelago discord @commanderlemming (I may not respond to DMs due to the rampant scams)

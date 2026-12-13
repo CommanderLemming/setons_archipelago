@@ -373,6 +373,7 @@
                              ScrollViewer.VerticalScrollBarVisibility="Visible"
                              ScrollViewer.CanContentScroll="False"
                              ScrollViewer.ScrollChanged="LogScrollChanged"
+                             Loaded="LogShown"
                              Foreground="#FF71EFFF"
                              Background="#FF232F92"
                              Padding="5,0,0,0"

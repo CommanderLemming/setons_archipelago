@@ -2,7 +2,7 @@
 
 Reads FAF's co-op mission scripts and unit blueprints (never copied into this repo) and writes:
   world/supreme-commander/missions.json      objectives per mission (the AP locations)
-  mod/SupComAP/lua/ap/factionmap.lua         Cybran unit id -> UEF/Aeon/Seraphim equivalent
+  mod/SupComAP/lua/ap/factionmap.lua         unit id -> the other factions' equivalents
 
 Usage (stdlib only):
   python tools/extract_faf_data.py [--maps "C:/Users/you/Game Test/maps"] [--faf C:/ProgramData/FAForever]
@@ -14,21 +14,48 @@ import zipfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-MISSIONS = ["SCCA_Coop_R01", "SCCA_Coop_R02", "SCCA_Coop_R03", "SCCA_Coop_R04", "SCCA_Coop_R05", "SCCA_Coop_R06"]
+# Cybran, UEF, Aeon, then Forged Alliance. Must cover every map in LEVELS (the apworld's data.py).
+MISSIONS = ([f"SCCA_Coop_{c}0{n}" for c in "REA" for n in range(1, 7)]
+            + [f"X1CA_Coop_00{n}" for n in range(1, 7)])
 
-OBJ_RE = re.compile(r"ScenarioInfo\.(M(\d+)([PSBH])(\d+)\w*)\s*=\s*Objectives\.(\w+)\s*\(")
-KEY_RE = re.compile(r"^(M\d+[PSBH]\d+)")
+KEY = r"M(\d+)([PSBH])(\d+)\w*"
+OBJ_RE = re.compile(rf"ScenarioInfo\.({KEY})\s*=\s*Objectives\.(\w+)\s*\(")
+KEY_RE = re.compile(r"^(M\d+[PSBH]\d+)(UEF|Cybran|Aeon)?")
 REF_RE = re.compile(r"ScenarioInfo\.(M\d+[PSBH]\d+\w*)")
+
+# Objectives only one faction gets that don't say so in their name.
+FACTION_ONLY = {
+    ("X1CA_Coop_005", "M3S1"): "Aeon",  # Mind Games: "Capture Science Building"
+}
+# Phases whose number isn't their place in the mission.
+PHASES = {
+    ("SCCA_Coop_E02", "M15"): "M1.5",  # Snow Blind: between missions 1 and 2
+}
+# Objectives the scripts mention but never create, so their warning means nothing.
+NOT_CREATED = {
+    ("SCCA_Coop_R05", "M1S1"),
+    ("SCCA_Coop_E02", "M1H1"), ("SCCA_Coop_E02", "M1H2"), ("SCCA_Coop_E02", "M2H1"),
+    ("SCCA_Coop_E05", "M3P1"),  # the same objective as M2P1
+    ("SCCA_Coop_A01", "M7P1"),
+    ("SCCA_Coop_A05", "M1B4"),
+    ("X1CA_Coop_002", "M4S1Cybran"),
+}
 
 
 def norm_key(key):
-    """'M1P2Obj' / 'M1P2Objective' -> 'M1P2' (the mod normalizes the same way)."""
+    """'M1P2Obj' / 'M1P2Objective' -> 'M1P2', 'M3S1Cybran' stays (the mod normalizes the same way)."""
     m = KEY_RE.match(key)
-    return m.group(1) if m else key
+    return m.group(1) + (m.group(2) or "") if m else key
 
 
 def strip_loc(s):
     return re.sub(r"^<LOC [^>]*>", "", s).strip()
+
+
+def strip_comments(text):
+    """Blanks out Lua comments, but not a "--" inside a string."""
+    token = re.compile(r"""--\[\[.*?\]\]|--[^\n]*|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*\"""", re.S)
+    return token.sub(lambda m: "" if m.group().startswith("--") else m.group(), text)
 
 
 def call_args(text, start):
@@ -68,7 +95,7 @@ def load_strings(map_dir):
     files = [p for p in map_dir.iterdir() if p.name.lower().endswith("_strings.lua")]
     strings = {}
     for f in files:
-        for m in re.finditer(r"^(\w+)\s*=\s*(['\"])(.*?)\2\s*$", f.read_text(encoding="latin-1"), re.M):
+        for m in re.finditer(r"^(\w+)\s*=\s*(['\"])(.*?)\2\s*(?:--.*)?$", f.read_text(encoding="latin-1"), re.M):
             strings[m.group(1)] = strip_loc(m.group(3)).replace("\\'", "'").replace('\\"', '"')
     return strings
 
@@ -82,7 +109,7 @@ def find_map_dir(maps, mission):
 
 def extract_mission(map_dir, mission):
     script = next(p for p in map_dir.iterdir() if p.name.lower() == f"{mission.lower()}_script.lua")
-    text = script.read_text(encoding="latin-1")
+    text = strip_comments(script.read_text(encoding="latin-1"))
     strings = load_strings(map_dir)
     objectives, seen = [], set()
     for m in OBJ_RE.finditer(text):
@@ -98,28 +125,58 @@ def extract_mission(map_dir, mission):
         tm = re.match(r"(?:LOCF\(\s*)?OpStrings\.(\w+)", title_expr)
         title = strings.get(tm.group(1), tm.group(1)) if tm else strip_loc(title_expr.strip("'\""))
         title = title.replace("%s ", "").replace("%d ", "")
-        objectives.append({"key": key, "phase": "M" + m.group(2), "kind": kind, "title": title})
-    # Catch objectives OBJ_RE can't parse. Expected: R05 M1S1, which the script mentions but never creates.
+        phase = "M" + m.group(2)
+        objective = {"key": key, "phase": PHASES.get((mission, phase), phase), "kind": kind, "title": title}
+        only = KEY_RE.match(key).group(2) or FACTION_ONLY.get((mission, key))
+        if only:
+            # The scripts have no Seraphim player; the mod tells them it is Cybran.
+            objective["factions"] = ["Cybran", "Sera"] if only == "Cybran" else [only]
+        objectives.append(objective)
+    # Catch objectives OBJ_RE can't parse.
     for key in sorted({norm_key(k) for k in REF_RE.findall(text)} - seen):
+        if (mission, key) in NOT_CREATED:
+            continue
         print(f"WARNING: {mission} mentions {key}, but no objective was extracted for it")
     # Keep script order within a phase, phases in mission order.
-    objectives.sort(key=lambda o: int(o["phase"][1:]))
+    objectives.sort(key=lambda o: float(o["phase"][1:]))
     objectives.append({"key": "WIN", "phase": "WIN", "kind": "complete", "title": "Mission Complete"})
     return {"map": mission.lower(), "version": map_dir.name.split(".v")[-1], "objectives": objectives}
 
 
-# Cybran prefix -> candidate prefixes per faction, in order of preference.
+FACTIONS = ("uef", "cybran", "aeon", "sera")
+# Id prefix -> (faction, family). Families: u = the original game, x = Forged Alliance, d = patch units,
+# z = support factories. Seraphim only exists from Forged Alliance on.
 PREFIXES = {
-    "ur": {"uef": ["ue", "xe", "de"], "aeon": ["ua", "xa", "da"], "sera": ["xs"]},
-    # xr ids are FA-expansion units; their numbers only line up with other x ids (xrb0304 is a
-    # Hive, ueb0304 a Quantum Gate), so never fall back to u/d prefixes here.
-    "xr": {"uef": ["xe"], "aeon": ["xa"], "sera": ["xs"]},
-    "dr": {"uef": ["de", "xe", "ue"], "aeon": ["da", "xa", "ua"], "sera": ["ds", "xs"]},
-    "zr": {"uef": ["ze"], "aeon": ["za"], "sera": ["zs"]},
+    "ue": ("uef", "u"), "ur": ("cybran", "u"), "ua": ("aeon", "u"), "xs": ("sera", "x"),
+    "xe": ("uef", "x"), "xr": ("cybran", "x"), "xa": ("aeon", "x"),
+    "de": ("uef", "d"), "dr": ("cybran", "d"), "da": ("aeon", "d"), "ds": ("sera", "d"),
+    "ze": ("uef", "z"), "zr": ("cybran", "z"), "za": ("aeon", "z"), "zs": ("sera", "z"),
 }
-# Hand-checked fixes where the numbering doesn't line up; None = no equivalent (keep the Cybran unit).
+# (unit's family, other faction) -> prefixes to look for the same number in, in order of preference.
+# x ids are FA-expansion units; their numbers only line up with other x ids (xrb0304 is a Hive,
+# ueb0304 a Quantum Gate), so they never fall back to u/d prefixes.
+CANDIDATES = {
+    "u": {"uef": ["ue", "xe", "de"], "cybran": ["ur", "xr", "dr"], "aeon": ["ua", "xa", "da"], "sera": ["xs"]},
+    "x": {"uef": ["xe"], "cybran": ["xr"], "aeon": ["xa"], "sera": ["xs"]},
+    "d": {"uef": ["de", "xe", "ue"], "cybran": ["dr", "xr", "ur"], "aeon": ["da", "xa", "ua"], "sera": ["ds", "xs"]},
+    "z": {"uef": ["ze"], "cybran": ["zr"], "aeon": ["za"], "sera": ["zs"]},
+}
+# Hand-checked fixes where the numbering doesn't line up; None = no equivalent (keep the unit).
 OVERRIDES = {
     ("xrb0304", "sera"): None,  # Hive T3 vs Seraphim Quantum Gate
+    # T1 tanks: Cybran's is an assault bot with its own number
+    ("uel0201", "cybran"): "url0107",
+    ("ual0201", "cybran"): "url0107",
+    # T3 shields: Cybran's is the ED4, the fourth of its five shield steps
+    ("ueb4301", "cybran"): "urb4206",
+    ("uab4301", "cybran"): "urb4206",
+    # Mobile shields: Cybran's counterpart is the stealth field
+    ("uel0307", "cybran"): "url0306",
+    ("ual0307", "cybran"): "url0306",
+    # Aeon attack boat: nobody else has a T1 anti-air boat, so use the frigate
+    ("uas0102", "uef"): "ues0103",
+    ("uas0102", "cybran"): "urs0103",
+    ("uas0102", "sera"): "xss0103",
 }
 
 
@@ -134,34 +191,42 @@ def unit_ids(faf):
 
 
 def faction_map(ids):
+    """Unit id -> {other faction: equivalent id}."""
     out = {}
-    for cid in sorted(ids):
-        prefix, rest = cid[:2], cid[2:]
-        # Only playable units and structures: skip civilians (c), ops/objects and odd ids.
+    for uid in sorted(ids):
+        prefix, rest = uid[:2], uid[2:]
+        # Only playable units and structures: skip civilians (c), ops/objects and odd ids. Seraphim
+        # needs no rows, because no campaign gives the player Seraphim units.
         if prefix not in PREFIXES or not re.fullmatch(r"[albs]\d{4}", rest):
             continue
+        own, family = PREFIXES[prefix]
+        if own == "sera":
+            continue
         row = {}
-        for fac, cands in PREFIXES[prefix].items():
-            if (cid, fac) in OVERRIDES:
-                hit = OVERRIDES[(cid, fac)]
+        for fac in FACTIONS:
+            if fac == own:
+                continue
+            if (uid, fac) in OVERRIDES:
+                hit = OVERRIDES[(uid, fac)]
             else:
-                hit = next((c + rest for c in cands if c + rest in ids), None)
+                hit = next((c + rest for c in CANDIDATES[family][fac] if c + rest in ids), None)
             if hit:
+                assert hit in ids, f"{uid}: {hit} doesn't exist"
                 row[fac] = hit
         if row:
-            out[cid] = row
+            out[uid] = row
     return out
 
 
 def write_factionmap(fmap, path):
     lines = [
         "-- GENERATED by tools/extract_faf_data.py from FAF units.nx2. Do not edit by hand.",
-        "-- Cybran blueprint id -> equivalent id for each other faction (missing = keep the Cybran unit).",
+        "-- Blueprint id -> equivalent id for each other faction (missing = keep the unit).",
         "Map = {",
     ]
-    for cid, row in fmap.items():
-        parts = ", ".join(f"{f} = '{row[f]}'" for f in ("uef", "aeon", "sera") if f in row)
-        lines.append(f"    {cid} = {{ {parts} }},")
+    for uid, row in fmap.items():
+        parts = ", ".join(f"{f} = '{row[f]}'" for f in FACTIONS if f in row)
+        lines.append(f"    {uid} = {{ {parts} }},")
     lines.append("}")
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -181,7 +246,7 @@ def main():
 
     fmap = faction_map(unit_ids(faf))
     write_factionmap(fmap, REPO / "mod" / "SupComAP" / "lua" / "ap" / "factionmap.lua")
-    print(f"factionmap: {len(fmap)} Cybran units mapped")
+    print(f"factionmap: {len(fmap)} units mapped")
 
 
 if __name__ == "__main__":

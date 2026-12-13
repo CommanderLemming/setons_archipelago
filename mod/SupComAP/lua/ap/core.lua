@@ -68,19 +68,43 @@ function FactionKey()
     return s and FACTION_KEYS[s.Faction or 1] or 'cybran'
 end
 
+--- Forged Alliance missions let the player pick a faction, so they differ from the older ones.
+function IsForgedAlliance()
+    return string.sub(MapKey(), 1, 5) == 'x1ca_'
+end
+
+-- Blueprint id prefixes of each faction's units (support factories start with z).
+local PREFIXES = {
+    uef = { ue = true, xe = true, de = true, ze = true },
+    cybran = { ur = true, xr = true, dr = true, zr = true },
+    aeon = { ua = true, xa = true, da = true, za = true },
+}
+-- Letter in the map name (scca_coop_e01) -> the faction that campaign was written for.
+local CAMPAIGNS = { e = 'uef', r = 'cybran', a = 'aeon' }
+
 local factionMap = nil
---- Cybran blueprint id -> the chosen faction's equivalent (or nil if none / playing Cybran).
+--- Blueprint id of the mission's own faction -> the chosen faction's equivalent. nil if there is none,
+--- if the unit is another faction's (enemies and allies keep theirs) or if nothing needs swapping.
 function SwapId(id)
+    local own = CAMPAIGNS[string.match(MapKey(), '^scca_coop_(%a)%d') or '']
     local fac = FactionKey()
-    if fac == 'cybran' or type(id) ~= 'string' then
+    if not own or fac == own or type(id) ~= 'string' then
+        return nil
+    end
+    id = string.lower(id)
+    if not PREFIXES[own][string.sub(id, 1, 2)] then
         return nil
     end
     if not factionMap then
         factionMap = import('/mods/supcomap/lua/ap/factionmap.lua').Map
     end
-    local row = factionMap[string.lower(id)]
+    local row = factionMap[id]
     return row and row[fac]
 end
+
+local COMMANDERS = { uef = 'uel0001', cybran = 'url0001', aeon = 'ual0001', sera = 'xsl0001' }
+-- The save of a Forged Alliance mission has one commander per faction; the script spawns one of them.
+local PLAYER_COMMANDERS = { UEFPlayer = true, CybranPlayer = true, AeonPlayer = true }
 
 --- Is `army` (index or name) the human player's army?
 function IsHuman(army)
@@ -91,15 +115,15 @@ function IsHuman(army)
     return brain ~= nil and brain.Name ~= nil and string.sub(brain.Name, 1, 6) == 'Player'
 end
 
---- Calls fn(entry) for every unit entry (not group) in a save-file unit tree.
-function ForEachSaveUnit(node, fn)
+--- Calls fn(entry, name) for every unit entry (not group) in a save-file unit tree.
+function ForEachSaveUnit(node, fn, name)
     if type(node) ~= 'table' then return end
     if node.Units then
-        for _, child in pairs(node.Units) do
-            ForEachSaveUnit(child, fn)
+        for childName, child in pairs(node.Units) do
+            ForEachSaveUnit(child, fn, childName)
         end
     elseif node.type and node.type ~= 'GROUP' then
-        fn(node)
+        fn(node, name)
     end
 end
 
@@ -122,14 +146,20 @@ function SaveUnitType(army, name)
     return entry and string.lower(entry.type)
 end
 
---- Rewrites every unit of the player's army in the save data to the chosen faction.
+--- Rewrites the player's units in the save data to the chosen faction. In Forged Alliance missions that
+--- is only the commander: whichever one the script spawns, it is the chosen faction's.
 --- Returns how many units were swapped.
 function SwapPlayerSaveUnits()
     local armyData = Scenario and Scenario.Armies and Scenario.Armies.Player1
     local swapped = 0
     if armyData then
-        ForEachSaveUnit(armyData.Units, function(entry)
-            local new = SwapId(entry.type)
+        ForEachSaveUnit(armyData.Units, function(entry, name)
+            local new
+            if IsForgedAlliance() then
+                new = PLAYER_COMMANDERS[name] and COMMANDERS[FactionKey()]
+            else
+                new = SwapId(entry.type)
+            end
             if new then
                 entry.type = new
                 swapped = swapped + 1

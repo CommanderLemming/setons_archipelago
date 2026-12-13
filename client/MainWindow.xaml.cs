@@ -28,6 +28,7 @@ namespace SupComClient
         const int MaxLogLines = 2000;
         // True while the log is scrolled to the bottom, so new messages keep it there.
         bool followLog = true;
+        ScrollViewer? logViewer; // the scrolling part of MessageBox
         List<string> shownHints = new List<string>();
 
         int GridHeight;
@@ -38,7 +39,6 @@ namespace SupComClient
 
         // From the slot data
         int Difficulty;
-        long LocationCopies; // how many locations each objective has
         DispatcherTimer updTimer = new DispatcherTimer();
         DispatcherTimer updTimer2 = new DispatcherTimer();
 
@@ -127,12 +127,15 @@ namespace SupComClient
         // FAF map key for a level, e.g. "Liberation" -> "scca_coop_r01"
         string MapKey(string level) => Levels[level].Faf_Map.ToLowerInvariant();
 
-        // Mission number used in location ids, e.g. "SCCA_R03" -> 3
-        int MissionNumber(string level) => int.Parse(Levels[level].Map.Substring(Levels[level].Map.Length - 2));
+        // Mission number used in location ids, e.g. "Defrag" -> 3
+        int MissionNumber(string level) => Levels[level].Number;
 
         // 2 + faction(1) + mission(2) + objective index(2) + copy(2), e.g. 21010300. Matches data.py.
         static long LocationId(int faction, int mission, int index, int copy) =>
             long.Parse("2" + (faction + 1) + mission.ToString("00") + index.ToString("00") + copy.ToString("00"));
+
+        // Most locations one objective can have: the copy has two digits in the location id.
+        const int MaxCopies = 100;
 
         #endregion
 
@@ -303,7 +306,8 @@ namespace SupComClient
                         }
                         continue;
                     }
-                    for (int copy = 0; copy < LocationCopies; copy++)
+                    // Objectives differ in how many locations they have; the ones that don't exist are dropped below.
+                    for (int copy = 0; copy < MaxCopies; copy++)
                     {
                         toSend.Add(LocationId(faction, MissionNumber(level), objective, copy));
                     }
@@ -343,6 +347,7 @@ namespace SupComClient
                 if (ADATA.TryGetValue(key, out Button? b)) BDATA[b].bSTATE = ButtonState.done;
             }
             HashSet<long> checkedIds = new HashSet<long>(TheSession.Locations.AllLocationsChecked);
+            HashSet<long> missingIds = new HashSet<long>(TheSession.Locations.AllMissingLocations);
             foreach ((Button button, LevelData item) in BDATA)
             {
                 if (item.bSTATE == ButtonState.locked)
@@ -366,23 +371,26 @@ namespace SupComClient
                     _ => Color.FromRgb(56, 119, 127),
                 });
 
+                // Objectives without locations aren't part of this seed: they are excluded, or for another faction.
                 List<ObjectiveData> objectives = Objectives[MapKey(item.Name)];
-                item.Unfinished = objectives.Where((_, i) => !ObjectiveChecked(checkedIds, item, i)).ToList();
-                item.CountText.Text = "Objectives complete: " + (objectives.Count - item.Unfinished.Count) + "/" + objectives.Count;
+                item.Unfinished = objectives.Where((_, i) => HasLocation(missingIds, item, i)).ToList();
+                int total = objectives.Where((_, i) => HasLocation(missingIds, item, i) || HasLocation(checkedIds, item, i)).Count();
+                item.CountText.Text = "Objectives complete: " + (total - item.Unfinished.Count) + "/" + total;
                 // Nothing left to earn there, so it can't be picked any more.
                 button.IsEnabled = !item.FullyComplete;
                 button.Opacity = item.FullyComplete ? 0.5 : 1;
             }
         }
 
-        // True if every copy of the objective's location is checked.
-        bool ObjectiveChecked(HashSet<long> checkedIds, LevelData level, int index)
+        // True if any of the objective's locations is in ids.
+        bool HasLocation(HashSet<long> ids, LevelData level, int index)
         {
-            for (int copy = 0; copy < LocationCopies; copy++)
+            long first = LocationId(level.faction, MissionNumber(level.Name), index, 0);
+            for (int copy = 0; copy < MaxCopies; copy++)
             {
-                if (!checkedIds.Contains(LocationId(level.faction, MissionNumber(level.Name), index, copy))) return false;
+                if (ids.Contains(first + copy)) return true;
             }
-            return true;
+            return false;
         }
 
         void ReceiveItems()
@@ -467,6 +475,7 @@ namespace SupComClient
         private void LogScrollChanged(object sender, ScrollChangedEventArgs e)
         {
             if (e.OriginalSource is not ScrollViewer viewer) return;
+            logViewer = viewer;
             if (e.ExtentHeightChange == 0 && e.ViewportHeightChange == 0)
             {
                 followLog = viewer.VerticalOffset >= viewer.ScrollableHeight - 2;
@@ -475,6 +484,13 @@ namespace SupComClient
             {
                 viewer.ScrollToEnd();
             }
+        }
+
+        // Runs each time the log's tab is opened. WPF may focus the first line then, which scrolls to the top, so go back down.
+        private void LogShown(object sender, RoutedEventArgs e)
+        {
+            followLog = true;
+            logViewer?.ScrollToEnd();
         }
 
         #region launcher panel
@@ -715,10 +731,7 @@ namespace SupComClient
         void ReadSlotData(Dictionary<string, object> slotData)
         {
             if (slotData["difficulty"] is not long difficulty || difficulty < 1 || difficulty > 3) throw new InvalidDataException("bad difficulty");
-            // Location ids have two digits for the copy.
-            if (slotData["locamount"] is not long copies || copies < 1 || copies > 99) throw new InvalidDataException("bad locamount");
             Difficulty = (int)difficulty;
-            LocationCopies = copies;
 
             List<List<string>> gridC = ((Newtonsoft.Json.Linq.JArray)slotData["GRID"]).ToObject<List<List<string>>>()!;
             GridWidth = gridC.Count;
@@ -729,6 +742,7 @@ namespace SupComClient
                 {
                     // e.g. "Liberation (Cybran)"
                     string cell = gridC[i][j];
+                    if (cell == "") continue; // blank: the missions don't fill the whole rectangle
                     string levlnm = cell.Substring(0, cell.IndexOf("(") - 1);
                     string facU = cell.Substring(cell.IndexOf("(") + 1, cell.IndexOf(")") - (cell.IndexOf("(") + 1));
                     int Lfaction = facU switch { "UEF" => 0, "Cybran" => 1, "Aeon" => 2, "Sera" => 3, _ => throw new InvalidDataException("unknown faction " + facU) };
@@ -831,6 +845,8 @@ namespace SupComClient
     public class LevelEntry
     {
         public string Map = "";
+        // Mission number in the location ids; the same as in LEVELS in the apworld's data.py
+        public int Number;
         public int Tier;
         public string Faf_Map = "";
         // Campaign name in the FAF client's first co-op dropdown

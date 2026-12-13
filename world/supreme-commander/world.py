@@ -17,9 +17,9 @@ from . import options as SupCom_options  # renamed because World already has an 
 class SupComWorld(World):
     """
     Supreme Commander: Forged Alliance is a real-time strategy game about building huge robot armies.
-    Play the Cybran campaign through FAF, with your units and commander upgrades shuffled into the multiworld.
+    Play the Supreme Commander 1 and Forged Alliance campaigns through FAF, with your units and commander upgrades shuffled into the multiworld.
     """
-    # Mission grid as [column][row] of names like "Liberation (Cybran)", filled in by data.makeEverything().
+    # Mission grid as [column][row] of names like "Liberation (Cybran)" ("" = blank), filled in by data.makeEverything().
     THE_GRID = []
 
     # Must match archipelago.json, the client and players' YAMLs.
@@ -56,6 +56,7 @@ class SupComWorld(World):
     def fill_slot_data(self) -> Mapping[str, Any]:
         """Data sent to the client when it connects (ReadSlotData in client/MainWindow.xaml.cs):
         the chosen options, plus the mission grid it draws on the Launcher tab."""
-        DictToReturn = self.options.as_dict("difficulty", "locamount", "randfacs","mapset", "faction")
+        DictToReturn = self.options.as_dict("difficulty", "sc1_campaigns", "sc1_missions", "fa_missions", "faction",
+                                            "sc1_play_as", "fa_play_as", "seraphim_missions")
         DictToReturn["GRID"] = self.THE_GRID
         return DictToReturn

@@ -40,7 +40,8 @@ local function cat(...)
 end
 categories = { ALLUNITS = cat('ALL') }
 for _, id in ipairs({ 'urb1103', 'ueb1103', 'uab1103', 'xsb1103', 'url0001', 'uel0001', 'ual0001',
-                      'xsl0001', 'url0301', 'uel0301', 'uaa0102', 'urb0101', 'ueb0101' }) do
+                      'xsl0001', 'url0301', 'uel0301', 'uaa0102', 'urb0101', 'ueb0101', 'uel0201', 'url0107',
+                      'uas0102', 'ues0103', 'urs0103' }) do
     categories[id] = cat(id)
 end
 
@@ -83,6 +84,7 @@ function PlayUnlockDialogue() rec('dialogue') end
 function EndOperation(success) rec('end', success) end
 function SpawnCommander(brain, unit, effect, name, pause, death, enh) rec('spawn', brain, unit, enh) end
 function RefreshRestrictions(army) rec('refresh', army) end
+function GetLeaderAndLocalFactions() return 'lobby', 'lobby' end
 """
 BASE_OBJECTIVES = r"""
 function AddObjective(objType, complete, title)
@@ -164,6 +166,78 @@ def test_restrictions_and_blocking():
     sf.PlayUnlockDialogue()                                      # ignored
     assert [c[0] for c in calls(lua)[n:]] == ["remove"], calls(lua)[n:]
     assert calls(lua)[n][1] == 2
+
+
+def on_map(map_key, faction):
+    """A game on this map, prepared by the client with this faction (0 UEF, 1 Cybran, 2 Aeon, 3 Seraphim)."""
+    lua = fresh((STATE % faction).replace("scca_coop_r01", map_key))
+    lua.globals().ScenarioInfo.Options.ScenarioFile = f"/maps/{map_key}.v0030/{map_key}_scenario.lua"
+    return lua
+
+
+def test_remap_uses_the_missions_own_faction():
+    env = on_map("scca_coop_e01", 1).eval("import('/lua/scenarioenvironment.lua')")
+    assert set(env.categories.uel0201.ids.keys()) == {"uel0201", "url0107"}, "Striker also matches Mantis"
+    assert set(env.categories.urb1103.ids.keys()) == {"urb1103"}, "the Cybran enemy's ids are unchanged"
+    env = on_map("scca_coop_a01", 0).eval("import('/lua/scenarioenvironment.lua')")
+    assert set(env.categories.uas0102.ids.keys()) == {"uas0102", "ues0103"}, "attack boat also matches a frigate"
+    env = on_map("scca_coop_a01", 2).eval("import('/lua/scenarioenvironment.lua')")
+    assert set(env.categories.uab1103.ids.keys()) == {"uab1103"}, "own faction needs no remap"
+
+
+def test_uef_mission_swaps_starting_units():
+    lua = on_map("scca_coop_e05", 3)
+    lua.execute("""Scenario = { Armies = { Player1 = { Units = { Units = {
+        Commander = { type = 'uel0001' }, Shield = { type = 'UEB4301' }, Truck = { type = 'uec0001' } } } } } }""")
+    assert lua.eval("import('/mods/supcomap/lua/ap/core.lua')").SwapPlayerSaveUnits() == 2
+    units = lua.globals().Scenario.Armies.Player1.Units.Units
+    assert (units.Commander.type, units.Shield.type, units.Truck.type) == ("xsl0001", "xsb4301", "uec0001")
+
+
+def test_forged_alliance():
+    for faction, commander, told in ((0, "uel0001", "uef"), (2, "ual0001", "aeon"), (3, "xsl0001", "cybran")):
+        lua = on_map("x1ca_coop_005", faction)
+        lua.execute("""Scenario = { Armies = { Player1 = { Units = { Units = {
+            UEFPlayer = { type = 'uel0001' }, CybranPlayer = { type = 'url0001' }, AeonPlayer = { type = 'ual0001' },
+            Rescued_sCDR = { type = 'ual0301' } } } } } }""")
+        assert lua.eval("import('/mods/supcomap/lua/ap/core.lua')").SwapPlayerSaveUnits() == 3
+        units = lua.globals().Scenario.Armies.Player1.Units.Units
+        # Scripts pick the entry by lobby faction in places, so all three have to be right.
+        assert {units.UEFPlayer.type, units.CybranPlayer.type, units.AeonPlayer.type} == {commander}
+        assert units.Rescued_sCDR.type == "ual0301", "the rescued Aeon sub-commander stays Aeon"
+        sf = lua.eval("import('/lua/scenarioframework.lua')")
+        assert sf.GetLeaderAndLocalFactions() == (told, told)
+        assert lua.globals().ScenarioInfo.LeaderFaction == told
+        env = lua.eval("import('/lua/scenarioenvironment.lua')")
+        assert set(env.categories.urb1103.ids.keys()) == {"urb1103"}, "no remap"
+    sf = on_map("scca_coop_e01", 3).eval("import('/lua/scenarioframework.lua')")
+    assert sf.GetLeaderAndLocalFactions() == ("lobby", "lobby"), "older missions are left alone"
+
+
+def test_objective_keys():
+    lua = on_map("x1ca_coop_004", 2)
+    so = lua.eval("import('/lua/simobjectives.lua')")
+    info = lua.globals().ScenarioInfo
+
+    def finish(*keys):
+        obj = so.AddObjective("secondary", "incomplete", "T")
+        for key in keys:
+            info[key] = obj
+        obj.Finish(obj, True)
+        return logs(lua)[-1].split(" ")[2]
+
+    assert finish("M3S1Aeon") == "M3S1Aeon"
+    assert finish("M1P1Objective") == "M1P1"
+    assert finish("M15P1") == "M15P1"
+    assert finish("M3P1", "M2P1") == "M2P1", "one objective under two names"
+
+
+def test_objective_added_as_complete():
+    lua = on_map("scca_coop_e02", 1)
+    # ForkThread runs at once here, but a tick later in the game, when the script has stored the objective.
+    lua.execute("""ForkThread = function(fn, objective) ScenarioInfo.M1S1 = objective; fn(objective) end""")
+    lua.eval("import('/lua/simobjectives.lua')").AddObjective("secondary", "complete", "Patrols")
+    assert logs(lua)[-1] == "APLOG-OBJ scca_coop_e02 M1S1 Patrols"
 
 
 def test_win_and_objective_logging():

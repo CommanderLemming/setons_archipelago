@@ -383,39 +383,171 @@
   "levels": {
     "Liberation": {
       "map": "SCCA_R01",
+      "number": 1,
       "tier": 1,
       "faf_map": "SCCA_Coop_R01",
       "faf_campaign": "Vanilla Cybran campaign"
     },
     "Artifact": {
       "map": "SCCA_R02",
+      "number": 2,
       "tier": 2,
       "faf_map": "SCCA_Coop_R02",
       "faf_campaign": "Vanilla Cybran campaign"
     },
     "Defrag": {
       "map": "SCCA_R03",
+      "number": 3,
       "tier": 2,
       "faf_map": "SCCA_Coop_R03",
       "faf_campaign": "Vanilla Cybran campaign"
     },
     "Mainframe Tango": {
       "map": "SCCA_R04",
+      "number": 4,
       "tier": 3,
       "faf_map": "SCCA_Coop_R04",
       "faf_campaign": "Vanilla Cybran campaign"
     },
     "Unlock": {
       "map": "SCCA_R05",
+      "number": 5,
       "tier": 3,
       "faf_map": "SCCA_Coop_R05",
       "faf_campaign": "Vanilla Cybran campaign"
     },
     "Freedom": {
       "map": "SCCA_R06",
+      "number": 6,
       "tier": 4,
       "faf_map": "SCCA_Coop_R06",
       "faf_campaign": "Vanilla Cybran campaign"
+    },
+    "Black Earth": {
+      "map": "SCCA_E01",
+      "number": 7,
+      "tier": 1,
+      "faf_map": "SCCA_Coop_E01",
+      "faf_campaign": "Vanilla UEF campaign"
+    },
+    "Snow Blind": {
+      "map": "SCCA_E02",
+      "number": 8,
+      "tier": 2,
+      "faf_map": "SCCA_Coop_E02",
+      "faf_campaign": "Vanilla UEF campaign"
+    },
+    "Metal Shark": {
+      "map": "SCCA_E03",
+      "number": 9,
+      "tier": 2,
+      "faf_map": "SCCA_Coop_E03",
+      "faf_campaign": "Vanilla UEF campaign"
+    },
+    "Vaccine": {
+      "map": "SCCA_E04",
+      "number": 10,
+      "tier": 3,
+      "faf_map": "SCCA_Coop_E04",
+      "faf_campaign": "Vanilla UEF campaign"
+    },
+    "Forge": {
+      "map": "SCCA_E05",
+      "number": 11,
+      "tier": 3,
+      "faf_map": "SCCA_Coop_E05",
+      "faf_campaign": "Vanilla UEF campaign"
+    },
+    "Stone Wall": {
+      "map": "SCCA_E06",
+      "number": 12,
+      "tier": 4,
+      "faf_map": "SCCA_Coop_E06",
+      "faf_campaign": "Vanilla UEF campaign"
+    },
+    "Joust": {
+      "map": "SCCA_A01",
+      "number": 13,
+      "tier": 1,
+      "faf_map": "SCCA_Coop_A01",
+      "faf_campaign": "Vanilla Aeon campaign"
+    },
+    "Machine Purge": {
+      "map": "SCCA_A02",
+      "number": 14,
+      "tier": 2,
+      "faf_map": "SCCA_Coop_A02",
+      "faf_campaign": "Vanilla Aeon campaign"
+    },
+    "High Tide": {
+      "map": "SCCA_A03",
+      "number": 15,
+      "tier": 2,
+      "faf_map": "SCCA_Coop_A03",
+      "faf_campaign": "Vanilla Aeon campaign"
+    },
+    "Entity": {
+      "map": "SCCA_A04",
+      "number": 16,
+      "tier": 3,
+      "faf_map": "SCCA_Coop_A04",
+      "faf_campaign": "Vanilla Aeon campaign"
+    },
+    "Shining Star": {
+      "map": "SCCA_A05",
+      "number": 17,
+      "tier": 3,
+      "faf_map": "SCCA_Coop_A05",
+      "faf_campaign": "Vanilla Aeon campaign"
+    },
+    "Beginnings": {
+      "map": "SCCA_A06",
+      "number": 18,
+      "tier": 4,
+      "faf_map": "SCCA_Coop_A06",
+      "faf_campaign": "Vanilla Aeon campaign"
+    },
+    "Black Day": {
+      "map": "X1CA_001",
+      "number": 19,
+      "tier": 1,
+      "faf_map": "X1CA_Coop_001",
+      "faf_campaign": "Forged Alliance campaign"
+    },
+    "Dawn": {
+      "map": "X1CA_002",
+      "number": 20,
+      "tier": 2,
+      "faf_map": "X1CA_Coop_002",
+      "faf_campaign": "Forged Alliance campaign"
+    },
+    "Red Flag": {
+      "map": "X1CA_003",
+      "number": 21,
+      "tier": 2,
+      "faf_map": "X1CA_Coop_003",
+      "faf_campaign": "Forged Alliance campaign"
+    },
+    "Meltdown": {
+      "map": "X1CA_004",
+      "number": 22,
+      "tier": 3,
+      "faf_map": "X1CA_Coop_004",
+      "faf_campaign": "Forged Alliance campaign"
+    },
+    "Mind Games": {
+      "map": "X1CA_005",
+      "number": 23,
+      "tier": 3,
+      "faf_map": "X1CA_Coop_005",
+      "faf_campaign": "Forged Alliance campaign"
+    },
+    "Overlord": {
+      "map": "X1CA_006",
+      "number": 24,
+      "tier": 4,
+      "faf_map": "X1CA_Coop_006",
+      "faf_campaign": "Forged Alliance campaign"
     }
   }
 }

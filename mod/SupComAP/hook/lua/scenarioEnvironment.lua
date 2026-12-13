@@ -13,10 +13,11 @@ do
             ScenarioInfo.Options.Difficulty = state.Difficulty
         end
 
-        -- Faction remap: the SCCA missions are written for Cybran, so objectives and triggers
-        -- name Cybran units (e.g. categories.urb1103 = Cybran mass extractor). The map script
-        -- sees a `categories` table where each Cybran id also matches the chosen faction's
-        -- equivalent. Every other id (enemies, allies, CATEGORY names) is unchanged.
+        -- Faction remap: each SCCA mission is written for one faction, so objectives and triggers
+        -- name that faction's units (e.g. categories.urb1103 = Cybran mass extractor). The map script
+        -- sees a `categories` table where each of those ids also matches the chosen faction's
+        -- equivalent. Every other id (enemies, allies, CATEGORY names) is unchanged, and so is
+        -- everything in Forged Alliance missions, which work for any faction.
         local realCategories = categories
         local cache = {}
         categories = setmetatable({}, {

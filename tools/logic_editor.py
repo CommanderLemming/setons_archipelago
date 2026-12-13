@@ -6,7 +6,7 @@ Usage:
 Serves tools/logic_editor.html and loads the real world files on every page load. Save writes:
   requirements.json   unit groups each objective adds (data.py carries them forward), plus "_groups" (group names) and "_note" keys,
                       which the world ignores
-  data.py             only the item classifications and EXCLUDED_OBJECTIVES, only where changed
+  data.py             only the item classifications, EXCLUDED_OBJECTIVES and FILLER_ONLY_OBJECTIVES, only where changed
 Objective keys and titles come from missions.json (tools/extract_faf_data.py) and are read-only.
 """
 import argparse
@@ -27,6 +27,8 @@ CLASSES = {
     "useful": "ItemClassification.useful",
     "filler": "ItemClassification.filler",
 }
+# What an objective's drops can be -> the set in data.py that lists those objectives. Others are "normal".
+DROP_SETS = {"filler": "FILLER_ONLY_OBJECTIVES", "none": "EXCLUDED_OBJECTIVES"}
 # Starting names for Qsfff's 18 groups, until the file has its own: (first UEF unit, UEF unit count).
 DEFAULT_NAMES = {
     ("MA12 Striker (UEF T1 Medium Tank)", 1): "T1 tank",
@@ -122,7 +124,7 @@ def load_groups(req, missions):
 
 def load():
     nodes = assignments(read("data.py"))
-    literal = {k: ast.literal_eval(nodes[k]) for k in ("ITEM_NAME_TO_ID", "LEVELS", "EXCLUDED_OBJECTIVES")}
+    literal = {k: ast.literal_eval(nodes[k]) for k in ("ITEM_NAME_TO_ID", "LEVELS", *DROP_SETS.values())}
     faction_of = {n: f for f in FACTIONS for n in ast.literal_eval(nodes[f"{f.lower()}_items"])}
     classes = classifications(nodes)
     missions = json.loads(read("missions.json"))["missions"]
@@ -141,7 +143,8 @@ def load():
             "level": levels[m["map"]][0], "number": levels[m["map"]][1], "tiers": levels[m["map"]][2],
             "objectives": [{**o, "needs": needs[m["map"]][o["key"]],
                             "note": req.get(m["map"], {}).get(o["key"], {}).get("_note", ""),
-                            "excluded": (m["map"], o["key"]) in literal["EXCLUDED_OBJECTIVES"]}
+                            "drops": next((d for d, name in DROP_SETS.items()
+                                           if (m["map"], o["key"]) in literal[name]), "normal")}
                            for o in m["objectives"]],
         } for m in missions],
     }
@@ -205,18 +208,19 @@ def new_data_py(data, src):
             if hits != 1:
                 raise ValueError(f"Could not update the classification of {item['name']} in data.py.")
 
-    was = ast.literal_eval(nodes["EXCLUDED_OBJECTIVES"])
-    now = {(m["map"], o["key"]): f'{m["level"]}: "{o["title"]}"'
-           for m in data["missions"] for o in m["objectives"] if o["excluded"]}
-    if set(now) != set(was):
-        node = nodes["EXCLUDED_OBJECTIVES"]
-        # Kept entries keep their line, and so their hand-written comment.
-        kept = [l for l in lines[node.lineno:node.end_lineno - 1]
-                if not (m := re.match(r'\s*\("([^"]+)", "([^"]+)"\)', l)) or m.groups() in now]
-        added = [f'    ("{m}", "{k}"),  # {label}' for (m, k), label in now.items() if (m, k) not in was]
-        body = kept + added
-        block = ["EXCLUDED_OBJECTIVES = {", *body, "}"] if now else ["EXCLUDED_OBJECTIVES = set()"]
-        lines[node.lineno - 1:node.end_lineno] = block
+    # Bottom set first, so the line numbers of the other one stay right.
+    for drops, name in sorted(DROP_SETS.items(), key=lambda d: -nodes[d[1]].lineno):
+        node = nodes[name]
+        was = ast.literal_eval(node)
+        now = {(m["map"], o["key"]): f'{m["level"]}: "{o["title"]}"'
+               for m in data["missions"] for o in m["objectives"] if o["drops"] == drops}
+        if set(now) != set(was):
+            # Kept entries keep their line, and so their hand-written comment.
+            kept = [l for l in lines[node.lineno:node.end_lineno - 1]
+                    if not (m := re.match(r'\s*\("([^"]+)", "([^"]+)"\)', l)) or m.groups() in now]
+            added = [f'    ("{m}", "{k}"),  # {label}' for (m, k), label in now.items() if (m, k) not in was]
+            block = [f"{name} = {{", *kept, *added, "}"] if now else [f"{name} = set()"]
+            lines[node.lineno - 1:node.end_lineno] = block
     return eol.join(lines)
 
 

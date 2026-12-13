@@ -6,14 +6,26 @@ do
     local AP = import('/mods/supcomap/lua/ap/core.lua')
     local APBaseAddObjective = AddObjective
 
+    -- Objectives only one faction gets have it in their name: M3S1Cybran and M3S1Aeon are different.
+    local SUFFIXES = { 'UEF', 'Cybran', 'Aeon' }
+
     local function FindKey(objective)
+        local found = nil
         for k, v in pairs(ScenarioInfo) do
             if v == objective and type(k) == 'string' then
-                local key = string.match(k, '^(M%d+[PSBH]%d+)')
-                if key then return key end
+                local _, last, key = string.find(k, '^(M%d+[PSBH]%d+)')
+                if key then
+                    for _, suffix in ipairs(SUFFIXES) do
+                        if string.sub(k, last + 1, last + string.len(suffix)) == suffix then
+                            key = key .. suffix
+                        end
+                    end
+                    -- Forge stores one objective as both M2P1 and M3P1; missions.json has the first.
+                    if not found or key < found then found = key end
+                end
             end
         end
-        return nil
+        return found
     end
 
     local function Report(objective)
@@ -33,6 +45,10 @@ do
                     ForkThread(Report, objective)
                 end
             end)
+            -- Some are added as already complete (Forge M3B2, Snow Blind M1S1); no callback comes then.
+            if complete == 'complete' then
+                ForkThread(Report, objective)
+            end
         end
         return objective
     end

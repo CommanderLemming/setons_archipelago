@@ -1,14 +1,18 @@
-"""Options players set in their YAML: difficulty, number of checks, factions and missions.
+"""Options players set in their YAML: difficulty, campaigns, number of missions and factions.
 
 The docstring of each option class is shown to players, in the template YAML and on the website's
 options page. Based on original work by Qsfff.
 """
 from dataclasses import dataclass
 
-from Options import Choice, OptionGroup, OptionList, PerGameCommonOptions, Range, StartInventoryPool, Toggle
+from Options import Choice, OptionGroup, OptionList, PerGameCommonOptions, Range, StartInventoryPool
 
 # Names players can use in the "faction" option. data.FACTION_OPTION maps them to the names used in the logic.
 factions = ["uef", "cybran", "aeon", "sera"]
+# Names players can use in the "sc1_campaigns" option; the keys of data.SC1_CAMPAIGNS.
+campaigns = ["cybran", "uef", "aeon"]
+
+
 class Difficulty(Range):
     """
     Campaign difficulty the missions are played on. Does not change which units the logic requires.
@@ -22,92 +26,189 @@ class Difficulty(Range):
     range_start = 1
     range_end = 3
     default = 2
- 
-class LocAmount(Range):
-    """
-    Number of checks each objective gives. The 6 missions have 67 objectives in total.
-    1 leaves some units out of the seed, because there are fewer checks than units.
-    2 is enough to fit every unit when playing one faction, or when level selection is "all".
-    Playing each mission once with all 4 factions needs 6 to fit every unit of every faction.
-    Spare checks are filled with "Nothing".
-    """
 
-    display_name = "Amount of Locations"
 
-    range_start = 1
-    range_end = 16
-    default = 2
- 
-class RandFacs(Toggle):
+class Sc1Campaigns(OptionList):
     """
-    If on, missions are played as the factions chosen in the "faction" option
-    If off, every mission is played once as Cybran, and "faction" and "mapset" are ignored
+    Campaigns the Supreme Commander 1 missions are picked from. Each has 6 missions.
+    Available options: cybran, uef, aeon
     """
-    display_name = "Randomised factions"
-    default = True
-   
+    display_name = "Supreme Commander 1 campaigns"
+
+    valid_keys = campaigns
+
+    default = campaigns
+
+
+class Sc1Missions(Range):
+    """
+    Number of Supreme Commander 1 missions. 0 = none.
+    They always range from easy to hard: 3 missions gives an early, a middle and a late one.
+    Asking for more than there are gives you all of them.
+    """
+    display_name = "Supreme Commander 1 missions"
+
+    range_start = 0
+    range_end = 72
+    default = 18
+
+
+class FaMissions(Range):
+    """
+    Number of Forged Alliance missions. 0 = none.
+    These are harder than any Supreme Commander 1 mission, so most are near the end. If there are any,
+    the goal is to beat Overlord. Asking for more than there are gives you all of them.
+    With no Supreme Commander 1 missions you need units from the very start, so generation can fail unless
+    you add some to start_inventory.
+    """
+    display_name = "Forged Alliance missions"
+
+    range_start = 0
+    range_end = 24
+    default = 6
+
+
 class Faction(OptionList):
     """
-    Factions to play as. Only used if randomised factions is on.
+    Factions to play as.
+    If sc1_play_as is canon_faction, Supreme Commander 1 missions ignore this, except that sera adds
+    extra missions (see seraphim_missions).
     Available options: uef, cybran, aeon, sera
     """
     display_name = "Faction"
 
     valid_keys = factions
 
-    default = ["cybran"]
-    
- 
-class Mapset(Choice):
-    """
-    Unique: each mission appears once, with a random faction from your "faction" list
-    All: each mission appears once for every faction in your "faction" list
-    """
-    display_name = "Level selection"
+    default = ["uef", "cybran", "aeon"]
 
-    option_unique = 0
-    option_all = 1
 
-    default = option_unique
+class Sc1PlayAs(Choice):
+    """
+    Which faction you play as in Supreme Commander 1 missions.
+    Canon Faction: each mission once, as its original faction (UEF in the UEF campaign)
+    One Random Faction: each mission once, as a random faction from your "faction" list
+    Random Combos: a random mix of missions and factions. A mission can come back as another faction, or not show up
+    Every Faction: each mission once for every faction in your "faction" list, so 3 missions and 2 factions gives 6
+    """
+    display_name = "Supreme Commander 1: play as"
+
+    option_canon_faction = 0
+    option_one_random_faction = 1
+    option_random_combos = 2
+    option_every_faction = 3
+
+    default = option_canon_faction
+
+
+class FaPlayAs(Choice):
+    """
+    Which faction you play as in Forged Alliance missions.
+    One Random Faction: each mission once, as a random faction from your "faction" list
+    Random Combos: a random mix of missions and factions. A mission can come back as another faction, or not show up
+    Every Faction: each mission once for every faction in your "faction" list, so 3 missions and 2 factions gives 6
+    """
+    display_name = "Forged Alliance: play as"
+
+    option_one_random_faction = 1
+    option_random_combos = 2
+    option_every_faction = 3
+
+    default = option_one_random_faction
+
+
+class SeraphimMissions(Choice):
+    """
+    Seraphim has no campaign of its own. If sc1_play_as is canon_faction and "faction" includes sera, you get
+    up to 6 extra missions as Seraphim, but never more than sc1_missions. This picks where they come from.
+    Any Campaign: a mix from your sc1_campaigns
+    Cybran, Uef, Aeon: that campaign, even if it isn't in sc1_campaigns
+    """
+    display_name = "Seraphim missions"
+
+    # Not called "random": Archipelago reserves that for picking one of the values at random.
+    option_any_campaign = 0
+    option_cybran = 1
+    option_uef = 2
+    option_aeon = 3
+
+    default = option_any_campaign
+
+
+class StartingUnits(StartInventoryPool):
+    """
+    Items you start with, taken out of the item pool. Names must match exactly.
+    By default these are the Tech 1 bomber, tank, attack boat and submarine of every faction, which the
+    first mission of each Supreme Commander 1 campaign needs early on. Set it to {} to start with nothing.
+    """
+    default = {
+        "Scorcher (UEF T1 Attack Bomber)": 1,
+        "MA12 Striker (UEF T1 Medium Tank)": 1,
+        "Thunderhead Class (UEF T1 Frigate)": 1,
+        "Tigershark (UEF T1 Attack Submarine)": 1,
+        "Zeus (Cybran T1 Attack Bomber)": 1,
+        "Mantis (Cybran T1 Assault Bot)": 1,
+        "Trident Class (Cybran T1 Frigate)": 1,
+        "Sliver (Cybran T1 Attack Submarine)": 1,
+        "Shimmer (Aeon T1 Attack Bomber)": 1,
+        "Aurora (Aeon T1 Light Tank)": 1,
+        "Shard (Aeon T1 Air Attack Boat)": 1,
+        "Sylph (Aeon T1 Attack Submarine)": 1,
+        "Sinnve (Seraphim T1 Attack Bomber)": 1,
+        "Thaam (Seraphim T1 Medium Tank)": 1,
+        "Hau-esel (Seraphim T1 Frigate)": 1,
+        "Sou-istle (Seraphim T1 Attack Submarine)": 1,
+    }
 
 
 # The field names here are the option names in the YAML.
 @dataclass
 class SupComOptions(PerGameCommonOptions):
     difficulty: Difficulty
-    locamount: LocAmount
-    randfacs: RandFacs
+    sc1_campaigns: Sc1Campaigns
+    sc1_missions: Sc1Missions
+    fa_missions: FaMissions
     faction: Faction
-    mapset: Mapset
-    start_inventory_from_pool: StartInventoryPool  # like start_inventory, but takes the items out of the pool
+    sc1_play_as: Sc1PlayAs
+    fa_play_as: FaPlayAs
+    seraphim_missions: SeraphimMissions
+    start_inventory_from_pool: StartingUnits  # like start_inventory, but takes the items out of the pool
 
 
 # Headings the options are grouped under on the website.
 option_groups = [
     OptionGroup(
-        "Difficulty options",
-        [Difficulty , LocAmount],
+        "Mission options",
+        [Difficulty, Sc1Campaigns, Sc1Missions, FaMissions],
     ),
     OptionGroup(
         "Faction options",
-        [RandFacs, Faction, Mapset],
+        [Faction, Sc1PlayAs, FaPlayAs, SeraphimMissions],
     ),
 ]
 
 # Ready-made settings players can pick on the website.
 option_presets = {
-    "basic": {
+    "short": {
         "difficulty": 1,
-        "locamount": 2,
-        "randfacs": False,
-        "mapset": Mapset.option_unique,
-        "faction": ["cybran"],
+        "sc1_missions": 3,
+        "fa_missions": 3,
+        "faction": ["uef"],
+        "sc1_play_as": "one_random_faction",
+        "fa_play_as": "one_random_faction",
     },
-    "large": {
+    "cybran campaign": {
+        "sc1_campaigns": ["cybran"],
+        "sc1_missions": 6,
+        "fa_missions": 0,
+        "faction": ["cybran"],
+        "sc1_play_as": "canon_faction",
+    },
+    "everything": {
         "difficulty": 3,
-        "locamount": 3,
-        "randfacs": True,
-        "mapset": Mapset.option_all,
+        "sc1_missions": 72,
+        "fa_missions": 24,
         "faction": ["uef", "cybran", "aeon", "sera"],
+        "sc1_play_as": "every_faction",
+        "fa_play_as": "every_faction",
     },
 }

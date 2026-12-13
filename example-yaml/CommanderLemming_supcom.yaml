@@ -5,13 +5,16 @@ Supreme Commander:
   progression_balancing: 80
   accessibility: full
   difficulty: 2
-  locamount: 2
-  randfacs: true
+  sc1_campaigns: [cybran, uef, aeon]
+  sc1_missions: 24
+  fa_missions: 12
   faction: [uef, cybran, aeon, sera]
-  mapset: all
+  sc1_play_as: canon_faction
+  fa_play_as: random_combos
+  seraphim_missions: any_campaign
   local_items: []
   non_local_items: []
-  start_inventory_from_pool: {"Zeus (Cybran T1 Attack Bomber)":1,"Scorcher (UEF T1 Attack Bomber)":1,"Sinnve (Seraphim T1 Attack Bomber)":1,"Shimmer (Aeon T1 Attack Bomber)":1}
+  start_inventory_from_pool: {"Scorcher (UEF T1 Attack Bomber)":1,"MA12 Striker (UEF T1 Medium Tank)":1,"Thunderhead Class (UEF T1 Frigate)":1,"Tigershark (UEF T1 Attack Submarine)":1,"Zeus (Cybran T1 Attack Bomber)":1,"Mantis (Cybran T1 Assault Bot)":1,"Trident Class (Cybran T1 Frigate)":1,"Sliver (Cybran T1 Attack Submarine)":1,"Shimmer (Aeon T1 Attack Bomber)":1,"Aurora (Aeon T1 Light Tank)":1,"Shard (Aeon T1 Air Attack Boat)":1,"Sylph (Aeon T1 Attack Submarine)":1,"Sinnve (Seraphim T1 Attack Bomber)":1,"Thaam (Seraphim T1 Medium Tank)":1,"Hau-esel (Seraphim T1 Frigate)":1,"Sou-istle (Seraphim T1 Attack Submarine)":1}
   start_hints: []
   start_location_hints: []
   exclude_locations: []

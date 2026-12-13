@@ -443,6 +443,1298 @@
           "title": "Mission Complete"
         }
       ]
+    },
+    {
+      "map": "scca_coop_e01",
+      "version": "0024",
+      "objectives": [
+        {
+          "key": "M1P1",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Build Three Mass Extractors"
+        },
+        {
+          "key": "M1P2",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Build Three Power Generators"
+        },
+        {
+          "key": "M2P1",
+          "phase": "M2",
+          "kind": "primary",
+          "title": "Build a Land Factory"
+        },
+        {
+          "key": "M3P1",
+          "phase": "M3",
+          "kind": "primary",
+          "title": "Construct MA12 'Striker' Medium Tanks"
+        },
+        {
+          "key": "M4P1",
+          "phase": "M4",
+          "kind": "primary",
+          "title": "Destroy the Enemy Radar"
+        },
+        {
+          "key": "M5P1",
+          "phase": "M5",
+          "kind": "primary",
+          "title": "Destroy the Enemy Air Factory to the Southwest"
+        },
+        {
+          "key": "M6P1",
+          "phase": "M6",
+          "kind": "primary",
+          "title": "Destroy all Towers Along the Defensive Line"
+        },
+        {
+          "key": "M7P1",
+          "phase": "M7",
+          "kind": "primary",
+          "title": "Defeat the Cybran Commander"
+        },
+        {
+          "key": "M7S1",
+          "phase": "M7",
+          "kind": "secondary",
+          "title": "Capture One Tech 2 Power Generator"
+        },
+        {
+          "key": "WIN",
+          "phase": "WIN",
+          "kind": "complete",
+          "title": "Mission Complete"
+        }
+      ]
+    },
+    {
+      "map": "scca_coop_e02",
+      "version": "0021",
+      "objectives": [
+        {
+          "key": "M1P1",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Build an Air Factory"
+        },
+        {
+          "key": "M1P3",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Repair the Research Facility at Station Lima Foxtrot"
+        },
+        {
+          "key": "M1P15",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Build a Transport"
+        },
+        {
+          "key": "M1S1",
+          "phase": "M1",
+          "kind": "secondary",
+          "title": "Defeat All Aeon Patrols"
+        },
+        {
+          "key": "M1P2",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Transport Your ACU or an Engineer to the Station"
+        },
+        {
+          "key": "M15P1",
+          "phase": "M1.5",
+          "kind": "primary",
+          "title": "Defeat Aeon Assault"
+        },
+        {
+          "key": "M2P1",
+          "phase": "M2",
+          "kind": "primary",
+          "title": "Get Units to Luthien Colony"
+        },
+        {
+          "key": "M2P2",
+          "phase": "M2",
+          "kind": "primary",
+          "title": "Evacuate Luthien Colony"
+        },
+        {
+          "key": "M2S1",
+          "phase": "M2",
+          "kind": "secondary",
+          "title": "Destroy all Aeon Light Radar Installations"
+        },
+        {
+          "key": "M3P1",
+          "phase": "M3",
+          "kind": "primary",
+          "title": "Defend Station Lima Foxtrot"
+        },
+        {
+          "key": "M3P2",
+          "phase": "M3",
+          "kind": "primary",
+          "title": "Defeat the Aeon Commander"
+        },
+        {
+          "key": "M3S1",
+          "phase": "M3",
+          "kind": "secondary",
+          "title": "Destroy the Aeon Factories"
+        },
+        {
+          "key": "WIN",
+          "phase": "WIN",
+          "kind": "complete",
+          "title": "Mission Complete"
+        }
+      ]
+    },
+    {
+      "map": "scca_coop_e03",
+      "version": "0023",
+      "objectives": [
+        {
+          "key": "M1P1",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Defeat Frigate Force"
+        },
+        {
+          "key": "M1S1",
+          "phase": "M1",
+          "kind": "secondary",
+          "title": "Build Sonar Installation"
+        },
+        {
+          "key": "M1S2",
+          "phase": "M1",
+          "kind": "secondary",
+          "title": "Destroy all Enemy Submarine Groups"
+        },
+        {
+          "key": "M2P1",
+          "phase": "M2",
+          "kind": "primary",
+          "title": "Defeat the Aeon Counterattack"
+        },
+        {
+          "key": "M3P1",
+          "phase": "M3",
+          "kind": "primary",
+          "title": "Reclaim Arnold's Black Box"
+        },
+        {
+          "key": "M4P1",
+          "phase": "M4",
+          "kind": "primary",
+          "title": "Kill or Capture the Aeon Princess"
+        },
+        {
+          "key": "M4P2",
+          "phase": "M4",
+          "kind": "primary",
+          "title": "Destroy the Aeon Commander's Main Base"
+        },
+        {
+          "key": "WIN",
+          "phase": "WIN",
+          "kind": "complete",
+          "title": "Mission Complete"
+        }
+      ]
+    },
+    {
+      "map": "scca_coop_e04",
+      "version": "0022",
+      "objectives": [
+        {
+          "key": "M1P1",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Destroy the Cybran's Base"
+        },
+        {
+          "key": "M1P2",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Capture Two of the Four Command Centers"
+        },
+        {
+          "key": "M2P1",
+          "phase": "M2",
+          "kind": "primary",
+          "title": "Capture the Science Facility"
+        },
+        {
+          "key": "M2P3",
+          "phase": "M2",
+          "kind": "primary",
+          "title": "Defeat the Cybran Commander"
+        },
+        {
+          "key": "M2P2",
+          "phase": "M2",
+          "kind": "primary",
+          "title": "Escort the Doctor to the Quantum Gate"
+        },
+        {
+          "key": "M3P1",
+          "phase": "M3",
+          "kind": "primary",
+          "title": "Construct Three Long-Range (LR) Radar Installations"
+        },
+        {
+          "key": "M3P2",
+          "phase": "M3",
+          "kind": "primary",
+          "title": "Protect the Long-Range Radar Installations"
+        },
+        {
+          "key": "M3P3",
+          "phase": "M3",
+          "kind": "primary",
+          "title": "Destroy Brackman's Base"
+        },
+        {
+          "key": "M3S1",
+          "phase": "M3",
+          "kind": "secondary",
+          "title": "Destroy all Fleeing Engineers"
+        },
+        {
+          "key": "M3P4",
+          "phase": "M3",
+          "kind": "primary",
+          "title": "Defeat the Spiderbot"
+        },
+        {
+          "key": "WIN",
+          "phase": "WIN",
+          "kind": "complete",
+          "title": "Mission Complete"
+        }
+      ]
+    },
+    {
+      "map": "scca_coop_e05",
+      "version": "0024",
+      "objectives": [
+        {
+          "key": "M1P1",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Protect at Least Two of the Research Facilities"
+        },
+        {
+          "key": "M1S1",
+          "phase": "M1",
+          "kind": "secondary",
+          "title": "Defend the City"
+        },
+        {
+          "key": "M1P2",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Deploy Two Strategic Missile Defenses"
+        },
+        {
+          "key": "M1P3",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Defeat Arnold's Assault"
+        },
+        {
+          "key": "M1P4",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Destroy Arnold's Strategic Missile Launchers"
+        },
+        {
+          "key": "M2P1",
+          "phase": "M2",
+          "kind": "primary",
+          "title": "Defend at Least Two of the Remaining Research Facilities"
+        },
+        {
+          "key": "M2P2",
+          "phase": "M2",
+          "kind": "primary",
+          "title": "Destroy the Cybran's Long-Range Heavy Artillery"
+        },
+        {
+          "key": "M3P2",
+          "phase": "M3",
+          "kind": "primary",
+          "title": "Escort Black Sun Component Trucks to Quantum Gate"
+        },
+        {
+          "key": "M3S1",
+          "phase": "M3",
+          "kind": "primary",
+          "title": "Destroy all Five Cybran Bases"
+        },
+        {
+          "key": "M3P3",
+          "phase": "M3",
+          "kind": "primary",
+          "title": "Leave the Planet via Quantum Gate"
+        },
+        {
+          "key": "M3B2",
+          "phase": "M3",
+          "kind": "secondary",
+          "title": "All Trucks Survive"
+        },
+        {
+          "key": "WIN",
+          "phase": "WIN",
+          "kind": "complete",
+          "title": "Mission Complete"
+        }
+      ]
+    },
+    {
+      "map": "scca_coop_e06",
+      "version": "0023",
+      "objectives": [
+        {
+          "key": "M1P1",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Black Sun Must be Protected"
+        },
+        {
+          "key": "M1P2",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Recover the Last Component"
+        },
+        {
+          "key": "M2P1",
+          "phase": "M2",
+          "kind": "primary",
+          "title": "Destroy the Aeon Commander's Island Base"
+        },
+        {
+          "key": "M2S1",
+          "phase": "M2",
+          "kind": "secondary",
+          "title": "Reinforce Black Sun"
+        },
+        {
+          "key": "M2P3",
+          "phase": "M2",
+          "kind": "primary",
+          "title": "Defeat Cybran Attack"
+        },
+        {
+          "key": "M2P4",
+          "phase": "M2",
+          "kind": "primary",
+          "title": "Recapture Black Sun Control Center"
+        },
+        {
+          "key": "M3S2",
+          "phase": "M3",
+          "kind": "secondary",
+          "title": "Break the siege"
+        },
+        {
+          "key": "M3S1",
+          "phase": "M3",
+          "kind": "secondary",
+          "title": "Pesky Fly"
+        },
+        {
+          "key": "M3P2",
+          "phase": "M3",
+          "kind": "primary",
+          "title": "Defeat Arnold and his Assault Group"
+        },
+        {
+          "key": "M3P3",
+          "phase": "M3",
+          "kind": "primary",
+          "title": "Fire Black Sun"
+        },
+        {
+          "key": "WIN",
+          "phase": "WIN",
+          "kind": "complete",
+          "title": "Mission Complete"
+        }
+      ]
+    },
+    {
+      "map": "scca_coop_a01",
+      "version": "0018",
+      "objectives": [
+        {
+          "key": "M1P2",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Build Three Mass Extractors"
+        },
+        {
+          "key": "M1B1",
+          "phase": "M1",
+          "kind": "bonus",
+          "title": "Black Water"
+        },
+        {
+          "key": "M1B2",
+          "phase": "M1",
+          "kind": "bonus",
+          "title": "Dogfight"
+        },
+        {
+          "key": "M1B3",
+          "phase": "M1",
+          "kind": "bonus",
+          "title": "Naval Specialist"
+        },
+        {
+          "key": "M1P1",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Build Three Power Generators"
+        },
+        {
+          "key": "M2P1",
+          "phase": "M2",
+          "kind": "primary",
+          "title": "Build a Naval Factory"
+        },
+        {
+          "key": "M3P1",
+          "phase": "M3",
+          "kind": "primary",
+          "title": "Build Light Attack Boats"
+        },
+        {
+          "key": "M3P2",
+          "phase": "M3",
+          "kind": "primary",
+          "title": "Destroy UEF Air Patrol"
+        },
+        {
+          "key": "M4P1",
+          "phase": "M4",
+          "kind": "primary",
+          "title": "Build Three Attack Submarines"
+        },
+        {
+          "key": "M5P1",
+          "phase": "M5",
+          "kind": "primary",
+          "title": "Destroy UEF Blockade"
+        },
+        {
+          "key": "M6P1",
+          "phase": "M6",
+          "kind": "primary",
+          "title": "Destroy all UEF Power Generators and Factories"
+        },
+        {
+          "key": "M6B1",
+          "phase": "M6",
+          "kind": "bonus",
+          "title": "Energy Boost"
+        },
+        {
+          "key": "M7P2",
+          "phase": "M7",
+          "kind": "primary",
+          "title": "Destroy AA Installations"
+        },
+        {
+          "key": "M7P3",
+          "phase": "M7",
+          "kind": "primary",
+          "title": "Defeat UEF Junior Commander"
+        },
+        {
+          "key": "M7S1",
+          "phase": "M7",
+          "kind": "secondary",
+          "title": "Destroy Air Base"
+        },
+        {
+          "key": "M7S2",
+          "phase": "M7",
+          "kind": "secondary",
+          "title": "Destroy Naval Base"
+        },
+        {
+          "key": "M7P4",
+          "phase": "M7",
+          "kind": "primary",
+          "title": "Assist the CZAR"
+        },
+        {
+          "key": "WIN",
+          "phase": "WIN",
+          "kind": "complete",
+          "title": "Mission Complete"
+        }
+      ]
+    },
+    {
+      "map": "scca_coop_a02",
+      "version": "0023",
+      "objectives": [
+        {
+          "key": "M1P1",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Cleanse New Catalon"
+        },
+        {
+          "key": "M1S1",
+          "phase": "M1",
+          "kind": "secondary",
+          "title": "Capture all Mass Extractors in the Area"
+        },
+        {
+          "key": "M1B1",
+          "phase": "M1",
+          "kind": "bonus",
+          "title": "Fossil Fuel"
+        },
+        {
+          "key": "M1B2",
+          "phase": "M1",
+          "kind": "bonus",
+          "title": "Hover Army"
+        },
+        {
+          "key": "M1P2",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Repel Cybran Counterattack"
+        },
+        {
+          "key": "M2B2",
+          "phase": "M2",
+          "kind": "bonus",
+          "title": "Strength of the Way"
+        },
+        {
+          "key": "M2P1",
+          "phase": "M2",
+          "kind": "primary",
+          "title": "Destroy Cybran Base"
+        },
+        {
+          "key": "M2P2",
+          "phase": "M2",
+          "kind": "primary",
+          "title": "Do Not Destroy Human Settlement"
+        },
+        {
+          "key": "M2P3",
+          "phase": "M2",
+          "kind": "primary",
+          "title": "Destroy Cybran Secret Base"
+        },
+        {
+          "key": "M2S1",
+          "phase": "M2",
+          "kind": "secondary",
+          "title": "Destroy the Cybran Cruiser in Dock"
+        },
+        {
+          "key": "M3P1",
+          "phase": "M3",
+          "kind": "primary",
+          "title": "Survive Cybran Assault"
+        },
+        {
+          "key": "M3P2",
+          "phase": "M3",
+          "kind": "primary",
+          "title": "Destroy Eastern Cybran Base"
+        },
+        {
+          "key": "M3P3",
+          "phase": "M3",
+          "kind": "primary",
+          "title": "Destroy Western Cybran Base"
+        },
+        {
+          "key": "M3P4",
+          "phase": "M3",
+          "kind": "primary",
+          "title": "Defeat Cybran Commander"
+        },
+        {
+          "key": "M3S1",
+          "phase": "M3",
+          "kind": "secondary",
+          "title": "Destroy or Capture the Cybran Artillery Positions"
+        },
+        {
+          "key": "WIN",
+          "phase": "WIN",
+          "kind": "complete",
+          "title": "Mission Complete"
+        }
+      ]
+    },
+    {
+      "map": "scca_coop_a03",
+      "version": "0023",
+      "objectives": [
+        {
+          "key": "M1P1",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Survive UEF Assault"
+        },
+        {
+          "key": "M1B1",
+          "phase": "M1",
+          "kind": "bonus",
+          "title": "Fortress"
+        },
+        {
+          "key": "M1B2",
+          "phase": "M1",
+          "kind": "bonus",
+          "title": "Fire in the Sky"
+        },
+        {
+          "key": "M1B3",
+          "phase": "M1",
+          "kind": "bonus",
+          "title": "Naval Domination"
+        },
+        {
+          "key": "M2P1",
+          "phase": "M2",
+          "kind": "primary",
+          "title": "Defeat the UEF Commander"
+        },
+        {
+          "key": "M2S1",
+          "phase": "M2",
+          "kind": "secondary",
+          "title": "Destroy UEF Land Base"
+        },
+        {
+          "key": "M2S2",
+          "phase": "M2",
+          "kind": "secondary",
+          "title": "Destroy UEF Air Base"
+        },
+        {
+          "key": "M2S3",
+          "phase": "M2",
+          "kind": "secondary",
+          "title": "Destroy UEF Naval Base"
+        },
+        {
+          "key": "M3P1",
+          "phase": "M3",
+          "kind": "primary",
+          "title": "Defeat the UEF Commander"
+        },
+        {
+          "key": "WIN",
+          "phase": "WIN",
+          "kind": "complete",
+          "title": "Mission Complete"
+        }
+      ]
+    },
+    {
+      "map": "scca_coop_a04",
+      "version": "0023",
+      "objectives": [
+        {
+          "key": "M1P1",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Pacify Nexus04"
+        },
+        {
+          "key": "M1B4",
+          "phase": "M1",
+          "kind": "bonus",
+          "title": "Swift Strike"
+        },
+        {
+          "key": "M1B1",
+          "phase": "M1",
+          "kind": "bonus",
+          "title": "Strength of the Way II"
+        },
+        {
+          "key": "M1S1",
+          "phase": "M1",
+          "kind": "secondary",
+          "title": "Destroy the Cybran Naval Base"
+        },
+        {
+          "key": "M1P2",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Capture the Node"
+        },
+        {
+          "key": "M2P1",
+          "phase": "M2",
+          "kind": "primary",
+          "title": "Capture and Defend the Mainframe"
+        },
+        {
+          "key": "M2B1",
+          "phase": "M2",
+          "kind": "bonus",
+          "title": "Flying Fortress"
+        },
+        {
+          "key": "M2B2",
+          "phase": "M2",
+          "kind": "bonus",
+          "title": "Guard Duty"
+        },
+        {
+          "key": "M2P2",
+          "phase": "M2",
+          "kind": "primary",
+          "title": "Capture and Defend All Three Nodes."
+        },
+        {
+          "key": "WIN",
+          "phase": "WIN",
+          "kind": "complete",
+          "title": "Mission Complete"
+        }
+      ]
+    },
+    {
+      "map": "scca_coop_a05",
+      "version": "0026",
+      "objectives": [
+        {
+          "key": "M1P3",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Stop Ariel's Attacks"
+        },
+        {
+          "key": "M1B1",
+          "phase": "M1",
+          "kind": "bonus",
+          "title": "Indirect Fire"
+        },
+        {
+          "key": "M1B2",
+          "phase": "M1",
+          "kind": "bonus",
+          "title": "Air War"
+        },
+        {
+          "key": "M1B3",
+          "phase": "M1",
+          "kind": "bonus",
+          "title": "Protector"
+        },
+        {
+          "key": "M1P1",
+          "phase": "M1",
+          "kind": "secondary",
+          "title": "Protect Colonies"
+        },
+        {
+          "key": "M1P2",
+          "phase": "M1",
+          "kind": "secondary",
+          "title": "Deploy Strategic Missile Defenses"
+        },
+        {
+          "key": "M2P1",
+          "phase": "M2",
+          "kind": "primary",
+          "title": "Destroy UEF Artillery Positions"
+        },
+        {
+          "key": "M2B1",
+          "phase": "M2",
+          "kind": "bonus",
+          "title": "Backfire"
+        },
+        {
+          "key": "M2P2",
+          "phase": "M2",
+          "kind": "primary",
+          "title": "Defeat Captain Blake"
+        },
+        {
+          "key": "M2S2",
+          "phase": "M2",
+          "kind": "secondary",
+          "title": "Destroy the UEF Defensive Artillery Position"
+        },
+        {
+          "key": "M3P1",
+          "phase": "M3",
+          "kind": "primary",
+          "title": "Defeat Ariel"
+        },
+        {
+          "key": "M3S1",
+          "phase": "M3",
+          "kind": "secondary",
+          "title": "Defeat the Colossus"
+        },
+        {
+          "key": "M3B1",
+          "phase": "M3",
+          "kind": "bonus",
+          "title": "Retaliation"
+        },
+        {
+          "key": "WIN",
+          "phase": "WIN",
+          "kind": "complete",
+          "title": "Mission Complete"
+        }
+      ]
+    },
+    {
+      "map": "scca_coop_a06",
+      "version": "0026",
+      "objectives": [
+        {
+          "key": "M1P1",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Capture Black Sun Control Center"
+        },
+        {
+          "key": "M1B1",
+          "phase": "M1",
+          "kind": "bonus",
+          "title": "Defender of the Way"
+        },
+        {
+          "key": "M1B2",
+          "phase": "M1",
+          "kind": "bonus",
+          "title": "Experimental Master"
+        },
+        {
+          "key": "M1P2",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Defeat Naval Assault"
+        },
+        {
+          "key": "M2P1",
+          "phase": "M2",
+          "kind": "primary",
+          "title": "The Black Sun Control Center Must Survive"
+        },
+        {
+          "key": "M2P2",
+          "phase": "M2",
+          "kind": "primary",
+          "title": "Defeat the Cybran Commander"
+        },
+        {
+          "key": "M3P1",
+          "phase": "M3",
+          "kind": "primary",
+          "title": "Defeat Marxon"
+        },
+        {
+          "key": "M3P2",
+          "phase": "M3",
+          "kind": "primary",
+          "title": "Defeat Marxon's Forces"
+        },
+        {
+          "key": "M3B1",
+          "phase": "M3",
+          "kind": "bonus",
+          "title": "Experimentals denial"
+        },
+        {
+          "key": "WIN",
+          "phase": "WIN",
+          "kind": "complete",
+          "title": "Mission Complete"
+        }
+      ]
+    },
+    {
+      "map": "x1ca_coop_001",
+      "version": "0030",
+      "objectives": [
+        {
+          "key": "M1P1",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Destroy the Order Bases"
+        },
+        {
+          "key": "M1S1",
+          "phase": "M1",
+          "kind": "secondary",
+          "title": "Clear the Artillery Positions"
+        },
+        {
+          "key": "M1S2",
+          "phase": "M1",
+          "kind": "secondary",
+          "title": "Repair the Shield Generator"
+        },
+        {
+          "key": "M1S3",
+          "phase": "M1",
+          "kind": "secondary",
+          "title": "Secure the Channel"
+        },
+        {
+          "key": "M2P1",
+          "phase": "M2",
+          "kind": "primary",
+          "title": "Defend the Civilians at Seabring"
+        },
+        {
+          "key": "M2P2",
+          "phase": "M2",
+          "kind": "primary",
+          "title": "Destroy the Order Assault Bases"
+        },
+        {
+          "key": "M3P1",
+          "phase": "M3",
+          "kind": "primary",
+          "title": "Defeat Order Commander Gari"
+        },
+        {
+          "key": "M3S1UEF",
+          "phase": "M3",
+          "kind": "secondary",
+          "title": "Save the Civilian Outpost",
+          "factions": [
+            "UEF"
+          ]
+        },
+        {
+          "key": "M3S2UEF",
+          "phase": "M3",
+          "kind": "secondary",
+          "title": "Evacuate the Outpost",
+          "factions": [
+            "UEF"
+          ]
+        },
+        {
+          "key": "M4P1",
+          "phase": "M4",
+          "kind": "primary",
+          "title": "Protect Fort Clarke"
+        },
+        {
+          "key": "M4P2",
+          "phase": "M4",
+          "kind": "primary",
+          "title": "Defeat the Seraphim Commander"
+        },
+        {
+          "key": "M4P3",
+          "phase": "M4",
+          "kind": "primary",
+          "title": "Destroy Enemy Experimental Forces"
+        },
+        {
+          "key": "WIN",
+          "phase": "WIN",
+          "kind": "complete",
+          "title": "Mission Complete"
+        }
+      ]
+    },
+    {
+      "map": "x1ca_coop_002",
+      "version": "0025",
+      "objectives": [
+        {
+          "key": "M1P1",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Thwart the Order Assault"
+        },
+        {
+          "key": "M1P2",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Destroy the Order Forward Base"
+        },
+        {
+          "key": "M1S1",
+          "phase": "M1",
+          "kind": "secondary",
+          "title": "Eliminate the Order Resource Base"
+        },
+        {
+          "key": "M2P1",
+          "phase": "M2",
+          "kind": "primary",
+          "title": "Rescue the Loyalist POWs"
+        },
+        {
+          "key": "M2S1Aeon",
+          "phase": "M2",
+          "kind": "secondary",
+          "title": "Destroy Order Defenses",
+          "factions": [
+            "Aeon"
+          ]
+        },
+        {
+          "key": "M3P1",
+          "phase": "M3",
+          "kind": "primary",
+          "title": "Survive the Counterattack"
+        },
+        {
+          "key": "M4P1",
+          "phase": "M4",
+          "kind": "primary",
+          "title": "Defeat QAI Commander Avatar"
+        },
+        {
+          "key": "M4S2Cybran",
+          "phase": "M4",
+          "kind": "secondary",
+          "title": "Plant the Virus",
+          "factions": [
+            "Cybran",
+            "Sera"
+          ]
+        },
+        {
+          "key": "WIN",
+          "phase": "WIN",
+          "kind": "complete",
+          "title": "Mission Complete"
+        }
+      ]
+    },
+    {
+      "map": "x1ca_coop_003",
+      "version": "0024",
+      "objectives": [
+        {
+          "key": "M1P1",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Destroy the Seraphim Naval Base"
+        },
+        {
+          "key": "M2P1",
+          "phase": "M2",
+          "kind": "primary",
+          "title": "Destroy the Experimental Bombers"
+        },
+        {
+          "key": "M2S1Aeon",
+          "phase": "M2",
+          "kind": "secondary",
+          "title": "Escort the Loyalists to Safety",
+          "factions": [
+            "Aeon"
+          ]
+        },
+        {
+          "key": "M3P1",
+          "phase": "M3",
+          "kind": "primary",
+          "title": "Defeat the Seraphim Commanders"
+        },
+        {
+          "key": "M3P3",
+          "phase": "M3",
+          "kind": "primary",
+          "title": "Protect the Palace"
+        },
+        {
+          "key": "WIN",
+          "phase": "WIN",
+          "kind": "complete",
+          "title": "Mission Complete"
+        }
+      ]
+    },
+    {
+      "map": "x1ca_coop_004",
+      "version": "0023",
+      "objectives": [
+        {
+          "key": "M1P1",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Eliminate the Seraphim Base"
+        },
+        {
+          "key": "M2P1",
+          "phase": "M2",
+          "kind": "primary",
+          "title": "Destroy the Quantum Jammer"
+        },
+        {
+          "key": "M3P1",
+          "phase": "M3",
+          "kind": "primary",
+          "title": "Survive until Recalled"
+        },
+        {
+          "key": "M3S1Cybran",
+          "phase": "M3",
+          "kind": "secondary",
+          "title": "Recover Dostya's ACU",
+          "factions": [
+            "Cybran",
+            "Sera"
+          ]
+        },
+        {
+          "key": "M3S1Aeon",
+          "phase": "M3",
+          "kind": "secondary",
+          "title": "Capture Seraphim Radar",
+          "factions": [
+            "Aeon"
+          ]
+        },
+        {
+          "key": "WIN",
+          "phase": "WIN",
+          "kind": "complete",
+          "title": "Mission Complete"
+        }
+      ]
+    },
+    {
+      "map": "x1ca_coop_005",
+      "version": "0024",
+      "objectives": [
+        {
+          "key": "M1P1",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Clear the Landing Zone"
+        },
+        {
+          "key": "M1S1",
+          "phase": "M1",
+          "kind": "secondary",
+          "title": "Destroy Hex5's Fire Bases"
+        },
+        {
+          "key": "M1S2",
+          "phase": "M1",
+          "kind": "secondary",
+          "title": "Rescue Loyalist Commander"
+        },
+        {
+          "key": "M2P1",
+          "phase": "M2",
+          "kind": "primary",
+          "title": "Defeat Hex5"
+        },
+        {
+          "key": "M2S1",
+          "phase": "M2",
+          "kind": "secondary",
+          "title": "Protect Commander Fletcher"
+        },
+        {
+          "key": "M3P1",
+          "phase": "M3",
+          "kind": "primary",
+          "title": "Escort Dr. Brackman to the Mainframe"
+        },
+        {
+          "key": "M3P2",
+          "phase": "M3",
+          "kind": "primary",
+          "title": "Protect Dr. Brackman"
+        },
+        {
+          "key": "M3S1",
+          "phase": "M3",
+          "kind": "secondary",
+          "title": "Capture Science Building",
+          "factions": [
+            "Aeon"
+          ]
+        },
+        {
+          "key": "WIN",
+          "phase": "WIN",
+          "kind": "complete",
+          "title": "Mission Complete"
+        }
+      ]
+    },
+    {
+      "map": "x1ca_coop_006",
+      "version": "0024",
+      "objectives": [
+        {
+          "key": "M1P1",
+          "phase": "M1",
+          "kind": "primary",
+          "title": "Destroy the Forward Seraphim Position"
+        },
+        {
+          "key": "M2P1",
+          "phase": "M2",
+          "kind": "primary",
+          "title": "Defeat Brigadier Fletcher"
+        },
+        {
+          "key": "M2P2",
+          "phase": "M2",
+          "kind": "primary",
+          "title": "Defeat Order Commander Vendetta"
+        },
+        {
+          "key": "M2S1",
+          "phase": "M2",
+          "kind": "secondary",
+          "title": "Secure the Control Center"
+        },
+        {
+          "key": "M3P1",
+          "phase": "M3",
+          "kind": "primary",
+          "title": "Destroy the Quantum Archway"
+        },
+        {
+          "key": "M3S1",
+          "phase": "M3",
+          "kind": "secondary",
+          "title": "Defeat the Seraphim Commander"
+        },
+        {
+          "key": "WIN",
+          "phase": "WIN",
+          "kind": "complete",
+          "title": "Mission Complete"
+        }
+      ]
     }
   ]
 }

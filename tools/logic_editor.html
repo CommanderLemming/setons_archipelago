@@ -169,13 +169,14 @@ function renderMessages() {
     + box(errors, 'Must be fixed before saving', true) + box(warnings, 'Worth checking (you can still save)', false);
 }
 
+const DROPS = { normal: 'Normal: can hold any item', filler: 'Filler only: one drop, never useful or progression', none: 'None: not a location' };
 function detail(m, o, ref) {
   const before = inherited(m, o);
   const rows = [...allNeeds(m, o)].map(g => `<tr><th>${esc(D.groups[g].name)}${before.has(g) ? '<br><span class="dim" style="font-weight:400">inherited</span>' : ''}</th>${D.factions.map(f => `<td>${D.groups[g].units[f].map(u => esc(short(u))).join('<br><span class="dim">or</span> ') || '<span class="dim">not needed</span>'}</td>`).join('')}</tr>`).join('');
   return `<tr><td colspan="${D.groups.length + 1}" style="padding:0"><div class="detail">
     <p><strong>${esc(o.title)}</strong> <span class="dim">${o.kind}, ${m.map} ${o.key}</span></p>
     ${rows ? `<p class="dim" style="margin-top:6px">Needs one unit from every row.</p><table><tr><th></th>${D.factions.map(f => `<th>${f}</th>`).join('')}</tr>${rows}</table>` : '<p style="margin:10px 0">No units needed: reachable as soon as the mission is unlocked.</p>'}
-    <p style="margin-bottom:10px"><label><input type="checkbox" data-act="excluded" data-v="${ref}" ${o.excluded ? 'checked' : ''}> Excluded: never holds a useful or progression item</label></p>
+    <p style="margin-bottom:10px"><label>Drops <select data-act="drops" data-v="${ref}">${Object.entries(DROPS).map(([v, t]) => `<option value="${v}" ${o.drops === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label></p>
     <label class="dim">Note<textarea data-act="note" data-v="${ref}" placeholder="Why it needs these units">${esc(o.note)}</textarea></label>
   </div></td></tr>`;
 }
@@ -196,7 +197,7 @@ function missionTable(m, mi) {
     }).join('');
     const first = phase !== null && phase !== o.phase;
     phase = o.phase;
-    const tag = [o.kind === 'primary' || o.kind === 'complete' ? '' : o.kind, o.excluded ? 'excluded' : '', o.note ? 'note' : ''].filter(Boolean).join(', ');
+    const tag = [o.kind === 'primary' || o.kind === 'complete' ? '' : o.kind, { filler: 'filler only', none: 'no drop' }[o.drops], o.note ? 'note' : ''].filter(Boolean).join(', ');
     return `<tr class="${first ? 'phase' : ''}"><td class="obj"><button data-act="open" data-v="${ref}" aria-expanded="${ui.open === ref}" title="${esc(o.title)}"><span class="key">${o.key}</span><span class="title">${esc(o.title)}</span><span class="kind">${tag}</span></button></td>${cells}</tr>${ui.open === ref ? detail(m, o, ref) : ''}`;
   }).join('');
   const free = m.objectives.filter(o => !allNeeds(m, o).size).length;
@@ -286,7 +287,7 @@ const clicks = {
 };
 const changes = {
   mission(_, e) { ui.mission = e.value; ui.open = null; render(); },
-  excluded(v, e) { edit(() => obj(v).excluded = e.checked); },
+  drops(v, e) { edit(() => obj(v).drops = e.value); },
   note(v, e) { edit(() => obj(v).note = e.value, false); },
   groupName(v, e) { edit(() => { const g = D.groups[v]; if (saved.groups.some(s => s.name === g.name)) g.was ??= g.name; g.name = e.value.trim(); if (g.was === g.name) delete g.was; }); },
   addUnit(v, e) { const [g, f] = v.split(','); if (e.value) edit(() => D.groups[g].units[f].push(e.value)); },
