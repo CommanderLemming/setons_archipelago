@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -160,17 +161,25 @@ namespace SupComClient
             MissionText.Text = "Ready to play on " + difficulty + " difficulty.";
             StepCampaign.Text = Levels[level.Name].Faf_Campaign;
             StepMission.Text = FafMissionName(level.Name);
-            StepFaction.Text = FactionName(level.faction);
             MissionSteps.Visibility = Visibility.Visible;
             GridLegend.Visibility = Visibility.Visible;
             ShowSkipped(level);
             OutlineLevel(level);
         }
 
-        /// <summary>Lists what a completed mission still has left.</summary>
+        /// <summary>An objective's title and what it asks for, e.g. "Dogfight: Build 85 T1 interceptors."</summary>
+        string DescribeObjective(ObjectiveData objective)
+        {
+            if (objective.Description == "") return objective.Title;
+            // "{70/85/100}" holds the numbers for easy, medium and hard.
+            string text = Regex.Replace(objective.Description, @"\{(\d+)/(\d+)/(\d+)\}", m => m.Groups[Difficulty].Value);
+            return objective.Title + ": " + text;
+        }
+
+        /// <summary>Lists what a completed mission still has left, and how to do it.</summary>
         void ShowSkipped(LevelData level)
         {
-            List<string> skipped = level.Unfinished.Where(o => o.Key != "WIN").Select(o => "• " + o.Title).ToList();
+            List<string> skipped = level.Unfinished.Where(o => o.Key != "WIN").Select(o => "• " + DescribeObjective(o)).ToList();
             SkippedText.Text = string.Join(Environment.NewLine, skipped);
             SkippedPanel.Visibility = level.State == ButtonState.done && skipped.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         }

@@ -608,11 +608,7 @@
                                         3. In the lobby, open <Bold>Mods</Bold> and enable <Bold>SupComAP (Archipelago)</Bold>.
                                     </TextBlock>
                                     <TextBlock Margin="0,8,0,0">
-                                        4. Set your faction to <Run x:Name="StepFaction"
-                                                FontWeight="Bold"/>.
-                                    </TextBlock>
-                                    <TextBlock Margin="0,8,0,0">
-                                        5. Launch, and leave this client open so unlocks and checks keep syncing.
+                                        4. Launch, and leave this client open so unlocks and checks keep syncing.
                                     </TextBlock>
                                     <TextBlock Margin="0,16,0,0"
                                             FontSize="13"
@@ -620,6 +616,9 @@
                                     <TextBlock Margin="0,6,0,0"
                                             FontSize="13"
                                             Text="Your seed sets the difficulty, whatever the lobby says."/>
+                                    <TextBlock Margin="0,6,0,0"
+                                            FontSize="13"
+                                            Text="Your faction will be swapped by the mod automatically in-game."/>
                                     <TextBlock Margin="0,6,0,0"
                                             FontSize="13"
                                             Text="If the game says &quot;Archipelago inactive&quot;, you launched a different mission from the one picked here."/>

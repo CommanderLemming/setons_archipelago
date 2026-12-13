@@ -33,6 +33,8 @@
   <ItemGroup>
     <!-- Unit / level data read at runtime by MainWindow.ReadData() -->
     <None Update="SupComAP.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- What each optional objective asks for, in our own words; hand-written -->
+    <None Update="objective_descriptions.json" CopyToOutputDirectory="PreserveNewest" />
     <!-- Objective list shared with the apworld (location ids depend on its order) -->
     <None Include="..\world\supreme-commander\missions.json" Link="missions.json" CopyToOutputDirectory="PreserveNewest" />
     <!-- The FAF sim mod, copied into FAF's mods folder by MainWindow.InstallMod() -->

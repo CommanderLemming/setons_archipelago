@@ -51,6 +51,8 @@ NOTE: I did yoink an archipelago logo to use as the mod icon, that has a slightl
   - Writes `mods/SupComAP/ap_state.lua` (mission, faction, difficulty, unlocks) for the mod to read.
   - Reads the mod's log lines and sends the location checks. Ones the server hasn't accepted yet are kept in
     `PendingChecks.json`, next to the client, since FAF only keeps the 10 newest game logs.
+  - `objective_descriptions.json` holds what each optional objective asks for, shown for the ones you skipped in a
+    mission you've won. `{70/85/100}` means the number on easy/medium/hard.
 - **`world/supreme-commander/`: the apworld.** Each FAF co-op objective (`M1P1`, `M2S1`, ...) plus
   "Mission Complete" is a location (`missions.json`). Unit requirements per objective are in
   `requirements.json`.
@@ -103,7 +105,7 @@ NOTE: I did yoink an archipelago logo to use as the mod icon, that has a slightl
    (e.g. **Liberation - V20**). Host it alone, with a password so nobody joins.
 4. In the lobby, open **Mods** and enable **SupComAP (Archipelago)**.
     - You may want to also set other UI mods, or set the speed to adjustable for QOL
-5. Set your faction to match the mission, then launch. Leave the client open while you play.
+5. Launch, and leave the client open while you play.
 
 The client keeps updating unlocks while you play. Finishing a mission unlocks its neighbours on
 the grid. Beating the bottom-right mission completes the goal.
@@ -128,6 +130,14 @@ These objectives only give filler items:
 - Artifact: "Defeat the Aeon Commander"
 - Defrag: "Hidden Research Base Found"
 - Unlock: "Infect UEF Air Staging Facility" 
+- Joust: "Black Water" - sink 16 to 20 T1 submarines
+- Joust: "Dogfight" - build 70 to 100 T1 interceptors
+- Joust: "Naval Specialist" - have 8 to 12 T1 naval factories at once
+- Joust: "Energy Boost" - capture the UEF T2 power generator
+- Machine Purge: "Destroy the Cybran Cruiser in Dock" - fails once the cruiser is built
+- Machine Purge: "Fossil Fuel" - have 13 hydrocarbon power plants at once
+- Machine Purge: "Hover Army" - build 200 to 400 T1 tanks
+- Machine Purge: "Strength of the Way" - capture the whole civilian settlement
 
 ### How they interact in generation
 We will calculate the number of objectives that the campaign will have, and the number of unlocks that you'll need for all units.

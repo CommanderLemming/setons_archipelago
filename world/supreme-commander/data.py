@@ -1189,6 +1189,14 @@ FILLER_ONLY_OBJECTIVES = {
     ("scca_coop_r02", "M3S1"),  # Artifact: "Defeat the Aeon Commander"
     ("scca_coop_r03", "M3H1"),  # Defrag: "Hidden Research Base Found"
     ("scca_coop_r05", "M3S1"),  # Unlock: "Infect UEF Air Staging Facility"
+    ("scca_coop_a01", "M1B1"),  # Joust: "Black Water" - sink 16 to 20 T1 submarines
+    ("scca_coop_a01", "M1B2"),  # Joust: "Dogfight" - build 70 to 100 T1 interceptors
+    ("scca_coop_a01", "M1B3"),  # Joust: "Naval Specialist" - have 8 to 12 T1 naval factories at once
+    ("scca_coop_a01", "M6B1"),  # Joust: "Energy Boost" - capture the UEF T2 power generator
+    ("scca_coop_a02", "M2S1"),  # Machine Purge: "Destroy the Cybran Cruiser in Dock" - fails once the cruiser is built
+    ("scca_coop_a02", "M1B1"),  # Machine Purge: "Fossil Fuel" - have 13 hydrocarbon power plants at once
+    ("scca_coop_a02", "M1B2"),  # Machine Purge: "Hover Army" - build 200 to 400 T1 tanks
+    ("scca_coop_a02", "M2B2"),  # Machine Purge: "Strength of the Way" - capture the whole civilian settlement
 }
 
 # FAF map key -> its objectives, and FAF map key -> objective key -> faction -> required units.

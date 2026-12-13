@@ -53,6 +53,8 @@ namespace SupComClient
     {
         public string Key = "";
         public string Title = "";
+        // What to do, from objective_descriptions.json; empty for primary objectives
+        public string Description = "";
     }
 
     /// <summary>Shape of Settings.json: what the player typed on the Connection and Settings tabs.</summary>

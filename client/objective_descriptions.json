@@ -1,0 +1,123 @@
+{
+  "scca_coop_r02": {
+    "M3S1": "Destroy the Aeon commander's ACU as well as Mach's."
+  },
+  "scca_coop_r03": {
+    "M2S1": "Get all 15 of Dr. Brackman's trucks to the Quantum Gate without losing one.",
+    "M3H1": "Scout the map until you see the Omni sensor of the hidden Cybran research base."
+  },
+  "scca_coop_r04": {
+    "M1B1": "Build {280/340/400} units or structures. Walls don't count.",
+    "M2S1": "Keep at least 80% of the civilian buildings alive.",
+    "M2B1": "Don't lose a single civilian building."
+  },
+  "scca_coop_r05": {
+    "M2S1": "Destroy or capture every naval factory in the UEF naval base.",
+    "M3S1": "Capture a UEF air staging facility with an engineer, before they are all destroyed.",
+    "M3H1": "Kill your ally Hex5 before you defeat the UEF commander. This ends the mission."
+  },
+  "scca_coop_r06": {
+    "M2S1": "Have {5/6/7} strategic missile defenses at once."
+  },
+  "scca_coop_e01": {
+    "M7S1": "Capture one of the three T2 power generators with an engineer or your ACU."
+  },
+  "scca_coop_e02": {
+    "M1S1": "Destroy every Aeon patrol between your base and Station Lima Foxtrot.",
+    "M2S1": "Destroy or capture all of the marked Aeon radars.",
+    "M3S1": "Destroy all of the marked Aeon factories."
+  },
+  "scca_coop_e03": {
+    "M1S1": "Build a T1 or T2 sonar.",
+    "M1S2": "Sink all of the Aeon submarines."
+  },
+  "scca_coop_e04": {
+    "M3S1": "Kill all of the fleeing Cybran engineers before they reach the Quantum Gate."
+  },
+  "scca_coop_e05": {
+    "M1S1": "Keep at least 90% of the city's buildings alive.",
+    "M3S1": "Destroy every structure in all five Cybran bases. Walls don't count.",
+    "M3B2": "Get the Black Sun trucks to the Quantum Gate without losing one."
+  },
+  "scca_coop_e06": {
+    "M2S1": "Move Captain Aiko's support commander to the marked spot on the southeastern island.",
+    "M3S2": "Destroy the ACU of the Cybran commander in the north.",
+    "M3S1": "Shoot down the Aeon CZAR."
+  },
+  "scca_coop_a01": {
+    "M1B1": "Sink {16/18/20} T1 submarines.",
+    "M1B2": "Build {70/85/100} T1 interceptors.",
+    "M1B3": "Have {8/10/12} T1 naval factories at once.",
+    "M6B1": "Capture the T2 power generator in the UEF base on the eastern island.",
+    "M7S1": "Destroy or capture the marked structures in the UEF air base.",
+    "M7S2": "Destroy or capture the marked structures in the UEF naval base."
+  },
+  "scca_coop_a02": {
+    "M1S1": "Capture both of the marked Cybran mass extractors.",
+    "M1B1": "Have 13 hydrocarbon power plants at once.",
+    "M1B2": "Build {200/300/400} T1 tanks.",
+    "M2S1": "Destroy the Cybran cruiser, or the naval factory building it, before it is finished.",
+    "M2B2": "Capture every building in the civilian settlement on the northeastern island.",
+    "M3S1": "Destroy or capture all of the marked Cybran artillery."
+  },
+  "scca_coop_a03": {
+    "M1B1": "Build {40/50/60} defensive structures. Walls don't count.",
+    "M1B2": "Build {65/80/95} T2 gunships.",
+    "M1B3": "Sink {26/33/40} T2 destroyers.",
+    "M2S1": "Destroy every structure in the UEF land base. Walls don't count.",
+    "M2S2": "Destroy every structure in the UEF air base. Walls don't count.",
+    "M2S3": "Destroy every structure in the UEF naval base. Walls don't count."
+  },
+  "scca_coop_a04": {
+    "M1S1": "Destroy everything in the Cybran naval base across the lake. Walls don't count.",
+    "M1B1": "Capture every civilian building in Nexus04.",
+    "M1B4": "Clear the defenders of Nexus04 before they have four T2 artillery installations.",
+    "M2B1": "Build {40/60/80} T3 strategic bombers.",
+    "M2B2": "Keep all three Nodes alive."
+  },
+  "scca_coop_a05": {
+    "M1P1": "Build a T3 shield generator in both of the marked areas.",
+    "M1P2": "Build a strategic missile defense in both of the marked areas, and load each with a missile.",
+    "M1B1": "Build {70/85/100} T3 mobile artillery.",
+    "M1B2": "Shoot down {200/300/400} air units.",
+    "M1B3": "Don't lose a single civilian building.",
+    "M2B1": "Own a T3 heavy artillery installation, for example by capturing one from the UEF.",
+    "M2S2": "Destroy or capture the western UEF artillery position.",
+    "M3B1": "Launch {3/4/5} strategic missiles.",
+    "M3S1": "Destroy Ariel's Galactic Colossus."
+  },
+  "scca_coop_a06": {
+    "M1B1": "Destroy {300/400/500} Aeon units or structures.",
+    "M1B2": "Build a CZAR, a Galactic Colossus and a Tempest.",
+    "M3B1": "Kill the Aeon engineers on the experimental island before they finish building."
+  },
+  "x1ca_coop_001": {
+    "M1S1": "Destroy the Order's T2 artillery installations at the marked positions.",
+    "M1S2": "Repair the marked shield generator to full health before it is destroyed.",
+    "M1S3": "Destroy all of the submarines patrolling the channel.",
+    "M3S1UEF": "Keep at least 50% of the buildings in the eastern outpost alive.",
+    "M3S2UEF": "Get at least 6 of the 10 civilian trucks to Seabring, using the Command Signal."
+  },
+  "x1ca_coop_002": {
+    "M1S1": "Destroy or capture the marked generators in the Order resource base.",
+    "M2S1Aeon": "Destroy or capture the marked defenses around Rhys.",
+    "M4S2Cybran": "Transport an engineer to the Quantum Communications Array in the northwest."
+  },
+  "x1ca_coop_003": {
+    "M2S1Aeon": "Bring the Loyalists to the marked area near Rhiza's base, using the Command Signal."
+  },
+  "x1ca_coop_004": {
+    "M3S1Cybran": "Reclaim the wreck of Dostya's ACU.",
+    "M3S1Aeon": "Capture one of the three marked Seraphim radars."
+  },
+  "x1ca_coop_005": {
+    "M1S1": "Destroy the marked structures in Hex5's fire bases.",
+    "M1S2": "Capture the prison that holds the Loyalist commander Amalia.",
+    "M2S1": "Keep Commander Fletcher alive.",
+    "M3S1": "Capture the marked science building before the Order's scientists remove Amalia's virus."
+  },
+  "x1ca_coop_006": {
+    "M2S1": "Capture Black Sun's control center and still hold it when this part of the mission ends.",
+    "M3S1": "Destroy the ACU of the Seraphim commander guarding the Arch."
+  }
+}

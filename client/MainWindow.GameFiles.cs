@@ -38,6 +38,10 @@ namespace SupComClient
             string missionsPath = Path.Combine(AppDir, "missions.json");
             MissionsFile Missions = JsonConvert.DeserializeObject<MissionsFile>(File.ReadAllText(missionsPath))
                 ?? throw new InvalidDataException("Could not read " + missionsPath);
+            // objective_descriptions.json: FAF map key -> objective key -> what to do, for the optional objectives.
+            string descriptionsPath = Path.Combine(AppDir, "objective_descriptions.json");
+            var Descriptions = JsonConvert.DeserializeObject<Dictionary<string, Dictionary<string, string>>>(File.ReadAllText(descriptionsPath))
+                ?? throw new InvalidDataException("Could not read " + descriptionsPath);
             foreach (MissionData mission in Missions.Missions)
             {
                 var index = new Dictionary<string, int>();
@@ -49,6 +53,7 @@ namespace SupComClient
                 {
                     int part = titles[objective.Title] = titles.GetValueOrDefault(objective.Title) + 1;
                     if (part > 1) objective.Title += " (Part " + part + ")";
+                    objective.Description = Descriptions.GetValueOrDefault(mission.Map)?.GetValueOrDefault(objective.Key) ?? "";
                 }
                 Objectives[mission.Map] = mission.Objectives;
                 MapVersion[mission.Map] = int.Parse(mission.Version);
