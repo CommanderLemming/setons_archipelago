@@ -5,8 +5,12 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         x:Class="SupComClient.MainWindow"
         mc:Ignorable="d"
-        Title="SupCom Launcher" Height="760" Width="1200" MinHeight="660" MinWidth="900" Icon="/cybran.png" WindowStartupLocation="CenterScreen" Background="#FF232F92"
+        Title="SupCom Archipelago Client" Height="760" Width="1200" MinHeight="660" MinWidth="900" Icon="/cybran.png" WindowStartupLocation="CenterScreen" Background="#FF232F92"
     >
+    <!-- Layout of the client's only window: four tabs (Connection, Hints, Mission Select, Settings).
+         The code behind it is in the MainWindow.*.cs files; MainWindow.xaml.cs lists what is where. -->
+
+    <!-- Colours and styles shared by the whole window -->
     <Window.Resources>
 
         <!-- All the following is required to Re-Style the ScrollViewer, see 
@@ -129,6 +133,7 @@
             </Setter>
         </Style>
 
+        <!-- VerticalScrollBar Template: up button, track with the thumb, down button -->
         <ControlTemplate x:Key="VerticalScrollBar"
             TargetType="{x:Type ScrollBar}">
             <Grid >
@@ -284,7 +289,7 @@
             </Setter>
         </Style>
 
-        <!-- Shared look of the client's own controls -->
+        <!-- Shared look of the client's own controls. A Style without a key applies to every control of its type. -->
         <Style TargetType="Label">
             <Setter Property="Foreground" Value="#FF71EFFF"/>
         </Style>
@@ -297,6 +302,7 @@
         <Style TargetType="TextBlock">
             <Setter Property="TextWrapping" Value="Wrap"/>
         </Style>
+        <!-- Flat buttons that light up under the mouse, instead of the default Windows look -->
         <Style TargetType="Button">
             <Setter Property="Foreground" Value="#FF71EFFF"/>
             <Setter Property="Background" Value="#FF172E4C"/>
@@ -327,6 +333,7 @@
     <Grid Background="#FF172E4C">
         <TabControl Background="Black" FontSize="16">
 
+            <!-- Look of the tab headers; the open tab is brighter -->
             <TabControl.Resources>
                 <Style TargetType="TabItem">
                     <Setter Property="FontSize" Value="20" />
@@ -355,6 +362,7 @@
                 </Style>
             </TabControl.Resources>
 
+            <!-- Connection: message log and chat on the left, login details on the right -->
             <TabItem Header="Connection" IsSelected="True">
                 <Grid Background="#FF0F2037" TextElement.FontSize="16">
                     <Grid.ColumnDefinitions>
@@ -384,8 +392,10 @@
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
-                    <TextBox x:Name="InputMsg" Grid.Row="1" Margin="10,5,10,10" KeyUp="SayHelloWorldToServer"/>
+                    <!-- Chat box: Enter sends the text to the server -->
+                    <TextBox x:Name="InputMsg" Grid.Row="1" Margin="10,5,10,10" KeyUp="ChatKeyUp"/>
 
+                    <!-- Login details; saved as you type -->
                     <ScrollViewer Grid.Column="1" Grid.RowSpan="2" VerticalScrollBarVisibility="Auto">
                         <StackPanel Margin="5,5,15,10">
                             <Label Content="Server"/>
@@ -402,6 +412,7 @@
                 </Grid>
             </TabItem>
 
+            <!-- Hints: the player's hint points, and a list of every hint that involves them -->
             <TabItem Header="Hints">
                 <DockPanel Background="#FF0F2037" TextElement.FontSize="16">
                     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="10,5,10,0">
@@ -428,28 +439,32 @@
                 </DockPanel>
             </TabItem>
 
-            <TabItem Header="Launcher">
+            <!-- Mission Select: mission grid on the left, details of the picked mission on the right -->
+            <TabItem Header="Mission Select">
                 <Grid Background="#FF0F2037" TextElement.FontSize="16">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="360"/>
                     </Grid.ColumnDefinitions>
 
-                    <!-- The mission grid; filled by makeLevels() after connecting -->
+                    <!-- The mission grid; filled by BuildMissionGrid() after connecting -->
                     <ContentControl x:Name="ButtonHolder" Margin="10,10,5,10" Focusable="False"/>
 
+                    <!-- The panel. The code shows and hides its parts, see MainWindow.MissionSelect.cs -->
                     <Border Grid.Column="1" Margin="5,10,10,10" Background="#FF172E4C">
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <StackPanel Margin="14,10">
-                                <TextBlock x:Name="LaunchTitle" FontSize="20" FontWeight="Bold" Text="Not connected"/>
-                                <TextBlock x:Name="LaunchText" Margin="0,6,0,0" Text="Connect to your multiworld on the Connection tab first. Your missions will show up here."/>
+                                <TextBlock x:Name="MissionTitle" FontSize="20" FontWeight="Bold" Text="Not connected"/>
+                                <TextBlock x:Name="MissionText" Margin="0,6,0,0" Text="Connect to your multiworld on the Connection tab first. Your missions will show up here."/>
 
+                                <!-- Objectives left over in a mission that is already won -->
                                 <StackPanel x:Name="SkippedPanel" Visibility="Collapsed" Margin="0,14,0,0">
                                     <TextBlock FontWeight="Bold" Text="Skipped objectives:"/>
                                     <TextBlock x:Name="SkippedText" Margin="0,4,0,0"/>
                                 </StackPanel>
 
-                                <StackPanel x:Name="LaunchSteps" Visibility="Collapsed">
+                                <!-- How to start the picked mission in FAF. The code fills in the Step... names. -->
+                                <StackPanel x:Name="MissionSteps" Visibility="Collapsed">
                                     <TextBlock Margin="0,14,0,0" FontWeight="Bold" Text="To launch it:"/>
                                     <TextBlock Margin="0,8,0,0">
                                         1. In the FAF client's co-op section, choose <Run x:Name="StepCampaign" FontWeight="Bold"/> in the first dropdown and <Run x:Name="StepMission" FontWeight="Bold"/> in the second.
@@ -471,7 +486,8 @@
                                     <TextBlock Margin="0,6,0,0" FontSize="13" Text="If the game says &quot;Archipelago inactive&quot;, you launched a different mission from the one picked here."/>
                                 </StackPanel>
 
-                                <StackPanel x:Name="LaunchLegend" Visibility="Collapsed" Margin="0,20,0,0">
+                                <!-- What the colours on the grid mean -->
+                                <StackPanel x:Name="GridLegend" Visibility="Collapsed" Margin="0,20,0,0">
                                     <TextBlock Text="Bright: available"/>
                                     <TextBlock Text="Dim: locked" Foreground="#FF38777F"/>
                                     <TextBlock Text="Green: done" Foreground="#FF50FF00"/>
@@ -483,6 +499,7 @@
                 </Grid>
             </TabItem>
 
+            <!-- Settings: only needed if FAF's folder can't be found automatically -->
             <TabItem Header="Settings">
                 <StackPanel Background="#FF0F2037" TextElement.FontSize="16">
                     <Label Content="FAF maps and mods folder (blank = read from FAF)" Margin="10,10,10,0"/>

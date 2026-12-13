@@ -98,7 +98,6 @@ class Sc1PlayAs(Choice):
 
     option_canon_faction = 0
     option_random_faction_per_mission = 1
-    alias_one_random_faction = 1  # old name, so older YAMLs keep working
     option_random_combos = 2
     option_every_faction = 3
 
@@ -116,7 +115,6 @@ class FaPlayAs(Choice):
     display_name = "Forged Alliance: play as"
 
     option_random_faction_per_mission = 1
-    alias_one_random_faction = 1  # old name, so older YAMLs keep working
     option_random_combos = 2
     option_every_faction = 3
 
@@ -170,6 +168,7 @@ class StartingUnits(StartInventoryPool):
 # The field names here are the option names in the YAML.
 @dataclass
 class SupComOptions(PerGameCommonOptions):
+    """All options of this game. Archipelago adds the ones every game has, like exclude_locations."""
     difficulty: Difficulty
     sc1_campaigns: Sc1Campaigns
     sc1_missions: Sc1Missions

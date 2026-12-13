@@ -8,9 +8,11 @@ local STATE_FILE = '/mods/supcomap/ap_state.lua'
 -- Client faction numbers (match the client and apworld): 0 UEF, 1 Cybran, 2 Aeon, 3 Seraphim.
 local FACTION_KEYS = { [0] = 'uef', [1] = 'cybran', [2] = 'aeon', [3] = 'sera' }
 
+-- Remembered after the first use: the client's state (false = there is none) and this map's key.
 local state = nil
 local mapKey = nil
 
+--- Writes a line the client looks for in the game log.
 function Log(msg)
     LOG('APLOG-' .. msg)
 end
@@ -63,6 +65,7 @@ function Active()
     return s ~= nil and s.Map == MapKey()
 end
 
+--- The faction the player has in this mission: 'uef', 'cybran', 'aeon' or 'sera'.
 function FactionKey()
     local s = GetState()
     return s and FACTION_KEYS[s.Faction or 1] or 'cybran'
@@ -82,6 +85,7 @@ local PREFIXES = {
 -- Letter in the map name (scca_coop_e01) -> the faction that campaign was written for.
 local CAMPAIGNS = { e = 'uef', r = 'cybran', a = 'aeon' }
 
+-- The table in factionmap.lua, loaded when it is first needed.
 local factionMap = nil
 --- Blueprint id of the mission's own faction -> the chosen faction's equivalent. nil if there is none,
 --- if the unit is another faction's (enemies and allies keep theirs) or if nothing needs swapping.
@@ -102,6 +106,7 @@ function SwapId(id)
     return row and row[fac]
 end
 
+-- Each faction's commander (ACU), the unit the player starts with.
 local COMMANDERS = { uef = 'uel0001', cybran = 'url0001', aeon = 'ual0001', sera = 'xsl0001' }
 -- The save of a Forged Alliance mission has one commander per faction; the script spawns one of them.
 local PLAYER_COMMANDERS = { UEFPlayer = true, CybranPlayer = true, AeonPlayer = true }
@@ -115,6 +120,8 @@ function IsHuman(army)
     return brain ~= nil and brain.Name ~= nil and string.sub(brain.Name, 1, 6) == 'Player'
 end
 
+-- A map's save file lists each army's starting units as a tree: groups hold other groups and units.
+
 --- Calls fn(entry, name) for every unit entry (not group) in a save-file unit tree.
 function ForEachSaveUnit(node, fn, name)
     if type(node) ~= 'table' then return end
@@ -127,6 +134,7 @@ function ForEachSaveUnit(node, fn, name)
     end
 end
 
+--- Searches a save-file unit tree for the unit with this name. Returns its entry or nil.
 local function FindSaveUnit(node, name)
     if type(node) ~= 'table' or not node.Units then return nil end
     for childName, child in pairs(node.Units) do
@@ -169,6 +177,7 @@ function SwapPlayerSaveUnits()
     return swapped
 end
 
+--- Army number of the human player.
 function PlayerArmy()
     if ScenarioInfo.HumanPlayers and ScenarioInfo.HumanPlayers.Player1 then
         return ScenarioInfo.HumanPlayers.Player1

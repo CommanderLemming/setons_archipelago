@@ -1,14 +1,19 @@
 -- SupComAP hook (appended to /lua/ScenarioFramework.lua, after the FAF co-op hook).
 -- Takes over the human army's unit/enhancement restrictions and reports mission victory.
+--
+-- How hooks work: the game adds this file to the end of its own file of the same name. Each function here
+-- keeps the game's version in an APBase... variable, replaces it, and calls the original when needed.
 
 do
     local AP = import('/mods/supcomap/lua/ap/core.lua')
 
+    -- The game's own versions of the functions replaced below.
     local APBaseAddRestriction = AddRestriction
     local APBaseRemoveRestriction = RemoveRestriction
     local APBaseRestrictEnhancements = RestrictEnhancements
     local APBasePlayUnlockDialogue = PlayUnlockDialogue
     local APBaseEndOperation = EndOperation
+    -- True while the mod itself is changing restrictions.
     local apApplying = false
 
     --- Runs fn with the mod's own restriction changes allowed through.
@@ -21,15 +26,19 @@ do
         end
     end
 
+    --- True if a restriction change comes from the map script and targets the player. The multiworld
+    --- decides what the player can build, so those are ignored.
     local function Blocked(army)
         return not apApplying and AP.Active() and AP.IsHuman(army)
     end
 
+    -- Forbids units for an army. Other armies than the player's keep what the map script asks for.
     function AddRestriction(army, cats)
         if Blocked(army) then return end
         return APBaseAddRestriction(army, cats)
     end
 
+    -- Allows units again. Map scripts do this as the mission goes on.
     function RemoveRestriction(army, cats, isSilent)
         if Blocked(army) then return end
         return APBaseRemoveRestriction(army, cats, isSilent)
@@ -67,6 +76,7 @@ do
     local APBaseSpawnCommander = SpawnCommander
     function SpawnCommander(brain, unit, effect, name, pauseAtDeath, deathTrigger, enhancements)
         if enhancements and AP.Active() and AP.IsHuman(brain) then
+            -- Look up the unit that will really spawn, and keep only the enhancements it has.
             local bpId = AP.SaveUnitType(brain, unit)
             local bp = bpId and __blueprints[bpId]
             if bp then
@@ -82,6 +92,7 @@ do
         return APBaseSpawnCommander(brain, unit, effect, name, pauseAtDeath, deathTrigger, enhancements)
     end
 
+    -- Runs when the mission ends. A win is the "Mission Complete" check and unlocks the next missions.
     function EndOperation(success, allPrimary, allSecondary, allBonus)
         if success and AP.Active() then
             AP.Log('WIN ' .. AP.MapKey())

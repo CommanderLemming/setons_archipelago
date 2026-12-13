@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SupCom logic editor</title>
+<!-- The page of tools/logic_editor.py: edits which units each objective needs and how important each item
+     is. It has no build step or libraries; the script at the bottom redraws the page after every edit. -->
 <style>
+/* Colours, each as light-dark(light theme, dark theme) */
 :root {
   color-scheme: light dark;
   --bg: light-dark(#f4f6f7, #14181b); --panel: light-dark(#fff, #1c2226);
@@ -14,6 +17,8 @@
   --soft: light-dark(#b9dbe2, #24505a); --edit: light-dark(#b45a00, #f0a04b);
   --bad: light-dark(#b3261e, #ff8a80);
 }
+
+/* Page basics, header and messages */
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 "Segoe UI", system-ui, sans-serif; }
 button, select, input, textarea { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 5px; padding: 5px 10px; }
@@ -40,7 +45,7 @@ main { padding: 16px 20px 80px; }
 table { border-collapse: separate; border-spacing: 0; }
 th { text-align: left; font-weight: 600; }
 
-/* Objective grid */
+/* Objective grid: one row per objective, one column per unit group */
 .grid { table-layout: fixed; width: max-content; }
 .grid .obj { position: sticky; left: 0; z-index: 2; background: var(--panel); width: 300px; border-right: 1px solid var(--line); }
 .grid thead th { vertical-align: bottom; border-bottom: 1px solid var(--line); padding: 8px 0; }
@@ -69,7 +74,7 @@ th { text-align: left; font-weight: 600; }
 .mission { margin-bottom: 26px; }
 .mission > .bar { margin-bottom: 8px; }
 
-/* Groups */
+/* Unit groups tab: one box per group, with a column for each faction */
 .group { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; margin-bottom: 12px; }
 .group .bar { margin-bottom: 10px; }
 .group .name { font-weight: 600; width: 240px; }
@@ -80,7 +85,7 @@ th { text-align: left; font-weight: 600; }
 .cols select { width: 100%; font-size: 13px; padding: 3px 6px; }
 @media (max-width: 900px) { .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid .obj { width: 210px; } }
 
-/* Items */
+/* Items tab: one table with every item */
 .items { width: 100%; }
 .items th, .items td { padding: 4px 12px; border-bottom: 1px solid var(--line); text-align: left; }
 .items th button { border: 0; background: none; padding: 2px 6px; margin: 0 -6px; font-weight: 600; white-space: nowrap; }
@@ -90,6 +95,7 @@ th { text-align: left; font-weight: 600; }
 </style>
 </head>
 <body>
+<!-- The header stays in place; renderHeader() fills in the tabs and the status, render() fills main -->
 <header>
   <h1>SupCom logic editor</h1>
   <nav id="nav"></nav>
@@ -104,15 +110,19 @@ th { text-align: left; font-weight: 600; }
 <script>
 // State: D is what the page edits, saved is the last copy from disk. tools/logic_editor.py does the file work.
 let D, saved, undoStack = [], notice = null;
+// What is open, filtered and sorted. Kept apart from D, because it isn't saved.
 const ui = { tab: 'objectives', mission: 'all', open: null, itemText: '', itemFac: '', itemCls: '', itemUse: '', sort: 'id', desc: false };
+
+// Small helpers
 const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);  // makes a text safe to put in HTML
 const clone = x => JSON.parse(JSON.stringify(x));
 const short = n => n.replace(/ \(\w+ (T\d .*)\)$/, ' · $1');  // "Zeus (Cybran T1 Attack Bomber)" -> "Zeus · T1 Attack Bomber"
-const obj = ref => { const [m, o] = ref.split(',').map(Number); return D.missions[m].objectives[o]; };
+const obj = ref => { const [m, o] = ref.split(',').map(Number); return D.missions[m].objectives[o]; };  // "mission,objective" indexes
 const isDirty = () => JSON.stringify(D) !== JSON.stringify(saved);
 const progression = cls => cls.startsWith('progression');
 
+// Every change to D goes through here: it runs the change, remembers the old state for undo and redraws.
 function edit(change, redraw = true) {
   const before = JSON.stringify(D);
   change();
@@ -128,6 +138,7 @@ function inherited(m, o) {
   const phase = x => Number(x.phase.slice(1));
   return new Set(m.objectives.filter(p => p.kind === 'primary' && (o.key === 'WIN' || phase(p) < phase(o))).flatMap(p => p.needs));
 }
+// Every group an objective needs, inherited or its own.
 const allNeeds = (m, o) => new Set([...inherited(m, o), ...o.needs]);
 
 // Group index -> number of objectives that need it, inherited or not.
@@ -137,6 +148,8 @@ function usage() {
   return n;
 }
 
+// Checks the edits. Errors block saving: bad group names, or required units that aren't progression.
+// Warnings don't: a group without units for some faction.
 function issues() {
   const errors = [], warnings = [], used = usage();
   const cls = Object.fromEntries(D.items.map(i => [i.name, i.cls]));
@@ -152,6 +165,7 @@ function issues() {
   return { errors, warnings };
 }
 
+// Draws the tabs, the status text and which header buttons can be used.
 function renderHeader() {
   const tabs = { objectives: 'Objectives', groups: `Unit groups (${D.groups.length})`, items: `Items (${D.items.length})` };
   $('nav').innerHTML = Object.entries(tabs).map(([k, v]) => `<button data-act="tab" data-v="${k}" ${ui.tab === k ? 'aria-current="page"' : ''}>${v}</button>`).join('');
@@ -162,6 +176,7 @@ function renderHeader() {
   $('undo').disabled = !undoStack.length;
 }
 
+// The boxes with problems above the tab's content.
 function renderMessages() {
   const { errors, warnings } = issues();
   const box = (list, title, bad) => list.length ? `<div class="msg ${bad ? 'bad' : ''}"><strong>${title}</strong><ul>${list.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '';
@@ -169,7 +184,14 @@ function renderMessages() {
     + box(errors, 'Must be fixed before saving', true) + box(warnings, 'Worth checking (you can still save)', false);
 }
 
-const DROPS = { normal: 'Normal: can hold any item', filler: 'Filler only: one drop, never useful or progression', none: 'None: not a location' };
+// Choices for what an objective can give; DROP_SETS in logic_editor.py has where they are stored.
+const DROPS = {
+  normal: 'Normal: can hold any item',
+  filler: 'Filler only: one drop, never useful or progression',
+  none: 'None: not a location',
+};
+
+// The part that folds out under an objective: the units it needs per faction, its drops and its note.
 function detail(m, o, ref) {
   const before = inherited(m, o);
   const rows = [...allNeeds(m, o)].map(g => `<tr><th>${esc(D.groups[g].name)}${before.has(g) ? '<br><span class="dim" style="font-weight:400">inherited</span>' : ''}</th>${D.factions.map(f => `<td>${D.groups[g].units[f].map(u => esc(short(u))).join('<br><span class="dim">or</span> ') || '<span class="dim">not needed</span>'}</td>`).join('')}</tr>`).join('');
@@ -181,8 +203,10 @@ function detail(m, o, ref) {
   </div></td></tr>`;
 }
 
+// One mission's grid: a row per objective, with a button per group to switch it on or off.
 function missionTable(m, mi) {
   let phase = null;
+  // Compare with the saved copy by group name, because indexes shift when a group is deleted.
   const was = saved.missions[mi].objectives;
   const savedName = g => saved.groups[g]?.name;
   const body = m.objectives.map((o, oi) => {
@@ -205,6 +229,7 @@ function missionTable(m, mi) {
     <div class="scroll"><table class="grid"><thead><tr><th class="obj">Objective</th>${D.groups.map((g, i) => `<th class="g"><button data-act="gotoGroup" data-v="${i}" title="Edit the units in &quot;${esc(g.name)}&quot;">${esc(g.name)}</button></th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div></section>`;
 }
 
+// The Objectives tab: mission picker, legend and the grids.
 function viewObjectives() {
   return `<div class="bar">
       <label>Mission <select data-act="mission"><option value="all">All missions</option>${D.missions.map((m, i) => `<option value="${i}" ${ui.mission === String(i) ? 'selected' : ''}>${m.number}. ${esc(m.level)}</option>`).join('')}</select></label>
@@ -214,6 +239,7 @@ function viewObjectives() {
     ${D.missions.map((m, i) => ui.mission === 'all' || ui.mission === String(i) ? missionTable(m, i) : '').join('')}`;
 }
 
+// The Unit groups tab: rename, copy and delete groups, and pick their units per faction.
 function viewGroups() {
   const used = usage();
   return `<div class="bar"><button data-act="addGroup">New group</button><span class="dim">An objective needs one unit from each of its groups. Editing a group changes every objective that uses it.</span></div>
@@ -227,13 +253,20 @@ function viewGroups() {
     </section>`).join('')}`;
 }
 
+// Table rows of the items that match the filters, in the chosen order.
 function itemRows() {
   const used = usage(), inGroups = {}, was = Object.fromEntries(saved.items.map(i => [i.name, i.cls]));
   D.groups.forEach((g, i) => { if (used[i]) Object.values(g.units).flat().forEach(u => (inGroups[u] ??= []).push(g.name)); });
   const text = ui.itemText.toLowerCase();
   const list = D.items.filter(i => (!text || i.name.toLowerCase().includes(text)) && (!ui.itemFac || i.faction === ui.itemFac) && (!ui.itemCls || i.cls === ui.itemCls)
     && (!ui.itemUse || (ui.itemUse === 'yes') === !!inGroups[i.name]));
-  const rank = { name: i => i.name, faction: i => D.factions.indexOf(i.faction), id: i => i.id, cls: i => D.classes.indexOf(i.cls), use: i => inGroups[i.name] ? `0 ${inGroups[i.name].join()}` : '1' }[ui.sort];
+  const rank = {
+    name: i => i.name,
+    faction: i => D.factions.indexOf(i.faction),
+    id: i => i.id,
+    cls: i => D.classes.indexOf(i.cls),
+    use: i => inGroups[i.name] ? `0 ${inGroups[i.name].join()}` : '1',  // required items first
+  }[ui.sort];
   const compare = (a, b) => typeof a === 'string' ? a.localeCompare(b) : a - b;
   list.sort((a, b) => (ui.desc ? -1 : 1) * compare(rank(a), rank(b)) || a.id - b.id);  // ties stay in id order
   ui.shown = list.map(i => i.name);
@@ -245,6 +278,7 @@ function itemRows() {
   }).join('') };
 }
 
+// The Items tab: search and filters, a way to change all shown items at once, and the table.
 function viewItems() {
   const rows = itemRows();
   const head = (key, label, cls = '') => `<th class="${cls}" ${ui.sort === key ? `aria-sort="${ui.desc ? 'descending' : 'ascending'}"` : ''}><button data-act="sort" data-v="${key}" title="Sort by ${label.toLowerCase()}">${label}${ui.sort === key ? (ui.desc ? ' ▼' : ' ▲') : ''}</button></th>`;
@@ -257,6 +291,7 @@ function viewItems() {
     <div class="scroll"><table class="items"><thead><tr>${head('name', 'Item')}${head('faction', 'Faction')}${head('id', 'ID', 'num')}${head('cls', 'Classification')}${head('use', 'Required through')}</tr></thead><tbody id="itemRows">${rows.html}</tbody></table></div>`;
 }
 
+// Redraws the whole page from D and ui, then puts the scroll position and keyboard focus back.
 function render() {
   const left = [...document.querySelectorAll('.scroll')].map(e => e.scrollLeft), top = scrollY;
   const a = document.activeElement, focus = a?.dataset?.act && [a.dataset.act, a.dataset.v];
@@ -267,13 +302,20 @@ function render() {
   if (focus) [...document.querySelectorAll(`[data-act="${focus[0]}"]`)].find(e => e.dataset.v === focus[1])?.focus({ preventScroll: true });
 }
 
+// What each button does. A button names its action in data-act and what it applies to in data-v.
 const clicks = {
   tab(v) { ui.tab = v; render(); scrollTo(0, 0); },
   open(v) { ui.open = ui.open === v ? null : v; render(); },
-  gotoGroup(v) { ui.tab = 'groups'; render(); const e = $(`group-${v}`); scrollTo(0, e.offsetTop - document.querySelector('header').offsetHeight - 12); e.querySelector('input').focus({ preventScroll: true }); },
+  gotoGroup(v) {
+    ui.tab = 'groups';
+    render();
+    const e = $(`group-${v}`);
+    scrollTo(0, e.offsetTop - document.querySelector('header').offsetHeight - 12);
+    e.querySelector('input').focus({ preventScroll: true });
+  },
   cell(v) {
     const [m, o, g] = v.split(',').map(Number), x = D.missions[m].objectives[o];
-    if (inherited(D.missions[m], x).has(g)) return;
+    if (inherited(D.missions[m], x).has(g)) return;  // can only be changed on the earlier objective
     edit(() => x.needs = x.needs.includes(g) ? x.needs.filter(i => i !== g) : [...x.needs, g]);
   },
   sort(v) { ui.desc = ui.sort === v && !ui.desc; ui.sort = v; render(); },
@@ -281,23 +323,54 @@ const clicks = {
   copyGroup(v) { edit(() => D.groups.push({ name: freeName(D.groups[v].name + ' copy'), units: clone(D.groups[v].units) })); focusLastGroup(); },
   dropGroup(v) {
     const g = Number(v);
-    edit(() => { D.groups.splice(g, 1); for (const m of D.missions) for (const o of m.objectives) o.needs = o.needs.filter(i => i !== g).map(i => i > g ? i - 1 : i); });
+    edit(() => {
+      D.groups.splice(g, 1);
+      // Objectives refer to groups by index, so the ones after it move down.
+      for (const m of D.missions) for (const o of m.objectives) o.needs = o.needs.filter(i => i !== g).map(i => i > g ? i - 1 : i);
+    });
   },
   dropUnit(v) { const [g, f, k] = v.split(','); edit(() => D.groups[g].units[f].splice(k, 1)); },
 };
+
+// The same for dropdowns and text boxes, which also pass themselves along.
 const changes = {
   mission(_, e) { ui.mission = e.value; ui.open = null; render(); },
   drops(v, e) { edit(() => obj(v).drops = e.value); },
   note(v, e) { edit(() => obj(v).note = e.value, false); },
-  groupName(v, e) { edit(() => { const g = D.groups[v]; if (saved.groups.some(s => s.name === g.name)) g.was ??= g.name; g.name = e.value.trim(); if (g.was === g.name) delete g.was; }); },
+  groupName(v, e) {
+    edit(() => {
+      // Remember the saved name, so a renamed group isn't marked as changed everywhere.
+      const g = D.groups[v];
+      if (saved.groups.some(s => s.name === g.name)) g.was ??= g.name;
+      g.name = e.value.trim();
+      if (g.was === g.name) delete g.was;
+    });
+  },
   addUnit(v, e) { const [g, f] = v.split(','); if (e.value) edit(() => D.groups[g].units[f].push(e.value)); },
   filter(v, e) { ui[v] = e.value; render(); },
   cls(v, e) { edit(() => D.items.find(i => i.name === v).cls = e.value); },
-  bulk(_, e) { const shown = new Set(ui.shown); if (e.value) edit(() => D.items.forEach(i => { if (shown.has(i.name)) i.cls = e.value; })); },
+  bulk(_, e) {
+    const shown = new Set(ui.shown);
+    if (e.value) edit(() => D.items.forEach(i => { if (shown.has(i.name)) i.cls = e.value; }));
+  },
 };
-function freeName(base) { let n = base, i = 2; while (D.groups.some(g => g.name === n)) n = `${base} ${i++}`; return n; }
-function focusLastGroup() { const e = $(`group-${D.groups.length - 1}`); e.scrollIntoView(); e.querySelector('input').select(); }
 
+// A group name that isn't taken yet: "New group", "New group 2" and so on.
+function freeName(base) {
+  let n = base, i = 2;
+  while (D.groups.some(g => g.name === n)) n = `${base} ${i++}`;
+  return n;
+}
+
+// Scrolls to a group that was just added and selects its name, ready to type a new one.
+function focusLastGroup() {
+  const e = $(`group-${D.groups.length - 1}`);
+  e.scrollIntoView();
+  e.querySelector('input').select();
+}
+
+// The page is redrawn all the time, so listen on the parts that stay instead of on each button. Typing in
+// the search box only redraws the rows, so the box keeps its focus.
 $('main').addEventListener('click', e => { const t = e.target.closest('button[data-act]'); if (t) clicks[t.dataset.act](t.dataset.v); });
 $('nav').addEventListener('click', e => { const t = e.target.closest('button'); if (t) clicks.tab(t.dataset.v); });
 $('main').addEventListener('change', e => changes[e.target.dataset.act]?.(e.target.dataset.v, e.target));
@@ -308,7 +381,10 @@ $('main').addEventListener('input', e => {
   $('itemRows').innerHTML = rows.html; $('itemCount').textContent = rows.count;
 });
 
+// Goes back to how things were before the last edit.
 function undo() { if (undoStack.length) { D = JSON.parse(undoStack.pop()); notice = null; render(); } }
+
+// Sends everything to logic_editor.py, which writes the files and sends back what they say now.
 async function save() {
   document.activeElement?.blur();  // commit a note or name still being typed
   if ($('save').disabled) return;
@@ -326,6 +402,8 @@ async function save() {
   }
   render();
 }
+
+// Header buttons, Ctrl+S and Ctrl+Z, and a warning before leaving with unsaved changes
 $('undo').onclick = undo;
 $('save').onclick = save;
 $('discard').onclick = () => edit(() => D = clone(saved));  // goes on the undo stack, so it can be taken back
@@ -336,6 +414,7 @@ addEventListener('keydown', e => {
 });
 addEventListener('beforeunload', e => { if (D && isDirty()) e.preventDefault(); });
 
+// Load the world files and draw the page for the first time.
 fetch('/data').then(r => r.json()).then(d => { D = d; saved = clone(d); render(); })
   .catch(() => { $('main').innerHTML = '<div class="msg bad">Could not load the world files. Open this page by running <code>python tools/logic_editor.py</code>, not by opening the HTML file directly.</div>'; });
 </script>

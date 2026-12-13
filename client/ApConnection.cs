@@ -13,6 +13,7 @@ using System.Threading.Tasks;
 
 namespace SupComClient
 {
+    /// <summary>One connection to the server, which replaces itself with a new one if it is lost.</summary>
     public sealed class ApConnection
     {
         const string GameName = "Supreme Commander";
@@ -22,33 +23,39 @@ namespace SupComClient
         // The library allows itself 4 seconds each to connect and log in, but can get stuck in between.
         static readonly TimeSpan LoginTimeout = TimeSpan.FromSeconds(15);
 
+        /// <summary>Everything needed to log in again after a lost connection.</summary>
         record Login(Uri Server, string Slot, string? Password);
 
-        // Both may be called from the socket thread.
+        // Called with each server message, and each item sent. Both may be called from the socket thread.
         readonly Action<string> log;
         readonly Action<ItemSendLogMessage> itemSent;
         Login? lastLogin;            // the last one that worked; null = don't reconnect
-        bool busy;
-        bool retrying;
+        bool busy;                   // a login is in progress
+        bool retrying;               // the connection was lost; the fields below say when to try again
         bool goalSent;
         int failedRetries;
         TimeSpan retryDelay;
         DateTime nextRetry;
 
+        /// <summary>Doesn't connect yet. log shows a line to the player; itemSent hears about every item
+        /// sent in the multiworld.</summary>
         public ApConnection(Action<string> log, Action<ItemSendLogMessage> itemSent)
         {
             this.log = log;
             this.itemSent = itemSent;
         }
 
+        /// <summary>The library's object for the current connection; null until the first successful login.</summary>
         public ArchipelagoSession? Session { get; private set; }
 
+        /// <summary>True while the server can be reached.</summary>
         public bool Connected => Session != null && Session.Socket.Connected;
 
-        // Turns the server and port boxes into an address. A port in the server text wins.
-        // Throws FormatException with a message for the player.
+        /// <summary>Turns the server and port boxes into an address. A port in the server text wins.
+        /// Throws FormatException with a message for the player.</summary>
         public static Uri ParseServer(string text, int port)
         {
+            // Split off a prefix like ws://, if there is one.
             string rest = text.Trim().TrimEnd('/');
             string scheme = "unspecified"; // the library tries wss, then ws
             int at = rest.IndexOf("://", StringComparison.Ordinal);
@@ -81,7 +88,7 @@ namespace SupComClient
             return new Uri(scheme + "://" + uri.Host + ":" + port);
         }
 
-        // Connects as the player asked. If it fails, an earlier connection that still works is kept.
+        /// <summary>Connects as the player asked. If it fails, an earlier connection that still works is kept.</summary>
         public async Task<LoginResult> ConnectAsync(Uri server, string slot, string? password)
         {
             if (busy) return new LoginFailure("Already connecting.");
@@ -91,12 +98,13 @@ namespace SupComClient
             return result;
         }
 
-        // Call regularly. Retries a lost connection when it is due; returns the login if it worked.
+        /// <summary>Call regularly. Retries a lost connection when it is due; returns the login if it worked.</summary>
         public async Task<LoginSuccessful?> ReconnectIfLost()
         {
             if (busy || lastLogin == null || Connected) return null;
             if (!retrying)
             {
+                // The connection was just lost: tell the player and plan the first retry.
                 retrying = true;
                 failedRetries = 0;
                 retryDelay = FirstRetryDelay;
@@ -125,12 +133,13 @@ namespace SupComClient
             {
                 log("Still can't reconnect. If the room is on archipelago.gg, open its page: that wakes it up, and its port may have changed.");
             }
+            // Wait twice as long before each new try, up to MaxRetryDelay.
             retryDelay = retryDelay * 2 < MaxRetryDelay ? retryDelay * 2 : MaxRetryDelay;
             nextRetry = DateTime.UtcNow + retryDelay;
             return null;
         }
 
-        // Drops the connection and stops reconnecting.
+        /// <summary>Drops the connection and stops reconnecting.</summary>
         public void Disconnect()
         {
             lastLogin = null;
@@ -139,6 +148,7 @@ namespace SupComClient
             Session = null;
         }
 
+        /// <summary>Tries to log in once, with a time limit. Only a successful login replaces the current session.</summary>
         async Task<LoginResult> TryLogin(Login login)
         {
             busy = true;
@@ -163,6 +173,7 @@ namespace SupComClient
                     Release(session);
                     return result;
                 }
+                // It worked: switch over to the new session.
                 Release(Session);
                 Session = session;
                 lastLogin = login;
@@ -175,6 +186,7 @@ namespace SupComClient
             }
         }
 
+        /// <summary>Passes on a message from the server: chat, joins, and items being sent.</summary>
         void LogMessage(LogMessage message)
         {
             log(message.ToString());
@@ -182,7 +194,7 @@ namespace SupComClient
             if (message is ItemSendLogMessage sent and not HintItemSendLogMessage) itemSent(sent);
         }
 
-        // Closes a session we no longer use, without waiting for it.
+        /// <summary>Closes a session we no longer use, without waiting for it.</summary>
         void Release(ArchipelagoSession? session)
         {
             if (session == null) return;
@@ -194,10 +206,11 @@ namespace SupComClient
             });
         }
 
-        // Finishes once the checks are recorded locally. The sending itself isn't waited for:
-        // if it fails, the game logs still have the checks and they go out after reconnecting.
+        /// <summary>Sends location checks. Finishes once they are recorded locally. The sending itself isn't
+        /// waited for: if it fails, the game logs still have the checks and they go out after reconnecting.</summary>
         public Task SendChecks(long[] ids) => Connected ? Session!.Locations.CompleteLocationChecksAsync(ids) : Task.CompletedTask;
 
+        /// <summary>Tells the server that the player reached their goal, once per connection.</summary>
         public void SendGoal()
         {
             if (goalSent || !Connected) return;
@@ -205,6 +218,7 @@ namespace SupComClient
             _ = Session!.Socket.SendPacketAsync(new StatusUpdatePacket { Status = ArchipelagoClientState.ClientGoal });
         }
 
+        /// <summary>Sends a chat message or a server command like !hint.</summary>
         public void SendChat(string text)
         {
             if (Connected) _ = Session!.Socket.SendPacketAsync(new SayPacket { Text = text });

@@ -1,6 +1,11 @@
 -- Units every faction can always build: engineers, factories, eco, HQ/support factories, gate stubs.
 -- Based on original work by Qsfff (BasicRestriction.Lua).
+--
+-- How to read an id: the second letter is the faction (r Cybran, e UEF, a Aeon, s Seraphim) and the third
+-- is the kind (l land, a air, s navy, b structure). Ids starting with z are support factories.
+-- Look ids up on https://fafunits.com.
 Units = {
+    -- Cybran
     'url0105',
     'urb0101',
     'urb0102',
@@ -34,6 +39,7 @@ Units = {
     'zrb9603',
     'urb4207',
     'urb0302',
+    -- Seraphim
     'xsl0105',
     'xsl0208',
     'xsl0301',
@@ -58,6 +64,7 @@ Units = {
     'zsb9602',
     'xsb0303',
     'zsb9603',
+    -- UEF
     'uel0105',
     'ueb0101',
     'uel0208',
@@ -86,6 +93,7 @@ Units = {
     'ueb0303',
     'zeb9603',
     'xeb0204',
+    -- Aeon
     'ual0105',
     'uab0101',
     'uab0102',

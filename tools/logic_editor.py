@@ -21,6 +21,7 @@ from pathlib import Path
 TOOLS = Path(__file__).resolve().parent
 WORLD = TOOLS.parent / "world" / "supreme-commander"
 FACTIONS = ["UEF", "Cybran", "Aeon", "Sera"]
+# Item classifications: name on the page -> how it is written in data.py.
 CLASSES = {
     "progression+useful": "ItemClassification.progression | ItemClassification.useful",
     "progression": "ItemClassification.progression",
@@ -53,14 +54,17 @@ DEFAULT_NAMES = {
 
 
 def read(name):
+    """Text of a world file. Reads bytes so that its line endings stay as they are."""
     return (WORLD / name).read_bytes().decode("utf-8")
 
 
 def write(name, text):
+    """Replaces a world file, without changing line endings."""
     (WORLD / name).write_bytes(text.encode("utf-8"))
 
 
 def version():
+    """Fingerprint of the world files, to notice when they change while the page is open."""
     h = hashlib.sha256()
     for name in ("data.py", "requirements.json", "missions.json"):
         h.update((WORLD / name).read_bytes())
@@ -74,6 +78,7 @@ def assignments(src):
 
 
 def classifications(nodes):
+    """{item name: classification}, with the names in CLASSES. Others are kept as written in data.py."""
     by_source = {v: k for k, v in CLASSES.items()}
     node = nodes["DEFAULT_ITEM_CLASSIFICATIONS"]
     return {k.value: by_source.get(ast.unparse(v), ast.unparse(v)) for k, v in zip(node.keys, node.values)}
@@ -84,9 +89,11 @@ def load_groups(req, missions):
     groups, index, needs = [], {}, {}
 
     def signature(units):
+        """The units in a form that can be a dict key, to recognise a group that is already there."""
         return tuple(tuple(units.get(f, [])) for f in FACTIONS)
 
     def add(units, name=None):
+        """Adds a group and returns its index. Numbers the name if it is taken."""
         units = {f: list(units.get(f, [])) for f in FACTIONS}
         taken = {g["name"] for g in groups}
         base = name or DEFAULT_NAMES.get((next(iter(units["UEF"]), None), len(units["UEF"]))) or "Unnamed group"
@@ -96,6 +103,7 @@ def load_groups(req, missions):
         groups.append({"name": name, "units": units})
         return index.setdefault(signature(units), len(groups) - 1)
 
+    # Start with the groups that are stored by name, then work out which ones each objective uses.
     for name, units in req.get("_groups", {}).items():
         add(units, name)
     named = {g["name"]: i for i, g in enumerate(groups)}
@@ -107,6 +115,7 @@ def load_groups(req, missions):
             # Trust the stored names only while they still match the unit lists (hand edits win).
             if "_groups" not in entry or None in ids or any(
                     [groups[i]["units"][f] for i in ids if groups[i]["units"][f]] != entry.get(f, []) for f in FACTIONS):
+                # Rebuild them from the unit lists: the first list of every faction is one group, and so on.
                 ids = []
                 for i in range(max((len(entry.get(f, [])) for f in FACTIONS), default=0)):
                     units = {f: entry[f][i] for f in FACTIONS if i < len(entry.get(f, []))}
@@ -123,6 +132,7 @@ def load_groups(req, missions):
 
 
 def load():
+    """Everything the page shows, read from the world files."""
     nodes = assignments(read("data.py"))
     literal = {k: ast.literal_eval(nodes[k]) for k in ("ITEM_NAME_TO_ID", "LEVELS", *DROP_SETS.values())}
     faction_of = {n: f for f in FACTIONS for n in ast.literal_eval(nodes[f"{f.lower()}_items"])}
@@ -153,6 +163,7 @@ def load():
 def dump_requirements(req):
     """Same layout as the original file: one line per faction, so git diffs stay readable."""
     def line(v):
+        """A value as JSON on one line."""
         return json.dumps(v, ensure_ascii=False)
 
     top = []
@@ -169,6 +180,7 @@ def dump_requirements(req):
 
 
 def new_requirements(data, old):
+    """The contents of requirements.json after the page's edits. Raises ValueError on bad group names."""
     groups = data["groups"]
     names = [g["name"].strip() for g in groups]
     if len(set(names)) != len(names) or "" in names:
@@ -194,21 +206,26 @@ def new_requirements(data, old):
 
 
 def new_data_py(data, src):
+    """The text of data.py after the page's edits. Only changes the lines it has to, so comments and
+    everything else in the file stay as they are."""
     nodes = assignments(src)
     old = classifications(nodes)
     eol = "\r\n" if "\r\n" in src else "\n"
     lines = src.split(eol)
 
-    row = nodes["DEFAULT_ITEM_CLASSIFICATIONS"].lineno - 1
+    # Item classifications: the table has one '    "name": classification,' line per item.
+    table = nodes["DEFAULT_ITEM_CLASSIFICATIONS"]
+    rows = range(table.lineno - 1, table.end_lineno)
     for item in data["items"]:
         if item["cls"] != old[item["name"]]:
-            pattern = re.compile(re.escape(json.dumps(item["name"], ensure_ascii=False)) + r": [^,}]+")
-            lines[row], hits = pattern.subn(
-                lambda _: f"{json.dumps(item['name'], ensure_ascii=False)}: {CLASSES[item['cls']]}", lines[row])
-            if hits != 1:
+            key = f"    {json.dumps(item['name'], ensure_ascii=False)}: "
+            hits = [row for row in rows if lines[row].startswith(key)]
+            if len(hits) != 1:
                 raise ValueError(f"Could not update the classification of {item['name']} in data.py.")
+            _, _, comment = lines[hits[0]].partition(",  #")
+            lines[hits[0]] = f"{key}{CLASSES[item['cls']]}," + (f"  #{comment}" if comment else "")
 
-    # Bottom set first, so the line numbers of the other one stay right.
+    # The sets of objectives with special drops. Bottom set first, so the line numbers of the other one stay right.
     for drops, name in sorted(DROP_SETS.items(), key=lambda d: -nodes[d[1]].lineno):
         node = nodes[name]
         was = ast.literal_eval(node)
@@ -225,8 +242,10 @@ def new_data_py(data, src):
 
 
 def save(data):
+    """Writes the page's edits to the world files. Raises ValueError, without saving, if they don't add up."""
     if data["version"] != version():
         raise ValueError("The world files changed on disk since this page loaded. Reload the page, then redo your edits.")
+    # The generator only counts progression items, so anything an objective needs has to be one.
     classes = {i["name"]: i["cls"] for i in data["items"]}
     for mission in data["missions"]:
         for obj in mission["objectives"]:
@@ -246,7 +265,10 @@ def save(data):
 
 
 class Handler(BaseHTTPRequestHandler):
+    """The web server behind the page: / is the page, /data the world files, /save writes them."""
+
     def reply(self, status, body, kind="application/json"):
+        """Sends a response: bytes as they are, anything else as JSON."""
         raw = body if isinstance(body, bytes) else json.dumps(body).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", f"{kind}; charset=utf-8")
@@ -263,6 +285,7 @@ class Handler(BaseHTTPRequestHandler):
         return self.headers.get("Host") in hosts and (origin is None or origin in [f"http://{h}" for h in hosts])
 
     def do_GET(self):
+        """Serves the page and its data."""
         if not self.local():
             return self.reply(403, {"error": "Local use only."})
         if self.path == "/":
@@ -272,6 +295,7 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(404, {"error": "Not found."})
 
     def do_POST(self):
+        """Saves the page's edits and sends back the new state of the files, or what was wrong."""
         if not self.local() or self.path != "/save":
             return self.reply(403, {"error": "Local use only."})
         try:
@@ -281,10 +305,11 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(400, {"error": str(e) if isinstance(e, (ValueError, OSError)) else f"Bad data: {e!r}"})
 
     def log_message(self, *args):
-        pass
+        """Keeps the console quiet; by default every request is printed."""
 
 
 def main():
+    """Starts the server, for this computer only, and opens the page in the browser."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--no-browser", action="store_true")

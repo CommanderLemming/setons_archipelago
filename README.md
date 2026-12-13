@@ -22,13 +22,14 @@ NOTE: I did yoink an archipelago logo to use as the mod icon, that has a slightl
   - Loyalist had a leading space character in the data file
   - The client hard-coded Qsfff's directories into the .NET code, so the user-entered file paths were ignored
   - ^If you want to pick up from human-only code and do this project differently, this would be where to do it.
-- I prompt with a target of a small piece of functionality in plan mode, read through it and double-check everything + add/remove stuff as necessary from the plan, let it run, then spot-check the code myself. Once a piece of functionality is done, wipe context. I'm aiming to do a bigger code readability pass since some of the loops get a little gross. Commits are all human after this review, which is why the commit documentation is pretty horrible (sorry about that).
+- I prompt with a target of a small piece of functionality in plan mode, read through it and double-check everything + add/remove stuff as necessary from the plan, let it run, then spot-check the code myself. Once a piece of functionality is done, wipe context. I'm aiming to do a bigger code readability pass since some of the loops get a little gross. Commits are all human after this review process, which is why the commit documentation is pretty horrible (sorry about that).
 - Once a decent enough grouping of new features/functionality exists, I try to play through a quick test run and look for issues
 - I'm also aiming to keep the markdown files as 90%+ human written to inspire a bit more confidence that I didn't just fling AI at the problem and hope for the best.
-- Classifying units has been a manual process - I just had AI throw me together `tools/logic_editor.py`, and then I went and classified things myself. Most of the bread-and-butter units are in a progression + useful classification, with some arbitrary unlock spot like needing t2 econ around mission 2-3. The rest are useful, and late game artillery/niche units/T1 radar + sonar/nukes are marked filler.
+- Classifying units has been a manual process - I just had AI throw me together `tools/logic_editor.py`, and then I went and classified things myself. Most of the bread-and-butter units are in a progression + useful classification, with some arbitrary unlock spot like needing t2 econ around mission 2-3. The rest are useful, and late game artillery/niche units/t1 radar/t1 torpedo defense/nukes are marked filler. **Warning that the later missions in SupCom1/FA are still a guess, I haven't played every mission yet to confirm/deny the requirements.**
 
 ## Credit
-- Based on original code by **Qsfff**: the apworld, client, and the unlock and objective design. See their repo [here](https://github.com/Qsfff/Supreme-Commander-APworld)
+- Based on original code by **Qsfff**: the apworld, client, and the unlock/objective design. See their repo [here](https://github.com/Qsfff/Supreme-Commander-APworld)
+  - If this repo was not avaialble when I was messing around with Archipelago, I probably would've just given up and picked another game. The original project shows so much cool potential that I decided to pick it up.
 - [FAF Project](https://www.faforever.com/)
 - [FAF Unit database](https://fafunits.com/)
 - [FAF modding info](https://wiki.faforever.com/en/Development/Modding)
@@ -47,7 +48,7 @@ NOTE: I did yoink an archipelago logo to use as the mod icon, that has a slightl
     - Grey = stuff exchanged between others
 - **`client/`: C# client.** Talks to the Archipelago server and tracks progress.
   - Installs the mod into FAF's mods folder when you initially connect, if you don't have it. <!-- TODO: maybe remove this and just let people do it? -->
-  - Writes `ap_state.lua` (mission, faction, difficulty, unlocks) for the mod to read.
+  - Writes `mods/SupComAP/ap_state.lua` (mission, faction, difficulty, unlocks) for the mod to read.
   - Reads the mod's log lines and sends the location checks.
 - **`world/supreme-commander/`: the apworld.** Each FAF co-op objective (`M1P1`, `M2S1`, ...) plus
   "Mission Complete" is a location (`missions.json`). Unit requirements per objective are in
@@ -90,11 +91,11 @@ NOTE: I did yoink an archipelago logo to use as the mod icon, that has a slightl
     - i.e. if you have FAF installed in a drive besides C:/, you *NEED* to configure this.
     - FAF has a button in the top left -> go to settings -> Forged Alliance Forever -> Maps and Mods Location (this will be the directory you need to type in)
 3. Set up your world, then enter the server/port/slot name/password and hit connect. This will throw the mod into your FAF mods folder based on the path in step 2.
-4. Click the upper-left mission in the "launcher" tab, and follow the steps on the FAF client to host/start a mission!
+4. Click the upper-left mission in the "Mission Select" tab, and follow the steps on the FAF client to host/start a mission!
 
 ## Playing
 1. Generate a seed with the apworld, then connect the client.
-2. Click an unlocked mission in the client's Launcher tab. The panel next to the grid shows the
+2. Click an unlocked mission in the client's Mission Select tab. The panel next to the grid shows the
    steps below for that mission.
 3. In the FAF client's co-op section, choose the campaign (e.g. **Vanilla Cybran campaign**), then the mission
    (e.g. **Liberation - V20**). Host it alone, with a password so nobody joins.
@@ -132,11 +133,11 @@ We will calculate the number of objectives that the campaign will have, and the 
 - If locations \> units, we're just generating a "Nothing" filler item for each location above the unit count. This is to be replaced with future stuff.
 
 ### Anti-softlock items
-By default, the options will try to hand you a starting inventory of a t1 bomber, a t1 sub, a t1 tank, and a t1 cruiser. 
+By default, the options will try to hand you a starting inventory of a t1 bomber, a t1 sub, a t1 tank, and a t1 frigate. 
 This is because the first mission of all campaigns has a hard requirement to build 3-5 of these units to progress. If you remove them from the starting inventory, archipelago *might* give you them early since I marked them required in the right places, but it might also give them to another world and leave you stuck sitting for a while on your first mission.
 
 ## Features on my radar (in rough order)
-1. Rework the original code to use a mod, and remove all copyrighted content. Test with the Cybran campaign on multiple factions. <- we are here
+1. Rework the original code to use a mod, and remove all copyrighted content. Test with the Cybran campaign on multiple factions.
 2. Nicer display of console events in-game and polish for an initial release back to discord
     - Update the options editor since it is WONKY in the archipelago client
     - More accessibility work/readability on the client, potentially merge the console + map to one tab, or make the grid have (locked), (complete), (available) labels on them for colorblind users
@@ -161,9 +162,9 @@ This is because the first mission of all campaigns has a hard requirement to bui
 - First, install Supreme Commander Forged Alliance, either from Steam or GOG
 - Second, install Forged Alliance Forever
 - FAF should have buttons in the upper-left menu that let you see all of your file locations, including the map/mods folder needed
-- A REALLY common issue with running Forged Alliance on newer PCs is your audio settings. Windows has some nonsense in 11 that absolutely brutalizes old games
+- A REALLY common issue with running Forged Alliance on newer PCs is your audio settings. Windows has some nonsense in 11 that absolutely brutalizes old games. Usually the game will be silent, or randomly crash.
   - Open control panel -> hardware and sound -> Manage audio devices (under sound)
   - Find your audio device -> right click -> properties -> advanced
-  - Turn the default format down to the lowest Hz you can (usually CD or DVD quality, studio at 24 bit works for me)
+  - Turn the default format down to the lowest Hz you can (usually CD or DVD quality, studio at 24 bit/44100 Hz works for me)
   - Turn off audio enhancements, and apply
 - If it mysteriously crashes ~30-40mins into a game, you may need to also apply the [4GB patch](https://ntcore.com/4gb-patch/) to your ForgedAlliance executable. This lets it use more virtual memory, and avoids crashes related to memory access.

@@ -10,11 +10,14 @@ using System.Text;
 
 namespace SupComClient
 {
+    /// <summary>Collects what to announce in-game and writes it into ap_state.lua. messages.lua in the mod
+    /// shows it.</summary>
     public sealed class GameFeed
     {
-        const int MaxEvents = 200;
-        const int MaxLineLength = 140;
+        const int MaxEvents = 200;     // older ones are dropped, so the file stays small
+        const int MaxLineLength = 140; // characters that fit on screen
 
+        /// <summary>One announcement. Kind is "sent" or "other", which decides its colour.</summary>
         record Event(string Id, string Kind, string Text);
 
         // Filled from the Archipelago socket thread, emptied by AppendTo.
@@ -25,6 +28,7 @@ namespace SupComClient
         readonly List<string> received = new List<string>();
         int lastId;
 
+        /// <summary>Forgets everything, for when the player connects to a different slot.</summary>
         public void Clear()
         {
             incoming.Clear();
@@ -32,7 +36,8 @@ namespace SupComClient
             received.Clear();
         }
 
-        // Items for us are left out: AddReceived covers them, even ones sent while we were offline.
+        /// <summary>Words an item that was just sent to another player. Items for us are left out: AddReceived
+        /// covers them, even ones sent while we were offline.</summary>
         public void ItemSent(ItemSendLogMessage message)
         {
             if (message.IsReceiverTheActivePlayer) return;
@@ -44,11 +49,12 @@ namespace SupComClient
             else Add("other", message.Sender.Alias + " sent " + item + " to " + message.Receiver.Alias + place);
         }
 
-        // Ids differ between client runs, so the mod never mistakes a new event for an old one.
+        /// <summary>Queues an event. Ids differ between client runs, so the mod never mistakes a new event for
+        /// an old one.</summary>
         void Add(string kind, string text) => incoming.Enqueue(new Event(
             DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "-" + System.Threading.Interlocked.Increment(ref lastId), kind, text));
 
-        // Adds the items that aren't listed yet. Takes the whole list, as the server orders it.
+        /// <summary>Adds the items that aren't listed yet. Takes the whole list, as the server orders it.</summary>
         public void AddReceived(IReadOnlyList<ItemInfo> items, int ownSlot, Func<ItemInfo, bool> isUnlock)
         {
             foreach (ItemInfo item in items.Skip(received.Count))
@@ -61,7 +67,7 @@ namespace SupComClient
             }
         }
 
-        // Writes the Received and Feed tables of ap_state.lua.
+        /// <summary>Writes the Received and Feed tables of ap_state.lua.</summary>
         public void AppendTo(StringBuilder body)
         {
             while (incoming.TryDequeue(out Event? e)) events.Add(e);
@@ -78,8 +84,8 @@ namespace SupComClient
             body.AppendLine("    },");
         }
 
-        // Quotes a line for ap_state.lua, which the game runs. Names come from other players and games,
-        // so they can hold anything, e.g. "UEF ACU The 'Billy': Advanced Tactical Missile Launcher".
+        /// <summary>Quotes a line for ap_state.lua, which the game runs. Names come from other players and games,
+        /// so they can hold anything, e.g. "UEF ACU The 'Billy': Advanced Tactical Missile Launcher".</summary>
         public static string LuaString(string text)
         {
             // The mod logs the lines it shows, and the client takes "APLOG-" in the game log as a check.

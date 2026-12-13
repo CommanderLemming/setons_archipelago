@@ -1,5 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
+  <!-- A Windows desktop program using WPF, Microsoft's window toolkit -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
@@ -8,6 +9,7 @@
     <UseWPF>true</UseWPF>
   </PropertyGroup>
 
+  <!-- Faction icons, built into the program as resources (see the Resource entries below) -->
   <ItemGroup>
     <None Remove="aeon.png" />
     <None Remove="cybran.png" />
@@ -15,6 +17,7 @@
     <None Remove="uef.png" />
   </ItemGroup>
 
+  <!-- Libraries: the Archipelago network client, and JSON reading and writing -->
   <ItemGroup>
     <PackageReference Include="Archipelago.MultiClient.Net" Version="6.7.1" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />

@@ -8,6 +8,7 @@
 local AP = import('/mods/supcomap/lua/ap/core.lua')
 local Messages = import('/mods/supcomap/lua/ap/messages.lua')
 
+--- Adds unit ids to a category set (nil = empty) and returns it. Ids the game doesn't know are skipped.
 local function AddIds(cats, ids)
     for _, id in ipairs(ids or {}) do
         local c = categories[string.lower(id)]
@@ -20,6 +21,7 @@ local function AddIds(cats, ids)
     return cats
 end
 
+--- Sets what the player can build to the basic units plus everything received so far.
 function Apply()
     local state = AP.GetState()
     if not state then return end
@@ -42,6 +44,7 @@ function Apply()
     AP.Log('UNLOCKS ' .. AP.MapKey() .. ' ' .. tostring(state.Seq))
 end
 
+--- Length of a list that may be missing.
 local function Count(list)
     return table.getn(list or {})
 end
@@ -59,6 +62,7 @@ function CheckForChanges()
     end
 end
 
+--- Checks for news from the client every 5 seconds, for as long as the mission runs.
 function RefreshThread()
     while true do
         WaitSeconds(5)

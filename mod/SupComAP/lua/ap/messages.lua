@@ -2,6 +2,7 @@
 
 local AP = import('/mods/supcomap/lua/ap/core.lua')
 
+-- Where and how messages appear. PrintText accepts these positions:
 -- lefttop, leftcenter, leftbottom, centertop, center, centerbottom, righttop, rightcenter, rightbottom
 local LOCATION = 'leftcenter'
 local FONT_SIZE = 18
@@ -11,10 +12,12 @@ local MAX_LINES = 6     -- most lines shown per update
 local GREEN = 'ff50ff00'    -- AARRGGBB; items for us
 local BLUE = 'ff60b0ff'     -- items we sent to others
 local GREY = 'ffc0c0c0'     -- items between other players
-local ORANGE = 'ffffa030'
+local ORANGE = 'ffffa030'   -- warnings
 
+-- Faction names as shown to the player.
 local FACTION_NAMES = { uef = 'UEF', cybran = 'Cybran', aeon = 'Aeon', sera = 'Seraphim' }
 
+--- Shows one line on screen and copies it to the game log.
 function Show(text, color)
     LOG('SupComAP: ' .. text)
     PrintText(text, FONT_SIZE, color, DURATION, LOCATION)
@@ -46,11 +49,13 @@ local UNIT_KINDS = {
     { Letter = 'a', Name = 'air units' },
     { Letter = 'b', Name = 'structures' },
 }
+-- Blueprint categories for tiers 1 to 4.
 local TIERS = { 'TECH1', 'TECH2', 'TECH3', 'EXPERIMENTAL' }
 
 --- One line per kind of unit with what is unlocked for the faction being played, and one for upgrades.
 --- Units everyone can always build (basic_unlocks.lua) aren't counted.
 function UnlockSummary(state)
+    -- Count the received units per kind and tier, skipping other factions' units.
     local faction = FACTION_CATEGORIES[AP.FactionKey()]
     local counts = {}
     for _, kind in ipairs(UNIT_KINDS) do
@@ -71,6 +76,7 @@ function UnlockSummary(state)
         end
     end
 
+    -- Turn the counts into text. Experimentals (T4) are only mentioned if there are any.
     local lines = {}
     for _, kind in ipairs(UNIT_KINDS) do
         local n = counts[kind.Letter]
@@ -84,6 +90,7 @@ function UnlockSummary(state)
     return lines
 end
 
+--- Shown at mission start when the mod is on: the faction, and what is unlocked so far.
 function AnnounceActive()
     local state = AP.GetState()
     local count = state.Unlocks or 0
@@ -93,6 +100,7 @@ function AnnounceActive()
     ShowWhenReady(lines, GREEN)
 end
 
+--- Shown at mission start when the mod is off, with the reason.
 function AnnounceInactive(reason)
     ShowWhenReady({ 'Archipelago inactive', reason }, ORANGE)
 end
@@ -101,6 +109,7 @@ local announced = 0     -- how many Received lines are dealt with
 
 --- Shows what happened between the `old` state and the `new` one, most relevant first.
 function AnnounceNew(old, new)
+    -- Items for us. They are only ever added to the end of the list, so the new ones come last.
     local lines = {}
     local received = new.Received or {}
     -- A restarted client briefly lists fewer items, so never go back.
@@ -110,10 +119,12 @@ function AnnounceNew(old, new)
     end
     announced = math.max(announced, table.getn(received))
 
+    -- Items for other players. This list drops old events, so new ones are told apart by their Id.
     local known = {}
     for _, event in ipairs(old.Feed or {}) do
         known[event.Id] = true
     end
+    --- Adds the new events of one kind to the lines to show.
     local function AddEvents(kind, color)
         for _, event in ipairs(new.Feed or {}) do
             if event.Kind == kind and not known[event.Id] then
@@ -124,6 +135,7 @@ function AnnounceNew(old, new)
     AddEvents('sent', BLUE)
     AddEvents('other', GREY)
 
+    -- Show the first few, and only count the rest so they don't cover the screen.
     for i, line in ipairs(lines) do
         if i > MAX_LINES then
             Show('...and ' .. (table.getn(lines) - MAX_LINES) .. ' more', line[2])

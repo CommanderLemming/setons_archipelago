@@ -18,6 +18,8 @@ do
         -- sees a `categories` table where each of those ids also matches the chosen faction's
         -- equivalent. Every other id (enemies, allies, CATEGORY names) is unchanged, and so is
         -- everything in Forged Alliance missions, which work for any faction.
+        -- `categories` holds the game's unit sets; adding two gives a set that matches either. Each id
+        -- is worked out the first time the script asks for it, then remembered in `cache`.
         local realCategories = categories
         local cache = {}
         categories = setmetatable({}, {

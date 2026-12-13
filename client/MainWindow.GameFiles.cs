@@ -1,0 +1,202 @@
+// Files the client shares with the game: the data files it reads at startup, the mod it installs
+// and the ap_state.lua it writes for that mod.
+// Based on original work by Qsfff.
+using Newtonsoft.Json;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Windows;
+
+namespace SupComClient
+{
+    public partial class MainWindow : Window
+    {
+        #region game data and location ids
+
+        // Most locations one objective can have: the copy has two digits in the location id.
+        const int MaxCopies = 100;
+
+        /// <summary>Loads the unit, upgrade and mission lists that come with the client.</summary>
+        void ReadData()
+        {
+            // SupComAP.json: the missions, and the item names with the game's id for each.
+            string dataPath = Path.Combine(AppDir, "SupComAP.json");
+            ClientData Data = JsonConvert.DeserializeObject<ClientData>(File.ReadAllText(dataPath))
+                ?? throw new InvalidDataException("Could not read " + dataPath);
+            foreach (FactionData fac in Data.Factions.Values)
+            {
+                foreach (var unit in fac.Units) Units.Add(unit.Key, unit.Value);
+                foreach (var upgrade in fac.Upgrades) ACU_Upgrades.Add(upgrade.Key, upgrade.Value);
+            }
+            foreach (var level in Data.Levels) Levels.Add(level.Key, level.Value);
+
+            // missions.json: the objectives. They are the Archipelago locations, and their order defines
+            // the location ids (see the apworld's data.py).
+            string missionsPath = Path.Combine(AppDir, "missions.json");
+            MissionsFile Missions = JsonConvert.DeserializeObject<MissionsFile>(File.ReadAllText(missionsPath))
+                ?? throw new InvalidDataException("Could not read " + missionsPath);
+            foreach (MissionData mission in Missions.Missions)
+            {
+                var index = new Dictionary<string, int>();
+                for (int i = 0; i < mission.Objectives.Count; i++) index[mission.Objectives[i].Key] = i;
+                ObjectiveIndex[mission.Map] = index;
+                // Number repeated titles like objective_names() in data.py, so they match the AP location names.
+                var titles = new Dictionary<string, int>();
+                foreach (ObjectiveData objective in mission.Objectives)
+                {
+                    int part = titles[objective.Title] = titles.GetValueOrDefault(objective.Title) + 1;
+                    if (part > 1) objective.Title += " (Part " + part + ")";
+                }
+                Objectives[mission.Map] = mission.Objectives;
+                MapVersion[mission.Map] = int.Parse(mission.Version);
+            }
+        }
+
+        /// <summary>FAF map key for a level: "Liberation" gives "scca_coop_r01".</summary>
+        string MapKey(string level) => Levels[level].Faf_Map.ToLowerInvariant();
+
+        /// <summary>Mission number used in location ids: "Defrag" gives 3.</summary>
+        int MissionNumber(string level) => Levels[level].Number;
+
+        /// <summary>The number Archipelago knows a location by: 2 + faction(1) + mission(2) + objective index(2)
+        /// + copy(2), e.g. 21010300. Must match location_id() in the apworld's data.py.</summary>
+        static long LocationId(int faction, int mission, int index, int copy) =>
+            long.Parse("2" + (faction + 1) + mission.ToString("00") + index.ToString("00") + copy.ToString("00"));
+
+        #endregion
+
+        #region game folder and mod
+
+        /// <summary>The FAF vault (maps and mods) folder: the setting if it exists, else FAF's own config.
+        /// Empty if neither can be found.</summary>
+        string VaultFolder()
+        {
+            string setting = SettingMapFolder.Text.Trim().TrimEnd('\\', '/');
+            if (setting != "" && Directory.Exists(setting)) return setting;
+            if (File.Exists(FafPathFile))
+            {
+                // The line to find looks like: custom_vault_path = "C:/Games/Vault"
+                Match m = Regex.Match(File.ReadAllText(FafPathFile), "custom_vault_path\\s*=\\s*\"([^\"]+)\"");
+                if (m.Success && Directory.Exists(m.Groups[1].Value))
+                {
+                    return m.Groups[1].Value.Replace('/', '\\');
+                }
+            }
+            return "";
+        }
+
+        /// <summary>Where the mod is installed.</summary>
+        string ModFolder() => Path.Combine(VaultFolder(), "mods", "SupComAP");
+
+        /// <summary>Copies the bundled mod into FAF's mods folder (keeps the existing ap_state.lua).
+        /// If the files can't be updated, an older installed copy still counts as success.</summary>
+        bool InstallMod()
+        {
+            if (VaultFolder() == "")
+            {
+                Fail("Can't find FAF's maps and mods folder. Set it on the Settings tab.");
+                return false;
+            }
+            if (!Directory.Exists(BundledMod))
+            {
+                Fail("The client is missing its mod files: " + BundledMod);
+                return false;
+            }
+            try
+            {
+                CopyAll(new DirectoryInfo(BundledMod), new DirectoryInfo(ModFolder()));
+                return true;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Fail("Couldn't update the SupComAP mod (is a game running?): " + ex.Message);
+                return Directory.Exists(ModFolder());
+            }
+        }
+
+        /// <summary>Copies a folder and its subfolders, overwriting files that are already there.</summary>
+        static void CopyAll(DirectoryInfo source, DirectoryInfo target)
+        {
+            Directory.CreateDirectory(target.FullName);
+            foreach (FileInfo fi in source.GetFiles())
+            {
+                if (fi.Name.Equals("ap_state.lua", StringComparison.OrdinalIgnoreCase)) continue;
+                fi.CopyTo(Path.Combine(target.FullName, fi.Name), true);
+            }
+            foreach (DirectoryInfo sub in source.GetDirectories())
+            {
+                CopyAll(sub, target.CreateSubdirectory(sub.Name));
+            }
+        }
+
+        /// <summary>Writes ap_state.lua, which the mod reads at mission start and re-reads every 5 seconds.
+        /// Unless forced, it is only written if something changed.
+        /// Returns false if the mod won't see the current mission.</summary>
+        bool WriteState(bool force)
+        {
+            if (CurrentLevel == null) return false;
+
+            string bodyText = StateBody(CurrentLevel);
+            if (!force && bodyText == lastStateBody) return true;
+            if (VaultFolder() == "") return false;
+
+            string text = "-- Written by the SupComAP client; it is overwritten while you play." + Environment.NewLine
+                        + "State = {" + Environment.NewLine
+                        // Quoted: the game's Lua numbers are 32-bit floats, which round a timestamp to about
+                        // two minutes, so the mod would miss a change soon after the last one.
+                        + "    Seq = '" + DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "'," + Environment.NewLine
+                        + bodyText + "}" + Environment.NewLine;
+            try
+            {
+                Directory.CreateDirectory(ModFolder());
+                File.WriteAllText(Path.Combine(ModFolder(), "ap_state.lua"), text);
+                lastStateBody = bodyText;
+                return true;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // Unforced writes are retried every second, so don't repeat the message.
+                string problem = "Couldn't write the mission state: " + ex.Message;
+                if (force || problem != LastProblem) Fail(problem);
+                return false;
+            }
+        }
+
+        /// <summary>The contents of ap_state.lua for this mission, as Lua code: the mission and faction to
+        /// expect, what is unlocked and what to announce. Leaves out Seq, which differs on every write.</summary>
+        string StateBody(LevelData level)
+        {
+            string facName = level.faction switch { 0 => "UEF", 1 => "Cybran", 2 => "Aeon", _ => "Sera" };
+
+            StringBuilder body = new StringBuilder();
+            body.AppendLine("    Seed = '" + SeedTag + "',");
+            body.AppendLine("    Map = '" + MapKey(level.Name) + "',");
+            body.AppendLine("    Faction = " + level.faction + ",");
+            body.AppendLine("    Difficulty = " + Difficulty + ",");
+            body.AppendLine("    Units = {");
+            foreach (string unit in Unlocked_Units) body.AppendLine("        '" + Units[unit] + "',");
+            body.AppendLine("    },");
+            // Enhancements of the mission's faction that haven't been received yet stay locked.
+            body.AppendLine("    Enhancements = {");
+            foreach (var upgrade in ACU_Upgrades)
+            {
+                if (upgrade.Key.Contains(facName) && !Unlocked_Upgrades.Contains(upgrade.Key))
+                {
+                    body.AppendLine("        '" + upgrade.Value + "',");
+                }
+            }
+            body.AppendLine("    },");
+            body.AppendLine("    Unlocks = " + (Unlocked_Units.Count + Unlocked_Upgrades.Count) + ",");
+            // For the summary at mission start. Upgrade names start like "UEF ACU " or "Seraphim SACU ".
+            body.AppendLine("    AcuUpgrades = " + Unlocked_Upgrades.Count(u => u.StartsWith(facName) && u.Contains(" ACU ")) + ",");
+            body.AppendLine("    SacuUpgrades = " + Unlocked_Upgrades.Count(u => u.StartsWith(facName) && u.Contains(" SACU ")) + ",");
+            Feed.AppendTo(body);
+            return body.ToString();
+        }
+
+        #endregion
+    }
+}

@@ -1,4 +1,5 @@
 -- SupComAP hook (appended to /lua/simInit.lua, after the FAF co-op hook).
+-- Runs while the mission loads: swaps the player's units, applies the unlocks and shows the first messages.
 
 do
     local AP = import('/mods/supcomap/lua/ap/core.lua')
@@ -14,6 +15,8 @@ do
         end
     end
 
+    -- Runs just before the map script sets up the mission. If the client prepared this map, the mod
+    -- switches itself on; otherwise the mission plays as normal and a message says why.
     local APBaseBeginSessionMapSetup = BeginSessionMapSetup
     function BeginSessionMapSetup()
         local state = AP.GetState()

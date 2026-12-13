@@ -13,6 +13,8 @@ from lupa import lua51
 
 MOD = Path(__file__).resolve().parent.parent / "mod" / "SupComAP"
 
+# Lua code run first in every test: stand-ins for the game's functions and data. Waiting and threads are
+# skipped, and anything logged or shown on screen is kept in a table for the tests to look at.
 PRELUDE = r"""
 LOGS = {}
 function LOG(s) table.insert(LOGS, s) end
@@ -99,10 +101,12 @@ BASE_ENV = "function OnPopulate() end\nfunction OnStart() end\n"
 
 
 def read(rel):
+    """Text of one of the mod's files."""
     return (MOD / rel).read_text(encoding="utf-8")
 
 
 def fresh(state):
+    """A new game with the mod installed. state is the text of ap_state.lua; None = there is no such file."""
     lua = lua51.LuaRuntime(unpack_returned_tuples=True)
     lua.execute(PRELUDE)
     files = lua.globals().FILES
@@ -117,23 +121,28 @@ def fresh(state):
 
 
 def logs(lua):
+    """Lines written to the game log so far."""
     return list(lua.globals().LOGS.values())
 
 
 def shown(lua):
+    """Lines shown on screen so far."""
     return list(lua.globals().SHOWN.values())
 
 
 def calls(lua):
+    """Calls that reached the game's own functions, as [name, arguments...] (see BASE_SF)."""
     sf = lua.eval("import('/lua/scenarioframework.lua')")
     return [list(c.values()) for c in sf.CALLS.values()]
 
 
+# An ap_state.lua like the client writes. Fill in the faction number with STATE % faction.
 STATE = """State = { Seed = 'S-1', Map = 'scca_coop_r01', Faction = %d, Difficulty = 3, Seq = 1,
   Units = { 'uaa0102' }, Enhancements = { 'Shield' } }"""
 
 
 def test_syntax():
+    """Every Lua file of the mod parses."""
     lua = lua51.LuaRuntime()
     for p in MOD.rglob("*.lua"):
         if p.name == "ap_state.lua":
@@ -144,6 +153,7 @@ def test_syntax():
 
 
 def test_inactive_without_state():
+    """Without a file from the client, the map script's calls go through as normal."""
     lua = fresh(None)
     sf = lua.eval("import('/lua/scenarioframework.lua')")
     sf.AddRestriction(1, lua.eval("categories.ALLUNITS"))
@@ -151,6 +161,7 @@ def test_inactive_without_state():
 
 
 def test_restrictions_and_blocking():
+    """The mod sets the player's restrictions, and the map script can then only change other armies'."""
     lua = fresh(STATE % 1)
     sf = lua.eval("import('/lua/scenarioframework.lua')")
     lua.eval("import('/mods/supcomap/lua/ap/restrictions.lua')").Apply()
@@ -176,6 +187,7 @@ def on_map(map_key, faction):
 
 
 def test_remap_uses_the_missions_own_faction():
+    """Scripts' unit ids also match the player's faction, but only ids of the faction the campaign is for."""
     env = on_map("scca_coop_e01", 1).eval("import('/lua/scenarioenvironment.lua')")
     assert set(env.categories.uel0201.ids.keys()) == {"uel0201", "url0107"}, "Striker also matches Mantis"
     assert set(env.categories.urb1103.ids.keys()) == {"urb1103"}, "the Cybran enemy's ids are unchanged"
@@ -186,6 +198,7 @@ def test_remap_uses_the_missions_own_faction():
 
 
 def test_uef_mission_swaps_starting_units():
+    """Starting units become the player's faction; civilian units (the truck) stay as they are."""
     lua = on_map("scca_coop_e05", 3)
     lua.execute("""Scenario = { Armies = { Player1 = { Units = { Units = {
         Commander = { type = 'uel0001' }, Shield = { type = 'UEB4301' }, Truck = { type = 'uec0001' } } } } } }""")
@@ -195,6 +208,7 @@ def test_uef_mission_swaps_starting_units():
 
 
 def test_forged_alliance():
+    """Forged Alliance missions: only the commander is swapped, and the script is told the faction."""
     for faction, commander, told in ((0, "uel0001", "uef"), (2, "ual0001", "aeon"), (3, "xsl0001", "aeon")):
         lua = on_map("x1ca_coop_005", faction)
         lua.execute("""Scenario = { Armies = { Player1 = { Units = { Units = {
@@ -215,11 +229,13 @@ def test_forged_alliance():
 
 
 def test_objective_keys():
+    """Objectives are reported under the keys used in missions.json."""
     lua = on_map("x1ca_coop_004", 2)
     so = lua.eval("import('/lua/simobjectives.lua')")
     info = lua.globals().ScenarioInfo
 
     def finish(*keys):
+        """Completes an objective stored under these names and returns the key that is logged."""
         obj = so.AddObjective("secondary", "incomplete", "T")
         for key in keys:
             info[key] = obj
@@ -233,6 +249,7 @@ def test_objective_keys():
 
 
 def test_objective_added_as_complete():
+    """An objective that is complete from the start is reported too."""
     lua = on_map("scca_coop_e02", 1)
     # ForkThread runs at once here, but a tick later in the game, when the script has stored the objective.
     lua.execute("""ForkThread = function(fn, objective) ScenarioInfo.M1S1 = objective; fn(objective) end""")
@@ -241,6 +258,7 @@ def test_objective_added_as_complete():
 
 
 def test_win_and_objective_logging():
+    """Wins and completed objectives are logged; failed objectives aren't."""
     lua = fresh(STATE % 1)
     sf = lua.eval("import('/lua/scenarioframework.lua')")
     sf.EndOperation(True)
@@ -255,6 +273,7 @@ def test_win_and_objective_logging():
 
 
 def test_wrong_map_is_inactive():
+    """Nothing is reported on a map the client didn't prepare."""
     lua = fresh((STATE % 1).replace("scca_coop_r01", "scca_coop_r02"))
     sf = lua.eval("import('/lua/scenarioframework.lua')")
     sf.EndOperation(True)
@@ -262,6 +281,7 @@ def test_wrong_map_is_inactive():
 
 
 def test_faction_remap_uef():
+    """A Cybran mission played as UEF: difficulty, unit ids, starting units and commander enhancements."""
     lua = fresh(STATE % 0)
     env = lua.eval("import('/lua/scenarioenvironment.lua')")
     assert lua.globals().ScenarioInfo.Options.Difficulty == 3
@@ -288,10 +308,12 @@ def test_faction_remap_uef():
     assert list(spawn[3].values()) == ["ResourceAllocation"], "Cybran-only enhancements are dropped"
 
 
+# The message colors in messages.lua: items for us, sent by us, and between other players.
 GREEN, BLUE, GREY = "ff50ff00", "ff60b0ff", "ffc0c0c0"
 
 
 def shown_colors(lua):
+    """(line, color) of everything shown on screen so far."""
     return list(zip(shown(lua), lua.globals().COLORS.values()))
 
 
@@ -303,11 +325,13 @@ def with_received(lines, seq=1, feed=()):
 
 
 def update(lua, state):
+    """Replaces ap_state.lua like the client does, and lets the mod notice."""
     lua.globals().FILES["/mods/supcomap/ap_state.lua"] = state
     lua.eval("import('/mods/supcomap/lua/ap/restrictions.lua')").CheckForChanges()
 
 
 def test_new_unlocks_are_announced():
+    """A new item is shown once, and its unit can be built right away."""
     lua = fresh(with_received(["'Old'"]))
     restrictions = lua.eval("import('/mods/supcomap/lua/ap/restrictions.lua')")
     restrictions.CheckForChanges()
@@ -325,6 +349,7 @@ def test_new_unlocks_are_announced():
 
 
 def test_many_unlocks_are_capped():
+    """Only the first few of many new items are shown; the rest are counted."""
     lua = fresh(STATE % 2)  # no Received list at all
     restrictions = lua.eval("import('/mods/supcomap/lua/ap/restrictions.lua')")
     restrictions.CheckForChanges()
@@ -334,6 +359,7 @@ def test_many_unlocks_are_capped():
 
 
 def test_feed_colors():
+    """Each kind of event has its own color, and ours come first."""
     old = ("1-1", "other", "before")
     lua = fresh(with_received([], 1, [old]))
     lua.eval("import('/mods/supcomap/lua/ap/core.lua')").GetState()  # loaded at mission start
@@ -347,6 +373,7 @@ def test_feed_colors():
 
 
 def test_feed_cap_keeps_our_items():
+    """Our own item is still shown when many other events arrive at the same time."""
     lua = fresh(with_received([]))
     lua.eval("import('/mods/supcomap/lua/ap/core.lua')").GetState()
     update(lua, with_received(["'Unlocked: A'"], 2, [("1-%d" % i, "other", "O%d" % i) for i in range(20)]))
@@ -355,6 +382,7 @@ def test_feed_cap_keeps_our_items():
 
 
 def test_client_restart_repeats_nothing():
+    """A restarted client lists fewer items at first; those aren't announced again."""
     lua = fresh(with_received(["'A'", "'B'"]))
     lua.eval("import('/mods/supcomap/lua/ap/core.lua')").GetState()
     update(lua, with_received([], 2))
@@ -365,6 +393,7 @@ def test_client_restart_repeats_nothing():
 
 
 def start_mission(state):
+    """Starts a mission with this state file and returns the lines shown on screen."""
     lua = fresh(state)
     # The refresh loop never ends, so don't run it here.
     lua.eval("import('/mods/supcomap/lua/ap/restrictions.lua')").RefreshThread = lua.eval("function() end")
@@ -375,6 +404,7 @@ def start_mission(state):
 
 
 def test_start_messages():
+    """The first message says whether the mod is active, and if not, why."""
     active = start_mission(with_received(["'A'", "'B'"]))
     assert active[0] == "Archipelago active: playing as Aeon, 2 unlocks received for all factions", active
     assert len(active) == 6, active
@@ -385,12 +415,14 @@ def test_start_messages():
 
 
 def test_unlock_summary():
+    """The summary counts the played faction's units by kind and tier."""
     units = {"uel0101": "UEF LAND TECH1", "uel0202": "UEF LAND TECH2", "uel0203": "UEF LAND TECH2",
              "uel0401": "UEF LAND EXPERIMENTAL", "url0101": "CYBRAN LAND TECH1", "uea0102": "UEF AIR TECH1",
              "ues0305": "UEF NAVAL TECH3", "xeb2402": "UEF AIR STRUCTURE EXPERIMENTAL",
              "xsb3202": "SERAPHIM NAVAL TECH2"}
 
     def summary(faction):
+        """Summary lines for this faction when every unit above is unlocked."""
         ids = ", ".join(f"'{u.upper()}'" for u in [*units, "nosuchunit"])
         lua = fresh((STATE % faction).replace("'uaa0102'", ids).replace("Seq = 1", "Seq = 1, AcuUpgrades = 2, SacuUpgrades = 1"))
         for unit, cats in units.items():
@@ -408,6 +440,7 @@ def test_unlock_summary():
 
 
 def test_mod_info():
+    """FAF's mod list shows both authors, and the icon file exists."""
     lua = lua51.LuaRuntime()
     lua.execute(read("mod_info.lua"))
     author, icon = lua.globals().author, lua.globals().icon
@@ -419,11 +452,13 @@ def test_mod_info():
 
 
 def test_cybran_needs_no_remap():
+    """A Cybran mission played as Cybran keeps its unit ids."""
     lua = fresh(STATE % 1)
     env = lua.eval("import('/lua/scenarioenvironment.lua')")
     assert list(env.categories.urb1103.ids.keys()) == ["urb1103"]
 
 
+# Runs every function whose name starts with test_, in alphabetical order.
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:

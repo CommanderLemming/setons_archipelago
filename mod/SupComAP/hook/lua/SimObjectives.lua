@@ -9,6 +9,8 @@ do
     -- Objectives only one faction gets have it in their name: M3S1Cybran and M3S1Aeon are different.
     local SUFFIXES = { 'UEF', 'Cybran', 'Aeon' }
 
+    --- Finds the key the map script stored an objective under, e.g. 'M1P2'. Extra text in the name
+    --- ('M1P2Objective') is dropped, like norm_key() in tools/extract_faf_data.py does.
     local function FindKey(objective)
         local found = nil
         for k, v in pairs(ScenarioInfo) do
@@ -28,6 +30,7 @@ do
         return found
     end
 
+    --- Writes the APLOG-OBJ line that the client turns into a check.
     local function Report(objective)
         -- An objective can complete while it is being created, before the map script stores
         -- it in ScenarioInfo, so look the key up a tick later.
@@ -37,6 +40,7 @@ do
         AP.Log('OBJ ' .. AP.MapKey() .. ' ' .. (key or '?') .. ' ' .. title)
     end
 
+    --- Creates the objective as usual, then reports it once it is completed. Failing it reports nothing.
     function AddObjective(objType, complete, title, description, actionImage, target, isLoading, loadedTag)
         local objective = APBaseAddObjective(objType, complete, title, description, actionImage, target, isLoading, loadedTag)
         if objective and objective.AddResultCallback and AP.Active() then

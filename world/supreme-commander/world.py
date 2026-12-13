@@ -25,8 +25,8 @@ class SupComWorld(World):
     # Must match archipelago.json, the client and players' YAMLs.
     game = "Supreme Commander"
 
+    # How the game looks on the Archipelago website, and the options players can set.
     web = web_world.SupComWebWorld()
-
     options_dataclass = SupCom_options.SupComOptions
     options: SupCom_options.SupComOptions  # type annotation only; Archipelago fills in the player's choices
 
@@ -37,6 +37,7 @@ class SupComWorld(World):
     # Archipelago calls create_regions, create_items and set_rules in that order. The item pool depends
     # on which missions were picked, so makeEverything() does all three jobs in the first step.
     def create_regions(self) -> None:
+        """Builds the whole seed, not just the regions (see above)."""
         data.makeEverything(self)
 
     def set_rules(self) -> None:
@@ -54,8 +55,8 @@ class SupComWorld(World):
         return self.random.choice(data.filler_items)
 
     def fill_slot_data(self) -> Mapping[str, Any]:
-        """Data sent to the client when it connects (ReadSlotData in client/MainWindow.xaml.cs):
-        the chosen options, plus the mission grid it draws on the Launcher tab."""
+        """Data sent to the client when it connects (ReadSlotData in client/MainWindow.Connection.cs):
+        the chosen options, plus the mission grid it draws on the Mission Select tab."""
         DictToReturn = self.options.as_dict("difficulty", "sc1_campaigns", "sc1_missions", "fa_missions", "faction",
                                             "sc1_play_as", "fa_play_as", "seraphim_missions")
         DictToReturn["GRID"] = self.THE_GRID

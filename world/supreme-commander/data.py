@@ -27,18 +27,1094 @@ if TYPE_CHECKING:
     from .world import SupComWorld
 
 # Item ids: UEF from 1000, Cybran from 2000, Aeon from 3000, Seraphim from 4000, filler from 5000.
-ITEM_NAME_TO_ID = {"Snoop (UEF T1 Land Scout)": 1000, "Mech Marine (UEF T1 Light Assault Bot)": 1001, "MA12 Striker (UEF T1 Medium Tank)": 1002, "Archer (UEF T1 Mobile Anti-Air Gun)": 1003, "Lobo (UEF T1 Mobile Light Artillery)": 1004, "Mongoose (UEF T2 Gatling Bot)": 1005, "Pillar (UEF T2 Heavy Tank)": 1006, "Riptide (UEF T2 Amphibious Tank)": 1007, "Sky Boxer (UEF T2 Mobile AA Flak Artillery)": 1008, "Flapjack (UEF T2 Mobile Missile Launcher)": 1009, "Parashield (UEF T2 Mobile Shield Generator)": 1010, "Sparky (UEF T2 Field Engineer)": 1011, "Titan (UEF T3 Heavy Assault Bot)": 1012, "Cougar (UEF T3 Mobile Rapid-fire AA Cannon)": 1013, "Demolisher (UEF T3 Mobile Heavy Artillery)": 1014, "Percival (UEF T3 Armored Assault Bot)": 1015, "Spearhead (UEF T3 Mobile Missile Platform)": 1016, "Fatboy (UEF T4 Experimental Mobile Factory)": 1017, "Hummingbird (UEF T1 Air Scout)": 1018, "Cyclone (UEF T1 Interceptor)": 1019, "Scorcher (UEF T1 Attack Bomber)": 1020, "C-6 Courier (UEF T1 Light Air Transport)": 1021, "Janus (UEF T2 Fighter/Bomber)": 1022, "Stork (UEF T2 Torpedo Bomber)": 1023, "Stinger (UEF T2 Gunship)": 1024, "C14 Star Lifter (UEF T2 Air Transport)": 1025, "SR90 Blackbird (UEF T3 Spy Plane)": 1026, "Wasp (UEF T3 Air Superiority Fighter)": 1027, "Ambassador (UEF T3 Strategic Bomber)": 1028, "Broadsword (UEF T3 Heavy Gunship)": 1029, "Continental (UEF T3 Heavy Air Transport)": 1030, "Tigershark (UEF T1 Attack Submarine)": 1031, "Thunderhead Class (UEF T1 Frigate)": 1032, "Cooper (UEF T2 Torpedo Boat)": 1033, "Valiant Class (UEF T2 Destroyer)": 1034, "Governor Class (UEF T2 Cruiser)": 1035, "Bulwark (UEF T2 Shield Boat)": 1036, "Ace (UEF T3 Strategic Missile Submarine)": 1037, "Summit Class (UEF T3 Battleship)": 1038, "Neptune Class (UEF T3 Battlecruiser)": 1039, "Atlantis (UEF T4 Experimental Aircraft Carrier)": 1040, "Energy Storage (UEF T1 Energy Storage)": 1041, "Mass Storage (UEF T1 Mass Storage)": 1042, "DM1 Plasma Cannon (UEF T1 Point Defense)": 1043, "DA1 Railgun (UEF T1 Anti-Air Turret)": 1044, "DN1 (UEF T1 Torpedo Launcher)": 1045, "SA1 - 1000 (UEF T1 Radar System)": 1046, "SP1 - 1000 (UEF T1 Sonar System)": 1047, "Mass Pump 2 (UEF T2 Mass Extractor)": 1048, "Mass Fabricator (UEF T2 Mass Fabricator)": 1049, "EG - 200 Fusion Reactor (UEF T2 Power Generator)": 1050, "Triad (UEF T2 Point Defense)": 1051, "Air Cleaner (UEF T2 Anti-Air Flak Artillery)": 1052, "Tsunami (UEF T2 Torpedo Launcher)": 1053, "Klink Hammer (UEF T2 Artillery Installation)": 1054, "Aloha (UEF T2 Tactical Missile Launcher)": 1055, "Buzzkill (UEF T2 Tactical Missile Defense)": 1056, "SD - Pulse (UEF T2 Shield Generator)": 1057, "SA2 - 2000 (UEF T2 Radar System)": 1058, "SP2 - 2000 (UEF T2 Sonar System)": 1059, "Scattershield (UEF T2 Stealth Field Generator)": 1060, "The Kennel (UEF T2 Engineering Station)": 1061, "Mass Pump 3 (UEF T3 Mass Extractor)": 1062, "Mass Fabricator (UEF T3 Mass Fabricator)": 1063, "EG 900 Fusion Reactor (UEF T3 Power Generator)": 1064, "Flayer (UEF T3 Anti-Air SAM Launcher)": 1065, "Ravager (UEF T3 Heavy Point Defense)": 1066, "Duke (UEF T3 Heavy Artillery Installation)": 1067, "Stonager (UEF T3 Strategic Missile Launcher)": 1068, "HSD Pulse (UEF T3 Heavy Shield Generator)": 1069, "Nuke Eliminator (UEF T3 Strategic Missile Defense)": 1070, "SA3 - Omni (UEF T3 Omni Sensor Array)": 1071, "QGW R-32 (UEF T3 Quantum Gateway)": 1072, "SP3 - 3000 (UEF T3 Sonar Platform)": 1073, "Novax Center (UEF T4 Experimental Satellite System)": 1074, "Mavor (UEF T4 Experimental Artillery)": 1075, "UEF ACU Resource Allocation System": 1076, "UEF ACU Personal Shield Generator": 1077, "UEF ACU Shield Generator Field": 1078, "UEF ACU Personal Teleporter": 1079, "UEF ACU Zephyr Amplifier": 1080, "UEF ACU Tech 2 Engineering Suite": 1081, "UEF ACU Tech 3 Engineering Suite": 1082, "UEF ACU Tactical Missile Launcher": 1083, "UEF ACU The 'Billy': Advanced Tactical Missile Launcher": 1084, "UEF ACU Nano-Repair System": 1085, "UEF ACU C-D1 Shoulder Drone (Left)": 1086, "UEF ACU C-D1 Shoulder Drone (Right)": 1087, "UEF SACU Enhanced Sensor System": 1088, "UEF SACU Energy Accelerator": 1089, "UEF SACU Heavy Plasma Refractor": 1090, "UEF SACU Radar Jammer": 1091, "UEF SACU C-D3 Engineering Drone": 1092, "Mole (Cybran T1 Land Scout)": 2000, "Hunter (Cybran T1 Light Assault Bot)": 2001, "Mantis (Cybran T1 Assault Bot)": 2002, "Sky Slammer (Cybran T1 Mobile Anti-Air Gun)": 2003, "Medusa (Cybran T1 Mobile Light Artillery)": 2004, "Hoplite (Cybran T2 Rocket Bot)": 2005, "Rhino (Cybran T2 Heavy Tank)": 2006, "Wagner (Cybran T2 Amphibious Tank)": 2007, "Banger (Cybran T2 Mobile AA Flak Artillery)": 2008, "Viper (Cybran T2 Mobile Missile Launcher)": 2009, "Deceiver (Cybran T2 Mobile Stealth Field System)": 2010, "Fire Beetle (Cybran T2 Mobile Bomb)": 2011, "Loyalist (Cybran T3 Siege Assault Bot)": 2012, "The Brick (Cybran T3 Armored Assault Bot)": 2013, "Bouncer (Cybran T3 Mobile Missile Anti-Air)": 2014, "Trebuchet (Cybran T3 Mobile Heavy Artillery)": 2015, "Monkeylord (Cybran T4 Experimental Spiderbot)": 2016, "Megalith (Cybran T4 Experimental Megabot)": 2017, "Scathis (Cybran T4 Experimental Mobile Rapid-Fire Artillery)": 2018, "Flying Eyes (Cybran T1 Air Scout)": 2019, "Prowler (Cybran T1 Interceptor)": 2020, "Zeus (Cybran T1 Attack Bomber)": 2021, "Jester (Cybran T1 Light Gunship)": 2022, "Skyhook (Cybran T1 Light Air Transport)": 2023, "Corsair (Cybran T2 Fighter/Bomber)": 2024, "Cormorant (Cybran T2 Torpedo Bomber)": 2025, "Renegade (Cybran T2 Gunship)": 2026, "Dragon Fly (Cybran T2 Air Transport)": 2027, "Spook (Cybran T3 Spy Plane)": 2028, "Gemini (Cybran T3 Air Superiority Fighter)": 2029, "Revenant (Cybran T3 Strategic Bomber)": 2030, "Wailer (Cybran T3 Heavy Gunship)": 2031, "Soul Ripper (Cybran T4 Experimental Gunship)": 2032, "Sliver (Cybran T1 Attack Submarine)": 2033, "Trident Class (Cybran T1 Frigate)": 2034, "Barracuda (Cybran T2 Submarine Killer)": 2035, "Salem Class (Cybran T2 Destroyer)": 2036, "Siren Class (Cybran T2 Cruiser)": 2037, "CI:18 Mermaid (Cybran T2 Counter-Intelligence Boat)": 2038, "Plan B (Cybran T3 Strategic Missile Submarine)": 2039, "Galaxy Class (Cybran T3 Battleship)": 2040, "Command Class (Cybran T3 Aircraft Carrier)": 2041, "Energy Storage (Cybran T1 Energy Storage)": 2042, "Mass Storage (Cybran T1 Mass Storage)": 2043, "Auto Gun (Cybran T1 Point Defense)": 2044, "Tracer (Cybran T1 Anti-Air Turret)": 2045, "Scuttle (Cybran T1 Torpedo Launcher)": 2046, "Magno (Cybran T1 Radar System)": 2047, "Noah (Cybran T1 Sonar System)": 2048, "Mass Extractor (Cybran T2 Mass Extractor)": 2049, "Mass Fabricator (Cybran T2 Mass Fabricator)": 2050, "Power Generator (Cybran T2 Power Generator)": 2051, "Cerberus (Cybran T2 Point Defense)": 2052, "Burst Master (Cybran T2 Anti-Air Flak Artillery)": 2053, "Nanite Torpedo Array (Cybran T2 Torpedo Launcher)": 2054, "Gunther (Cybran T2 Artillery Installation)": 2055, "TML-4 (Cybran T2 Tactical Missile Launcher)": 2056, "Zapper (Cybran T2 Tactical Missile Defense)": 2057, "ED1 (Cybran T2 Shield Generator)": 2058, "Magno XR (Cybran T2 Radar System)": 2059, "Flood (Cybran T2 Sonar System)": 2060, "Twilight (Cybran T2 Stealth Field Generator)": 2061, "The Hive (Cybran T2 Engineering Station)": 2062, "Mass Extractor (Cybran T3 Mass Extractor)": 2063, "Mass Fabricator (Cybran T3 Mass Fabricator)": 2064, "Ion Reactor (Cybran T3 Power Generator)": 2065, "Myrmidon (Cybran T3 Anti-Air SAM Launcher)": 2066, "HARMS (Cybran T3 Torpedo Ambushing System)": 2067, "Disruptor (Cybran T3 Heavy Artillery Installation)": 2068, "Liberator (Cybran T3 Strategic Missile Launcher)": 2069, "ED4 (Cybran T3 Shield Generator)": 2070, "Guardian (Cybran T3 Strategic Missile Defense)": 2071, "Olympus (Cybran T3 Omni Sensor Array)": 2072, "Soothsayer (Cybran T3 Perimeter Monitoring System)": 2073, "Summoner (Cybran T3 Quantum Gateway)": 2074, "Flood XR (Cybran T3 Sonar Platform)": 2075, "Cybran ACU Resource Allocation System": 2076, "Cybran ACU Personal Stealth Generator": 2077, "Cybran ACU Nano-Repair System": 2078, "Cybran ACU Personal Cloaking Generator": 2079, "Cybran ACU Personal Teleporter": 2080, "Cybran ACU Microwave Accelerator": 2081, "Cybran ACU Tech 2 Engineering Suite": 2082, "Cybran ACU Tech 3 Engineering Suite": 2083, "Cybran ACU Nanite Torpedo Launcher": 2084, "Cybran ACU Microwave Laser Generator": 2085, "Cybran SACU Rapid Fabricator": 2086, "Cybran SACU EMP Burst": 2087, "Cybran SACU Disintegrator Amplifier": 2088, "Cybran SACU Nanite Missile System": 2089, "Cybran SACU Nano-Repair System": 2090, "Spirit (Aeon T1 Land Scout)": 3000, "Flare (Aeon T1 Light Assault Bot)": 3001, "Aurora (Aeon T1 Light Tank)": 3002, "Thistle (Aeon T1 Mobile Anti-Air Gun)": 3003, "Fervor (Aeon T1 Mobile Light Artillery)": 3004, "Obsidian (Aeon T2 Heavy Tank)": 3005, "Blaze (Aeon T2 Assault Tank)": 3006, "Ascendant (Aeon T2 Mobile AA Flak Artillery)": 3007, "Evensong (Aeon T2 Mobile Missile Launcher)": 3008, "Asylum (Aeon T2 Mobile Shield Generator)": 3009, "Sprite Striker (Aeon T3 Sniper Bot)": 3010, "Harbinger Mark IV (Aeon T3 Heavy Assault Bot)": 3011, "Redeemer (Aeon T3 Mobile Missile Anti-Air)": 3012, "Serenity (Aeon T3 Mobile Heavy Artillery)": 3013, "Absolver (Aeon T3 Shield Disruptor)": 3014, "Galactic Colossus (Aeon T4 Experimental Assault Bot)": 3015, "Mirage (Aeon T1 Air Scout)": 3016, "Conservator (Aeon T1 Interceptor)": 3017, "Shimmer (Aeon T1 Attack Bomber)": 3018, "Chariot (Aeon T1 Light Air Transport)": 3019, "Swift Wind (Aeon T2 Combat Fighter)": 3020, "Skimmer (Aeon T2 Torpedo Bomber)": 3021, "Specter (Aeon T2 Gunship)": 3022, "Mercy (Aeon T2 Guided Missile)": 3023, "Aluminar (Aeon T2 Air Transport)": 3024, "Seer (Aeon T3 Spy Plane)": 3025, "Corona (Aeon T3 Air Superiority Fighter)": 3026, "Solace (Aeon T3 Torpedo Bomber)": 3027, "Shocker (Aeon T3 Strategic Bomber)": 3028, "Restorer (Aeon T3 AA Gunship)": 3029, "CZAR (Aeon T4 Experimental Aircraft Carrier)": 3030, "Sylph (Aeon T1 Attack Submarine)": 3031, "Shard (Aeon T1 Air Attack Boat)": 3032, "Beacon Class (Aeon T1 Frigate)": 3033, "Vesper (Aeon T2 Submarine Hunter)": 3034, "Exodus Class (Aeon T2 Destroyer)": 3035, "Infinity Class (Aeon T2 Cruiser)": 3036, "Silencer (Aeon T3 Strategic Missile Submarine)": 3037, "Omen Class (Aeon T3 Battleship)": 3038, "Torrent Class (Aeon T3 Missile Ship)": 3039, "Keefer Class (Aeon T3 Aircraft Carrier)": 3040, "Tempest (Aeon T4 Experimental Battleship)": 3041, "Energy Storage (Aeon T1 Energy Storage)": 3042, "Mass Storage (Aeon T1 Mass Storage)": 3043, "Erupter (Aeon T1 Point Defense)": 3044, "Seeker (Aeon T1 Anti-Air Turret)": 3045, "Tide (Aeon T1 Torpedo Launcher)": 3046, "Radar System (Aeon T1 Radar System)": 3047, "Sonar System (Aeon T1 Sonar System)": 3048, "Mass Extractor (Aeon T2 Mass Extractor)": 3049, "Mass Fabricator (Aeon T2 Mass Fabricator)": 3050, "Power Generator (Aeon T2 Power Generator)": 3051, "Oblivion (Aeon T2 Point Defense)": 3052, "Marr (Aeon T2 Anti-Air Flak Artillery)": 3053, "Wave Break (Aeon T2 Torpedo Launcher)": 3054, "Miasma (Aeon T2 Artillery Installation)": 3055, "Serpentine (Aeon T2 Tactical Missile Launcher)": 3056, "Volcano (Aeon T2 Tactical Missile Defense)": 3057, "Shield of Light (Aeon T2 Shield Generator)": 3058, "Radar System (Aeon T2 Radar System)": 3059, "Sonar System (Aeon T2 Sonar System)": 3060, "Veil (Aeon T2 Stealth Field Generator)": 3061, "Mass Extractor (Aeon T3 Mass Extractor)": 3062, "Mass Fabricator (Aeon T3 Mass Fabricator)": 3063, "Quantum Reactor (Aeon T3 Power Generator)": 3064, "Transcender (Aeon T3 Anti-Air SAM Launcher)": 3065, "Emissary (Aeon T3 Heavy Artillery Installation)": 3066, "Apocalypse (Aeon T3 Strategic Missile Launcher)": 3067, "Patron (Aeon T3 Strategic Missile Defense)": 3068, "Radiance (Aeon T3 Heavy Shield Generator)": 3069, "Eye of Rhianne (Aeon T3 Quantum Optics Facility)": 3070, "Oculus (Aeon T3 Omni Sensor Array)": 3071, "Portal (Aeon T3 Quantum Gateway)": 3072, "Paragon (Aeon T4 Experimental Resource Generator)": 3073, "Salvation (Aeon T4 Rapid-Fire Artillery Installation)": 3074, "Aeon ACU Resource Allocation System": 3075, "Aeon ACU Advanced Resource Allocation System": 3076, "Aeon ACU Personal Teleporter": 3077, "Aeon ACU Personal Shield Generator": 3078, "Aeon ACU Heavy Personal Shield Generator": 3079, "Aeon ACU Quantum Accelerator": 3080, "Aeon ACU Enhanced Quantum Disruptor": 3081, "Aeon ACU Advanced Quantum Disruptor": 3082, "Aeon ACU Tech 2 Engineering Suite": 3083, "Aeon ACU Tech 3 Engineering Suite": 3084, "Aeon ACU Enhanced Sensor System": 3085, "Aeon ACU Chrono Dampener": 3086, "Aeon SACU Sacrificial System": 3087, "Aeon SACU Rapid Fabricator": 3088, "Aeon SACU Reacton Refractor": 3089, "Aeon SACU Nano-Repair System": 3090, "Selen (Seraphim T1 Combat Scout)": 4000, "Thaam (Seraphim T1 Medium Tank)": 4001, "Ia-istle (Seraphim T1 Mobile Anti-Air Gun)": 4002, "Zthuee (Seraphim T1 Mobile Light Artillery)": 4003, "Ilshavoh (Seraphim T2 Assault Bot)": 4004, "Yenzyne (Seraphim T2 Hover Tank)": 4005, "Iashavoh (Seraphim T2 Mobile AA Flak Artillery)": 4006, "Ythisah (Seraphim T2 Mobile Missile Launcher)": 4007, "Athanah (Seraphim T3 Mobile Shield Generator)": 4008, "Othuum (Seraphim T3 Siege Tank)": 4009, "Usha-Ah (Seraphim T3 Sniper Bot)": 4010, "Uyanah (Seraphim T3 Lightning Tank)": 4011, "Suthanus (Seraphim T3 Mobile Heavy Artillery)": 4012, "Ythotha (Seraphim T4 Experimental Assault Bot)": 4013, "Sele-istle (Seraphim T1 Air Scout)": 4014, "Ia-atha (Seraphim T1 Interceptor)": 4015, "Sinnve (Seraphim T1 Attack Bomber)": 4016, "Vish (Seraphim T1 Light Air Transport)": 4017, "Notha (Seraphim T2 Fighter/Bomber)": 4018, "Uosioz (Seraphim T2 Torpedo Bomber)": 4019, "Vulthoo (Seraphim T2 Gunship)": 4020, "Vishala (Seraphim T2 Air Transport)": 4021, "Iaselen (Seraphim T3 Spy Plane)": 4022, "Iazyne (Seraphim T3 Air Superiority Fighter)": 4023, "Sinntha (Seraphim T3 Strategic Bomber)": 4024, "Ahwassa (Seraphim T4 Experimental Bomber)": 4025, "Sou-istle (Seraphim T1 Attack Submarine)": 4026, "Hau-esel (Seraphim T1 Frigate)": 4027, "Uashavoh (Seraphim T2 Destroyer)": 4028, "Ithalua (Seraphim T2 Cruiser)": 4029, "Yathsou (Seraphim T3 Submarine Hunter)": 4030, "Hauthuum (Seraphim T3 Battleship)": 4031, "Iavish (Seraphim T3 Aircraft Carrier)": 4032, "Vishyal (Seraphim T1 Mass Storage)": 4033, "Vishuyal (Seraphim T1 Energy Storage)": 4034, "Uttaus (Seraphim T1 Point Defense)": 4035, "Ialla (Seraphim T1 Anti-Air Turret)": 4036, "Sou-atha (Seraphim T1 Torpedo Launcher)": 4037, "Esel (Seraphim T1 Radar System)": 4038, "Shou (Seraphim T1 Sonar System)": 4039, "Hyalatoh (Seraphim T2 Mass Extractor)": 4040, "Hyaliya (Seraphim T2 Mass Fabricator)": 4041, "Uya-iya (Seraphim T2 Power Generator)": 4042, "Uttaushala (Seraphim T2 Point Defense)": 4043, "Sinnatha (Seraphim T2 Anti-Air Flak Artillery)": 4044, "Uosthu (Seraphim T2 Torpedo Launcher)": 4045, "Zthuthaam (Seraphim T2 Artillery Installation)": 4046, "Ythis (Seraphim T2 Tactical Missile Launcher)": 4047, "Ythisatha (Seraphim T2 Tactical Missile Defense)": 4048, "Atha (Seraphim T2 Shield Generator)": 4049, "Sele-esel (Seraphim T2 Radar System)": 4050, "Shou-esel (Seraphim T2 Sonar System)": 4051, "Sele-ioz (Seraphim T2 Stealth Field Generator)": 4052, "Hyalatoh (Seraphim T3 Mass Extractor)": 4053, "Hyaliya (Seraphim T3 Mass Fabricator)": 4054, "Uya-iya (Seraphim T3 Power Generator)": 4055, "Iathu-ioz (Seraphim T3 Anti-Air SAM Launcher)": 4056, "Hovatham (Seraphim T3 Heavy Artillery Installation)": 4057, "Hastue (Seraphim T3 Strategic Missile Launcher)": 4058, "Ythisioz (Seraphim T3 Strategic Missile Defense)": 4059, "Athanuhthe (Seraphim T3 Heavy Shield Generator)": 4060, "Aezesel (Seraphim T3 Omni Sensor Suite)": 4061, "Aezthu-uhthe (Seraphim T3 Quantum Gateway)": 4062, "Yolona Oss (Seraphim T4 Experimental Missile Launcher)": 4063, "Seraphim ACU Resource Allocation System": 4064, "Seraphim ACU Advanced Resource Allocation System": 4065, "Seraphim ACU Nano-Repair System": 4066, "Seraphim ACU Enhanced Nano-Repair System": 4067, "Seraphim ACU Restoration Field": 4068, "Seraphim ACU Rapid Restoration Field": 4069, "Seraphim ACU Tactical Missile Launcher": 4070, "Seraphim ACU Chronotron Accelerator": 4071, "Seraphim ACU Refracting Chronotron Amplifier": 4072, "Seraphim ACU Personal Teleporter": 4073, "Seraphim ACU Tech 2 Engineering Suite": 4074, "Seraphim ACU Tech 3 Engineering Suite": 4075, "Seraphim SACU Rapid Fabricator": 4076, "Seraphim SACU Overcharge": 4077, "Seraphim SACU Enhanced Sensor System": 4078, "Seraphim SACU Personal Shield Generator": 4079, "Nothing": 5000, }
-# How important each item is to the generator. Anything used in requirements.json must be progression,
+ITEM_NAME_TO_ID = {
+    "Snoop (UEF T1 Land Scout)": 1000,
+    "Mech Marine (UEF T1 Light Assault Bot)": 1001,
+    "MA12 Striker (UEF T1 Medium Tank)": 1002,
+    "Archer (UEF T1 Mobile Anti-Air Gun)": 1003,
+    "Lobo (UEF T1 Mobile Light Artillery)": 1004,
+    "Mongoose (UEF T2 Gatling Bot)": 1005,
+    "Pillar (UEF T2 Heavy Tank)": 1006,
+    "Riptide (UEF T2 Amphibious Tank)": 1007,
+    "Sky Boxer (UEF T2 Mobile AA Flak Artillery)": 1008,
+    "Flapjack (UEF T2 Mobile Missile Launcher)": 1009,
+    "Parashield (UEF T2 Mobile Shield Generator)": 1010,
+    "Sparky (UEF T2 Field Engineer)": 1011,
+    "Titan (UEF T3 Heavy Assault Bot)": 1012,
+    "Cougar (UEF T3 Mobile Rapid-fire AA Cannon)": 1013,
+    "Demolisher (UEF T3 Mobile Heavy Artillery)": 1014,
+    "Percival (UEF T3 Armored Assault Bot)": 1015,
+    "Spearhead (UEF T3 Mobile Missile Platform)": 1016,
+    "Fatboy (UEF T4 Experimental Mobile Factory)": 1017,
+    "Hummingbird (UEF T1 Air Scout)": 1018,
+    "Cyclone (UEF T1 Interceptor)": 1019,
+    "Scorcher (UEF T1 Attack Bomber)": 1020,
+    "C-6 Courier (UEF T1 Light Air Transport)": 1021,
+    "Janus (UEF T2 Fighter/Bomber)": 1022,
+    "Stork (UEF T2 Torpedo Bomber)": 1023,
+    "Stinger (UEF T2 Gunship)": 1024,
+    "C14 Star Lifter (UEF T2 Air Transport)": 1025,
+    "SR90 Blackbird (UEF T3 Spy Plane)": 1026,
+    "Wasp (UEF T3 Air Superiority Fighter)": 1027,
+    "Ambassador (UEF T3 Strategic Bomber)": 1028,
+    "Broadsword (UEF T3 Heavy Gunship)": 1029,
+    "Continental (UEF T3 Heavy Air Transport)": 1030,
+    "Tigershark (UEF T1 Attack Submarine)": 1031,
+    "Thunderhead Class (UEF T1 Frigate)": 1032,
+    "Cooper (UEF T2 Torpedo Boat)": 1033,
+    "Valiant Class (UEF T2 Destroyer)": 1034,
+    "Governor Class (UEF T2 Cruiser)": 1035,
+    "Bulwark (UEF T2 Shield Boat)": 1036,
+    "Ace (UEF T3 Strategic Missile Submarine)": 1037,
+    "Summit Class (UEF T3 Battleship)": 1038,
+    "Neptune Class (UEF T3 Battlecruiser)": 1039,
+    "Atlantis (UEF T4 Experimental Aircraft Carrier)": 1040,
+    "Energy Storage (UEF T1 Energy Storage)": 1041,
+    "Mass Storage (UEF T1 Mass Storage)": 1042,
+    "DM1 Plasma Cannon (UEF T1 Point Defense)": 1043,
+    "DA1 Railgun (UEF T1 Anti-Air Turret)": 1044,
+    "DN1 (UEF T1 Torpedo Launcher)": 1045,
+    "SA1 - 1000 (UEF T1 Radar System)": 1046,
+    "SP1 - 1000 (UEF T1 Sonar System)": 1047,
+    "Mass Pump 2 (UEF T2 Mass Extractor)": 1048,
+    "Mass Fabricator (UEF T2 Mass Fabricator)": 1049,
+    "EG - 200 Fusion Reactor (UEF T2 Power Generator)": 1050,
+    "Triad (UEF T2 Point Defense)": 1051,
+    "Air Cleaner (UEF T2 Anti-Air Flak Artillery)": 1052,
+    "Tsunami (UEF T2 Torpedo Launcher)": 1053,
+    "Klink Hammer (UEF T2 Artillery Installation)": 1054,
+    "Aloha (UEF T2 Tactical Missile Launcher)": 1055,
+    "Buzzkill (UEF T2 Tactical Missile Defense)": 1056,
+    "SD - Pulse (UEF T2 Shield Generator)": 1057,
+    "SA2 - 2000 (UEF T2 Radar System)": 1058,
+    "SP2 - 2000 (UEF T2 Sonar System)": 1059,
+    "Scattershield (UEF T2 Stealth Field Generator)": 1060,
+    "The Kennel (UEF T2 Engineering Station)": 1061,
+    "Mass Pump 3 (UEF T3 Mass Extractor)": 1062,
+    "Mass Fabricator (UEF T3 Mass Fabricator)": 1063,
+    "EG 900 Fusion Reactor (UEF T3 Power Generator)": 1064,
+    "Flayer (UEF T3 Anti-Air SAM Launcher)": 1065,
+    "Ravager (UEF T3 Heavy Point Defense)": 1066,
+    "Duke (UEF T3 Heavy Artillery Installation)": 1067,
+    "Stonager (UEF T3 Strategic Missile Launcher)": 1068,
+    "HSD Pulse (UEF T3 Heavy Shield Generator)": 1069,
+    "Nuke Eliminator (UEF T3 Strategic Missile Defense)": 1070,
+    "SA3 - Omni (UEF T3 Omni Sensor Array)": 1071,
+    "QGW R-32 (UEF T3 Quantum Gateway)": 1072,
+    "SP3 - 3000 (UEF T3 Sonar Platform)": 1073,
+    "Novax Center (UEF T4 Experimental Satellite System)": 1074,
+    "Mavor (UEF T4 Experimental Artillery)": 1075,
+    "UEF ACU Resource Allocation System": 1076,
+    "UEF ACU Personal Shield Generator": 1077,
+    "UEF ACU Shield Generator Field": 1078,
+    "UEF ACU Personal Teleporter": 1079,
+    "UEF ACU Zephyr Amplifier": 1080,
+    "UEF ACU Tech 2 Engineering Suite": 1081,
+    "UEF ACU Tech 3 Engineering Suite": 1082,
+    "UEF ACU Tactical Missile Launcher": 1083,
+    "UEF ACU The 'Billy': Advanced Tactical Missile Launcher": 1084,
+    "UEF ACU Nano-Repair System": 1085,
+    "UEF ACU C-D1 Shoulder Drone (Left)": 1086,
+    "UEF ACU C-D1 Shoulder Drone (Right)": 1087,
+    "UEF SACU Enhanced Sensor System": 1088,
+    "UEF SACU Energy Accelerator": 1089,
+    "UEF SACU Heavy Plasma Refractor": 1090,
+    "UEF SACU Radar Jammer": 1091,
+    "UEF SACU C-D3 Engineering Drone": 1092,
+    "Mole (Cybran T1 Land Scout)": 2000,
+    "Hunter (Cybran T1 Light Assault Bot)": 2001,
+    "Mantis (Cybran T1 Assault Bot)": 2002,
+    "Sky Slammer (Cybran T1 Mobile Anti-Air Gun)": 2003,
+    "Medusa (Cybran T1 Mobile Light Artillery)": 2004,
+    "Hoplite (Cybran T2 Rocket Bot)": 2005,
+    "Rhino (Cybran T2 Heavy Tank)": 2006,
+    "Wagner (Cybran T2 Amphibious Tank)": 2007,
+    "Banger (Cybran T2 Mobile AA Flak Artillery)": 2008,
+    "Viper (Cybran T2 Mobile Missile Launcher)": 2009,
+    "Deceiver (Cybran T2 Mobile Stealth Field System)": 2010,
+    "Fire Beetle (Cybran T2 Mobile Bomb)": 2011,
+    "Loyalist (Cybran T3 Siege Assault Bot)": 2012,
+    "The Brick (Cybran T3 Armored Assault Bot)": 2013,
+    "Bouncer (Cybran T3 Mobile Missile Anti-Air)": 2014,
+    "Trebuchet (Cybran T3 Mobile Heavy Artillery)": 2015,
+    "Monkeylord (Cybran T4 Experimental Spiderbot)": 2016,
+    "Megalith (Cybran T4 Experimental Megabot)": 2017,
+    "Scathis (Cybran T4 Experimental Mobile Rapid-Fire Artillery)": 2018,
+    "Flying Eyes (Cybran T1 Air Scout)": 2019,
+    "Prowler (Cybran T1 Interceptor)": 2020,
+    "Zeus (Cybran T1 Attack Bomber)": 2021,
+    "Jester (Cybran T1 Light Gunship)": 2022,
+    "Skyhook (Cybran T1 Light Air Transport)": 2023,
+    "Corsair (Cybran T2 Fighter/Bomber)": 2024,
+    "Cormorant (Cybran T2 Torpedo Bomber)": 2025,
+    "Renegade (Cybran T2 Gunship)": 2026,
+    "Dragon Fly (Cybran T2 Air Transport)": 2027,
+    "Spook (Cybran T3 Spy Plane)": 2028,
+    "Gemini (Cybran T3 Air Superiority Fighter)": 2029,
+    "Revenant (Cybran T3 Strategic Bomber)": 2030,
+    "Wailer (Cybran T3 Heavy Gunship)": 2031,
+    "Soul Ripper (Cybran T4 Experimental Gunship)": 2032,
+    "Sliver (Cybran T1 Attack Submarine)": 2033,
+    "Trident Class (Cybran T1 Frigate)": 2034,
+    "Barracuda (Cybran T2 Submarine Killer)": 2035,
+    "Salem Class (Cybran T2 Destroyer)": 2036,
+    "Siren Class (Cybran T2 Cruiser)": 2037,
+    "CI:18 Mermaid (Cybran T2 Counter-Intelligence Boat)": 2038,
+    "Plan B (Cybran T3 Strategic Missile Submarine)": 2039,
+    "Galaxy Class (Cybran T3 Battleship)": 2040,
+    "Command Class (Cybran T3 Aircraft Carrier)": 2041,
+    "Energy Storage (Cybran T1 Energy Storage)": 2042,
+    "Mass Storage (Cybran T1 Mass Storage)": 2043,
+    "Auto Gun (Cybran T1 Point Defense)": 2044,
+    "Tracer (Cybran T1 Anti-Air Turret)": 2045,
+    "Scuttle (Cybran T1 Torpedo Launcher)": 2046,
+    "Magno (Cybran T1 Radar System)": 2047,
+    "Noah (Cybran T1 Sonar System)": 2048,
+    "Mass Extractor (Cybran T2 Mass Extractor)": 2049,
+    "Mass Fabricator (Cybran T2 Mass Fabricator)": 2050,
+    "Power Generator (Cybran T2 Power Generator)": 2051,
+    "Cerberus (Cybran T2 Point Defense)": 2052,
+    "Burst Master (Cybran T2 Anti-Air Flak Artillery)": 2053,
+    "Nanite Torpedo Array (Cybran T2 Torpedo Launcher)": 2054,
+    "Gunther (Cybran T2 Artillery Installation)": 2055,
+    "TML-4 (Cybran T2 Tactical Missile Launcher)": 2056,
+    "Zapper (Cybran T2 Tactical Missile Defense)": 2057,
+    "ED1 (Cybran T2 Shield Generator)": 2058,
+    "Magno XR (Cybran T2 Radar System)": 2059,
+    "Flood (Cybran T2 Sonar System)": 2060,
+    "Twilight (Cybran T2 Stealth Field Generator)": 2061,
+    "The Hive (Cybran T2 Engineering Station)": 2062,
+    "Mass Extractor (Cybran T3 Mass Extractor)": 2063,
+    "Mass Fabricator (Cybran T3 Mass Fabricator)": 2064,
+    "Ion Reactor (Cybran T3 Power Generator)": 2065,
+    "Myrmidon (Cybran T3 Anti-Air SAM Launcher)": 2066,
+    "HARMS (Cybran T3 Torpedo Ambushing System)": 2067,
+    "Disruptor (Cybran T3 Heavy Artillery Installation)": 2068,
+    "Liberator (Cybran T3 Strategic Missile Launcher)": 2069,
+    "ED4 (Cybran T3 Shield Generator)": 2070,
+    "Guardian (Cybran T3 Strategic Missile Defense)": 2071,
+    "Olympus (Cybran T3 Omni Sensor Array)": 2072,
+    "Soothsayer (Cybran T3 Perimeter Monitoring System)": 2073,
+    "Summoner (Cybran T3 Quantum Gateway)": 2074,
+    "Flood XR (Cybran T3 Sonar Platform)": 2075,
+    "Cybran ACU Resource Allocation System": 2076,
+    "Cybran ACU Personal Stealth Generator": 2077,
+    "Cybran ACU Nano-Repair System": 2078,
+    "Cybran ACU Personal Cloaking Generator": 2079,
+    "Cybran ACU Personal Teleporter": 2080,
+    "Cybran ACU Microwave Accelerator": 2081,
+    "Cybran ACU Tech 2 Engineering Suite": 2082,
+    "Cybran ACU Tech 3 Engineering Suite": 2083,
+    "Cybran ACU Nanite Torpedo Launcher": 2084,
+    "Cybran ACU Microwave Laser Generator": 2085,
+    "Cybran SACU Rapid Fabricator": 2086,
+    "Cybran SACU EMP Burst": 2087,
+    "Cybran SACU Disintegrator Amplifier": 2088,
+    "Cybran SACU Nanite Missile System": 2089,
+    "Cybran SACU Nano-Repair System": 2090,
+    "Spirit (Aeon T1 Land Scout)": 3000,
+    "Flare (Aeon T1 Light Assault Bot)": 3001,
+    "Aurora (Aeon T1 Light Tank)": 3002,
+    "Thistle (Aeon T1 Mobile Anti-Air Gun)": 3003,
+    "Fervor (Aeon T1 Mobile Light Artillery)": 3004,
+    "Obsidian (Aeon T2 Heavy Tank)": 3005,
+    "Blaze (Aeon T2 Assault Tank)": 3006,
+    "Ascendant (Aeon T2 Mobile AA Flak Artillery)": 3007,
+    "Evensong (Aeon T2 Mobile Missile Launcher)": 3008,
+    "Asylum (Aeon T2 Mobile Shield Generator)": 3009,
+    "Sprite Striker (Aeon T3 Sniper Bot)": 3010,
+    "Harbinger Mark IV (Aeon T3 Heavy Assault Bot)": 3011,
+    "Redeemer (Aeon T3 Mobile Missile Anti-Air)": 3012,
+    "Serenity (Aeon T3 Mobile Heavy Artillery)": 3013,
+    "Absolver (Aeon T3 Shield Disruptor)": 3014,
+    "Galactic Colossus (Aeon T4 Experimental Assault Bot)": 3015,
+    "Mirage (Aeon T1 Air Scout)": 3016,
+    "Conservator (Aeon T1 Interceptor)": 3017,
+    "Shimmer (Aeon T1 Attack Bomber)": 3018,
+    "Chariot (Aeon T1 Light Air Transport)": 3019,
+    "Swift Wind (Aeon T2 Combat Fighter)": 3020,
+    "Skimmer (Aeon T2 Torpedo Bomber)": 3021,
+    "Specter (Aeon T2 Gunship)": 3022,
+    "Mercy (Aeon T2 Guided Missile)": 3023,
+    "Aluminar (Aeon T2 Air Transport)": 3024,
+    "Seer (Aeon T3 Spy Plane)": 3025,
+    "Corona (Aeon T3 Air Superiority Fighter)": 3026,
+    "Solace (Aeon T3 Torpedo Bomber)": 3027,
+    "Shocker (Aeon T3 Strategic Bomber)": 3028,
+    "Restorer (Aeon T3 AA Gunship)": 3029,
+    "CZAR (Aeon T4 Experimental Aircraft Carrier)": 3030,
+    "Sylph (Aeon T1 Attack Submarine)": 3031,
+    "Shard (Aeon T1 Air Attack Boat)": 3032,
+    "Beacon Class (Aeon T1 Frigate)": 3033,
+    "Vesper (Aeon T2 Submarine Hunter)": 3034,
+    "Exodus Class (Aeon T2 Destroyer)": 3035,
+    "Infinity Class (Aeon T2 Cruiser)": 3036,
+    "Silencer (Aeon T3 Strategic Missile Submarine)": 3037,
+    "Omen Class (Aeon T3 Battleship)": 3038,
+    "Torrent Class (Aeon T3 Missile Ship)": 3039,
+    "Keefer Class (Aeon T3 Aircraft Carrier)": 3040,
+    "Tempest (Aeon T4 Experimental Battleship)": 3041,
+    "Energy Storage (Aeon T1 Energy Storage)": 3042,
+    "Mass Storage (Aeon T1 Mass Storage)": 3043,
+    "Erupter (Aeon T1 Point Defense)": 3044,
+    "Seeker (Aeon T1 Anti-Air Turret)": 3045,
+    "Tide (Aeon T1 Torpedo Launcher)": 3046,
+    "Radar System (Aeon T1 Radar System)": 3047,
+    "Sonar System (Aeon T1 Sonar System)": 3048,
+    "Mass Extractor (Aeon T2 Mass Extractor)": 3049,
+    "Mass Fabricator (Aeon T2 Mass Fabricator)": 3050,
+    "Power Generator (Aeon T2 Power Generator)": 3051,
+    "Oblivion (Aeon T2 Point Defense)": 3052,
+    "Marr (Aeon T2 Anti-Air Flak Artillery)": 3053,
+    "Wave Break (Aeon T2 Torpedo Launcher)": 3054,
+    "Miasma (Aeon T2 Artillery Installation)": 3055,
+    "Serpentine (Aeon T2 Tactical Missile Launcher)": 3056,
+    "Volcano (Aeon T2 Tactical Missile Defense)": 3057,
+    "Shield of Light (Aeon T2 Shield Generator)": 3058,
+    "Radar System (Aeon T2 Radar System)": 3059,
+    "Sonar System (Aeon T2 Sonar System)": 3060,
+    "Veil (Aeon T2 Stealth Field Generator)": 3061,
+    "Mass Extractor (Aeon T3 Mass Extractor)": 3062,
+    "Mass Fabricator (Aeon T3 Mass Fabricator)": 3063,
+    "Quantum Reactor (Aeon T3 Power Generator)": 3064,
+    "Transcender (Aeon T3 Anti-Air SAM Launcher)": 3065,
+    "Emissary (Aeon T3 Heavy Artillery Installation)": 3066,
+    "Apocalypse (Aeon T3 Strategic Missile Launcher)": 3067,
+    "Patron (Aeon T3 Strategic Missile Defense)": 3068,
+    "Radiance (Aeon T3 Heavy Shield Generator)": 3069,
+    "Eye of Rhianne (Aeon T3 Quantum Optics Facility)": 3070,
+    "Oculus (Aeon T3 Omni Sensor Array)": 3071,
+    "Portal (Aeon T3 Quantum Gateway)": 3072,
+    "Paragon (Aeon T4 Experimental Resource Generator)": 3073,
+    "Salvation (Aeon T4 Rapid-Fire Artillery Installation)": 3074,
+    "Aeon ACU Resource Allocation System": 3075,
+    "Aeon ACU Advanced Resource Allocation System": 3076,
+    "Aeon ACU Personal Teleporter": 3077,
+    "Aeon ACU Personal Shield Generator": 3078,
+    "Aeon ACU Heavy Personal Shield Generator": 3079,
+    "Aeon ACU Quantum Accelerator": 3080,
+    "Aeon ACU Enhanced Quantum Disruptor": 3081,
+    "Aeon ACU Advanced Quantum Disruptor": 3082,
+    "Aeon ACU Tech 2 Engineering Suite": 3083,
+    "Aeon ACU Tech 3 Engineering Suite": 3084,
+    "Aeon ACU Enhanced Sensor System": 3085,
+    "Aeon ACU Chrono Dampener": 3086,
+    "Aeon SACU Sacrificial System": 3087,
+    "Aeon SACU Rapid Fabricator": 3088,
+    "Aeon SACU Reacton Refractor": 3089,
+    "Aeon SACU Nano-Repair System": 3090,
+    "Selen (Seraphim T1 Combat Scout)": 4000,
+    "Thaam (Seraphim T1 Medium Tank)": 4001,
+    "Ia-istle (Seraphim T1 Mobile Anti-Air Gun)": 4002,
+    "Zthuee (Seraphim T1 Mobile Light Artillery)": 4003,
+    "Ilshavoh (Seraphim T2 Assault Bot)": 4004,
+    "Yenzyne (Seraphim T2 Hover Tank)": 4005,
+    "Iashavoh (Seraphim T2 Mobile AA Flak Artillery)": 4006,
+    "Ythisah (Seraphim T2 Mobile Missile Launcher)": 4007,
+    "Athanah (Seraphim T3 Mobile Shield Generator)": 4008,
+    "Othuum (Seraphim T3 Siege Tank)": 4009,
+    "Usha-Ah (Seraphim T3 Sniper Bot)": 4010,
+    "Uyanah (Seraphim T3 Lightning Tank)": 4011,
+    "Suthanus (Seraphim T3 Mobile Heavy Artillery)": 4012,
+    "Ythotha (Seraphim T4 Experimental Assault Bot)": 4013,
+    "Sele-istle (Seraphim T1 Air Scout)": 4014,
+    "Ia-atha (Seraphim T1 Interceptor)": 4015,
+    "Sinnve (Seraphim T1 Attack Bomber)": 4016,
+    "Vish (Seraphim T1 Light Air Transport)": 4017,
+    "Notha (Seraphim T2 Fighter/Bomber)": 4018,
+    "Uosioz (Seraphim T2 Torpedo Bomber)": 4019,
+    "Vulthoo (Seraphim T2 Gunship)": 4020,
+    "Vishala (Seraphim T2 Air Transport)": 4021,
+    "Iaselen (Seraphim T3 Spy Plane)": 4022,
+    "Iazyne (Seraphim T3 Air Superiority Fighter)": 4023,
+    "Sinntha (Seraphim T3 Strategic Bomber)": 4024,
+    "Ahwassa (Seraphim T4 Experimental Bomber)": 4025,
+    "Sou-istle (Seraphim T1 Attack Submarine)": 4026,
+    "Hau-esel (Seraphim T1 Frigate)": 4027,
+    "Uashavoh (Seraphim T2 Destroyer)": 4028,
+    "Ithalua (Seraphim T2 Cruiser)": 4029,
+    "Yathsou (Seraphim T3 Submarine Hunter)": 4030,
+    "Hauthuum (Seraphim T3 Battleship)": 4031,
+    "Iavish (Seraphim T3 Aircraft Carrier)": 4032,
+    "Vishyal (Seraphim T1 Mass Storage)": 4033,
+    "Vishuyal (Seraphim T1 Energy Storage)": 4034,
+    "Uttaus (Seraphim T1 Point Defense)": 4035,
+    "Ialla (Seraphim T1 Anti-Air Turret)": 4036,
+    "Sou-atha (Seraphim T1 Torpedo Launcher)": 4037,
+    "Esel (Seraphim T1 Radar System)": 4038,
+    "Shou (Seraphim T1 Sonar System)": 4039,
+    "Hyalatoh (Seraphim T2 Mass Extractor)": 4040,
+    "Hyaliya (Seraphim T2 Mass Fabricator)": 4041,
+    "Uya-iya (Seraphim T2 Power Generator)": 4042,
+    "Uttaushala (Seraphim T2 Point Defense)": 4043,
+    "Sinnatha (Seraphim T2 Anti-Air Flak Artillery)": 4044,
+    "Uosthu (Seraphim T2 Torpedo Launcher)": 4045,
+    "Zthuthaam (Seraphim T2 Artillery Installation)": 4046,
+    "Ythis (Seraphim T2 Tactical Missile Launcher)": 4047,
+    "Ythisatha (Seraphim T2 Tactical Missile Defense)": 4048,
+    "Atha (Seraphim T2 Shield Generator)": 4049,
+    "Sele-esel (Seraphim T2 Radar System)": 4050,
+    "Shou-esel (Seraphim T2 Sonar System)": 4051,
+    "Sele-ioz (Seraphim T2 Stealth Field Generator)": 4052,
+    "Hyalatoh (Seraphim T3 Mass Extractor)": 4053,
+    "Hyaliya (Seraphim T3 Mass Fabricator)": 4054,
+    "Uya-iya (Seraphim T3 Power Generator)": 4055,
+    "Iathu-ioz (Seraphim T3 Anti-Air SAM Launcher)": 4056,
+    "Hovatham (Seraphim T3 Heavy Artillery Installation)": 4057,
+    "Hastue (Seraphim T3 Strategic Missile Launcher)": 4058,
+    "Ythisioz (Seraphim T3 Strategic Missile Defense)": 4059,
+    "Athanuhthe (Seraphim T3 Heavy Shield Generator)": 4060,
+    "Aezesel (Seraphim T3 Omni Sensor Suite)": 4061,
+    "Aezthu-uhthe (Seraphim T3 Quantum Gateway)": 4062,
+    "Yolona Oss (Seraphim T4 Experimental Missile Launcher)": 4063,
+    "Seraphim ACU Resource Allocation System": 4064,
+    "Seraphim ACU Advanced Resource Allocation System": 4065,
+    "Seraphim ACU Nano-Repair System": 4066,
+    "Seraphim ACU Enhanced Nano-Repair System": 4067,
+    "Seraphim ACU Restoration Field": 4068,
+    "Seraphim ACU Rapid Restoration Field": 4069,
+    "Seraphim ACU Tactical Missile Launcher": 4070,
+    "Seraphim ACU Chronotron Accelerator": 4071,
+    "Seraphim ACU Refracting Chronotron Amplifier": 4072,
+    "Seraphim ACU Personal Teleporter": 4073,
+    "Seraphim ACU Tech 2 Engineering Suite": 4074,
+    "Seraphim ACU Tech 3 Engineering Suite": 4075,
+    "Seraphim SACU Rapid Fabricator": 4076,
+    "Seraphim SACU Overcharge": 4077,
+    "Seraphim SACU Enhanced Sensor System": 4078,
+    "Seraphim SACU Personal Shield Generator": 4079,
+    "Nothing": 5000,
+}
+# How important each item is to the generator: "progression" items can unlock locations, "useful" ones
+# are nice to have and "filler" ones are minor. Anything used in requirements.json must be progression,
 # because the logic only counts progression items.
-DEFAULT_ITEM_CLASSIFICATIONS = {"Snoop (UEF T1 Land Scout)": ItemClassification.useful, "Mech Marine (UEF T1 Light Assault Bot)": ItemClassification.useful, "MA12 Striker (UEF T1 Medium Tank)": ItemClassification.progression | ItemClassification.useful, "Archer (UEF T1 Mobile Anti-Air Gun)": ItemClassification.progression | ItemClassification.useful, "Lobo (UEF T1 Mobile Light Artillery)": ItemClassification.useful, "Mongoose (UEF T2 Gatling Bot)": ItemClassification.progression | ItemClassification.useful, "Pillar (UEF T2 Heavy Tank)": ItemClassification.progression | ItemClassification.useful, "Riptide (UEF T2 Amphibious Tank)": ItemClassification.progression | ItemClassification.useful, "Sky Boxer (UEF T2 Mobile AA Flak Artillery)": ItemClassification.progression | ItemClassification.useful, "Flapjack (UEF T2 Mobile Missile Launcher)": ItemClassification.useful, "Parashield (UEF T2 Mobile Shield Generator)": ItemClassification.useful, "Sparky (UEF T2 Field Engineer)": ItemClassification.useful, "Titan (UEF T3 Heavy Assault Bot)": ItemClassification.useful, "Cougar (UEF T3 Mobile Rapid-fire AA Cannon)": ItemClassification.progression | ItemClassification.useful, "Demolisher (UEF T3 Mobile Heavy Artillery)": ItemClassification.progression | ItemClassification.useful, "Percival (UEF T3 Armored Assault Bot)": ItemClassification.progression | ItemClassification.useful, "Spearhead (UEF T3 Mobile Missile Platform)": ItemClassification.useful, "Fatboy (UEF T4 Experimental Mobile Factory)": ItemClassification.useful, "Hummingbird (UEF T1 Air Scout)": ItemClassification.useful, "Cyclone (UEF T1 Interceptor)": ItemClassification.progression | ItemClassification.useful, "Scorcher (UEF T1 Attack Bomber)": ItemClassification.progression | ItemClassification.useful, "C-6 Courier (UEF T1 Light Air Transport)": ItemClassification.progression | ItemClassification.useful, "Janus (UEF T2 Fighter/Bomber)": ItemClassification.useful, "Stork (UEF T2 Torpedo Bomber)": ItemClassification.progression | ItemClassification.useful, "Stinger (UEF T2 Gunship)": ItemClassification.progression | ItemClassification.useful, "C14 Star Lifter (UEF T2 Air Transport)": ItemClassification.progression | ItemClassification.useful, "SR90 Blackbird (UEF T3 Spy Plane)": ItemClassification.useful, "Wasp (UEF T3 Air Superiority Fighter)": ItemClassification.progression | ItemClassification.useful, "Ambassador (UEF T3 Strategic Bomber)": ItemClassification.progression | ItemClassification.useful, "Broadsword (UEF T3 Heavy Gunship)": ItemClassification.useful, "Continental (UEF T3 Heavy Air Transport)": ItemClassification.useful, "Tigershark (UEF T1 Attack Submarine)": ItemClassification.progression | ItemClassification.useful, "Thunderhead Class (UEF T1 Frigate)": ItemClassification.progression | ItemClassification.useful, "Cooper (UEF T2 Torpedo Boat)": ItemClassification.progression | ItemClassification.useful, "Valiant Class (UEF T2 Destroyer)": ItemClassification.progression | ItemClassification.useful, "Governor Class (UEF T2 Cruiser)": ItemClassification.progression | ItemClassification.useful, "Bulwark (UEF T2 Shield Boat)": ItemClassification.useful, "Ace (UEF T3 Strategic Missile Submarine)": ItemClassification.useful, "Summit Class (UEF T3 Battleship)": ItemClassification.progression | ItemClassification.useful, "Neptune Class (UEF T3 Battlecruiser)": ItemClassification.progression | ItemClassification.useful, "Atlantis (UEF T4 Experimental Aircraft Carrier)": ItemClassification.useful, "Energy Storage (UEF T1 Energy Storage)": ItemClassification.progression | ItemClassification.useful, "Mass Storage (UEF T1 Mass Storage)": ItemClassification.progression | ItemClassification.useful, "DM1 Plasma Cannon (UEF T1 Point Defense)": ItemClassification.useful, "DA1 Railgun (UEF T1 Anti-Air Turret)": ItemClassification.progression | ItemClassification.useful, "DN1 (UEF T1 Torpedo Launcher)": ItemClassification.filler, "SA1 - 1000 (UEF T1 Radar System)": ItemClassification.filler, "SP1 - 1000 (UEF T1 Sonar System)": ItemClassification.progression, "Mass Pump 2 (UEF T2 Mass Extractor)": ItemClassification.progression | ItemClassification.useful, "Mass Fabricator (UEF T2 Mass Fabricator)": ItemClassification.useful, "EG - 200 Fusion Reactor (UEF T2 Power Generator)": ItemClassification.progression | ItemClassification.useful, "Triad (UEF T2 Point Defense)": ItemClassification.progression | ItemClassification.useful, "Air Cleaner (UEF T2 Anti-Air Flak Artillery)": ItemClassification.progression | ItemClassification.useful, "Tsunami (UEF T2 Torpedo Launcher)": ItemClassification.useful, "Klink Hammer (UEF T2 Artillery Installation)": ItemClassification.useful, "Aloha (UEF T2 Tactical Missile Launcher)": ItemClassification.useful, "Buzzkill (UEF T2 Tactical Missile Defense)": ItemClassification.progression | ItemClassification.useful, "SD - Pulse (UEF T2 Shield Generator)": ItemClassification.progression | ItemClassification.useful, "SA2 - 2000 (UEF T2 Radar System)": ItemClassification.progression | ItemClassification.useful, "SP2 - 2000 (UEF T2 Sonar System)": ItemClassification.progression | ItemClassification.useful, "Scattershield (UEF T2 Stealth Field Generator)": ItemClassification.progression, "The Kennel (UEF T2 Engineering Station)": ItemClassification.useful, "Mass Pump 3 (UEF T3 Mass Extractor)": ItemClassification.progression | ItemClassification.useful, "Mass Fabricator (UEF T3 Mass Fabricator)": ItemClassification.progression | ItemClassification.useful, "EG 900 Fusion Reactor (UEF T3 Power Generator)": ItemClassification.progression | ItemClassification.useful, "Flayer (UEF T3 Anti-Air SAM Launcher)": ItemClassification.progression | ItemClassification.useful, "Ravager (UEF T3 Heavy Point Defense)": ItemClassification.useful, "Duke (UEF T3 Heavy Artillery Installation)": ItemClassification.filler, "Stonager (UEF T3 Strategic Missile Launcher)": ItemClassification.filler, "HSD Pulse (UEF T3 Heavy Shield Generator)": ItemClassification.progression | ItemClassification.useful, "Nuke Eliminator (UEF T3 Strategic Missile Defense)": ItemClassification.progression | ItemClassification.useful, "SA3 - Omni (UEF T3 Omni Sensor Array)": ItemClassification.progression | ItemClassification.useful, "QGW R-32 (UEF T3 Quantum Gateway)": ItemClassification.progression | ItemClassification.useful, "SP3 - 3000 (UEF T3 Sonar Platform)": ItemClassification.useful, "Novax Center (UEF T4 Experimental Satellite System)": ItemClassification.filler, "Mavor (UEF T4 Experimental Artillery)": ItemClassification.filler, "UEF ACU Resource Allocation System": ItemClassification.useful, "UEF ACU Personal Shield Generator": ItemClassification.useful, "UEF ACU Shield Generator Field": ItemClassification.useful, "UEF ACU Personal Teleporter": ItemClassification.useful, "UEF ACU Zephyr Amplifier": ItemClassification.useful, "UEF ACU Tech 2 Engineering Suite": ItemClassification.useful, "UEF ACU Tech 3 Engineering Suite": ItemClassification.useful, "UEF ACU Tactical Missile Launcher": ItemClassification.useful, "UEF ACU The 'Billy': Advanced Tactical Missile Launcher": ItemClassification.useful, "UEF ACU Nano-Repair System": ItemClassification.useful, "UEF ACU C-D1 Shoulder Drone (Left)": ItemClassification.useful, "UEF ACU C-D1 Shoulder Drone (Right)": ItemClassification.useful, "UEF SACU Enhanced Sensor System": ItemClassification.useful, "UEF SACU Energy Accelerator": ItemClassification.useful, "UEF SACU Heavy Plasma Refractor": ItemClassification.useful, "UEF SACU Radar Jammer": ItemClassification.useful, "UEF SACU C-D3 Engineering Drone": ItemClassification.useful, "Mole (Cybran T1 Land Scout)": ItemClassification.useful, "Hunter (Cybran T1 Light Assault Bot)": ItemClassification.useful, "Mantis (Cybran T1 Assault Bot)": ItemClassification.progression | ItemClassification.useful, "Sky Slammer (Cybran T1 Mobile Anti-Air Gun)": ItemClassification.progression | ItemClassification.useful, "Medusa (Cybran T1 Mobile Light Artillery)": ItemClassification.useful, "Hoplite (Cybran T2 Rocket Bot)": ItemClassification.progression | ItemClassification.useful, "Rhino (Cybran T2 Heavy Tank)": ItemClassification.progression | ItemClassification.useful, "Wagner (Cybran T2 Amphibious Tank)": ItemClassification.progression | ItemClassification.useful, "Banger (Cybran T2 Mobile AA Flak Artillery)": ItemClassification.progression | ItemClassification.useful, "Viper (Cybran T2 Mobile Missile Launcher)": ItemClassification.useful, "Deceiver (Cybran T2 Mobile Stealth Field System)": ItemClassification.progression, "Fire Beetle (Cybran T2 Mobile Bomb)": ItemClassification.useful, "Loyalist (Cybran T3 Siege Assault Bot)": ItemClassification.useful, "The Brick (Cybran T3 Armored Assault Bot)": ItemClassification.progression | ItemClassification.useful, "Bouncer (Cybran T3 Mobile Missile Anti-Air)": ItemClassification.progression | ItemClassification.useful, "Trebuchet (Cybran T3 Mobile Heavy Artillery)": ItemClassification.progression | ItemClassification.useful, "Monkeylord (Cybran T4 Experimental Spiderbot)": ItemClassification.useful, "Megalith (Cybran T4 Experimental Megabot)": ItemClassification.useful, "Scathis (Cybran T4 Experimental Mobile Rapid-Fire Artillery)": ItemClassification.filler, "Flying Eyes (Cybran T1 Air Scout)": ItemClassification.useful, "Prowler (Cybran T1 Interceptor)": ItemClassification.progression | ItemClassification.useful, "Zeus (Cybran T1 Attack Bomber)": ItemClassification.progression | ItemClassification.useful, "Jester (Cybran T1 Light Gunship)": ItemClassification.useful, "Skyhook (Cybran T1 Light Air Transport)": ItemClassification.progression | ItemClassification.useful, "Corsair (Cybran T2 Fighter/Bomber)": ItemClassification.useful, "Cormorant (Cybran T2 Torpedo Bomber)": ItemClassification.progression | ItemClassification.useful, "Renegade (Cybran T2 Gunship)": ItemClassification.progression | ItemClassification.useful, "Dragon Fly (Cybran T2 Air Transport)": ItemClassification.progression | ItemClassification.useful, "Spook (Cybran T3 Spy Plane)": ItemClassification.useful, "Gemini (Cybran T3 Air Superiority Fighter)": ItemClassification.progression | ItemClassification.useful, "Revenant (Cybran T3 Strategic Bomber)": ItemClassification.progression | ItemClassification.useful, "Wailer (Cybran T3 Heavy Gunship)": ItemClassification.useful, "Soul Ripper (Cybran T4 Experimental Gunship)": ItemClassification.useful, "Sliver (Cybran T1 Attack Submarine)": ItemClassification.progression | ItemClassification.useful, "Trident Class (Cybran T1 Frigate)": ItemClassification.progression | ItemClassification.useful, "Barracuda (Cybran T2 Submarine Killer)": ItemClassification.progression | ItemClassification.useful, "Salem Class (Cybran T2 Destroyer)": ItemClassification.progression | ItemClassification.useful, "Siren Class (Cybran T2 Cruiser)": ItemClassification.progression | ItemClassification.useful, "CI:18 Mermaid (Cybran T2 Counter-Intelligence Boat)": ItemClassification.filler, "Plan B (Cybran T3 Strategic Missile Submarine)": ItemClassification.useful, "Galaxy Class (Cybran T3 Battleship)": ItemClassification.progression | ItemClassification.useful, "Command Class (Cybran T3 Aircraft Carrier)": ItemClassification.useful, "Energy Storage (Cybran T1 Energy Storage)": ItemClassification.progression | ItemClassification.useful, "Mass Storage (Cybran T1 Mass Storage)": ItemClassification.progression | ItemClassification.useful, "Auto Gun (Cybran T1 Point Defense)": ItemClassification.useful, "Tracer (Cybran T1 Anti-Air Turret)": ItemClassification.progression | ItemClassification.useful, "Scuttle (Cybran T1 Torpedo Launcher)": ItemClassification.filler, "Magno (Cybran T1 Radar System)": ItemClassification.filler, "Noah (Cybran T1 Sonar System)": ItemClassification.progression, "Mass Extractor (Cybran T2 Mass Extractor)": ItemClassification.progression | ItemClassification.useful, "Mass Fabricator (Cybran T2 Mass Fabricator)": ItemClassification.useful, "Power Generator (Cybran T2 Power Generator)": ItemClassification.progression | ItemClassification.useful, "Cerberus (Cybran T2 Point Defense)": ItemClassification.progression | ItemClassification.useful, "Burst Master (Cybran T2 Anti-Air Flak Artillery)": ItemClassification.progression | ItemClassification.useful, "Nanite Torpedo Array (Cybran T2 Torpedo Launcher)": ItemClassification.useful, "Gunther (Cybran T2 Artillery Installation)": ItemClassification.useful, "TML-4 (Cybran T2 Tactical Missile Launcher)": ItemClassification.useful, "Zapper (Cybran T2 Tactical Missile Defense)": ItemClassification.progression | ItemClassification.useful, "ED1 (Cybran T2 Shield Generator)": ItemClassification.progression | ItemClassification.useful, "Magno XR (Cybran T2 Radar System)": ItemClassification.progression | ItemClassification.useful, "Flood (Cybran T2 Sonar System)": ItemClassification.progression | ItemClassification.useful, "Twilight (Cybran T2 Stealth Field Generator)": ItemClassification.progression, "The Hive (Cybran T2 Engineering Station)": ItemClassification.useful, "Mass Extractor (Cybran T3 Mass Extractor)": ItemClassification.progression | ItemClassification.useful, "Mass Fabricator (Cybran T3 Mass Fabricator)": ItemClassification.progression | ItemClassification.useful, "Ion Reactor (Cybran T3 Power Generator)": ItemClassification.progression | ItemClassification.useful, "Myrmidon (Cybran T3 Anti-Air SAM Launcher)": ItemClassification.progression | ItemClassification.useful, "HARMS (Cybran T3 Torpedo Ambushing System)": ItemClassification.useful, "Disruptor (Cybran T3 Heavy Artillery Installation)": ItemClassification.filler, "Liberator (Cybran T3 Strategic Missile Launcher)": ItemClassification.filler, "ED4 (Cybran T3 Shield Generator)": ItemClassification.progression | ItemClassification.useful, "Guardian (Cybran T3 Strategic Missile Defense)": ItemClassification.progression | ItemClassification.useful, "Olympus (Cybran T3 Omni Sensor Array)": ItemClassification.progression | ItemClassification.useful, "Soothsayer (Cybran T3 Perimeter Monitoring System)": ItemClassification.useful, "Summoner (Cybran T3 Quantum Gateway)": ItemClassification.progression | ItemClassification.useful, "Flood XR (Cybran T3 Sonar Platform)": ItemClassification.useful, "Cybran ACU Resource Allocation System": ItemClassification.useful, "Cybran ACU Personal Stealth Generator": ItemClassification.useful, "Cybran ACU Nano-Repair System": ItemClassification.useful, "Cybran ACU Personal Cloaking Generator": ItemClassification.useful, "Cybran ACU Personal Teleporter": ItemClassification.useful, "Cybran ACU Microwave Accelerator": ItemClassification.useful, "Cybran ACU Tech 2 Engineering Suite": ItemClassification.useful, "Cybran ACU Tech 3 Engineering Suite": ItemClassification.useful, "Cybran ACU Nanite Torpedo Launcher": ItemClassification.useful, "Cybran ACU Microwave Laser Generator": ItemClassification.useful, "Cybran SACU Rapid Fabricator": ItemClassification.useful, "Cybran SACU EMP Burst": ItemClassification.useful, "Cybran SACU Disintegrator Amplifier": ItemClassification.useful, "Cybran SACU Nanite Missile System": ItemClassification.useful, "Cybran SACU Nano-Repair System": ItemClassification.useful, "Spirit (Aeon T1 Land Scout)": ItemClassification.useful, "Flare (Aeon T1 Light Assault Bot)": ItemClassification.useful, "Aurora (Aeon T1 Light Tank)": ItemClassification.progression | ItemClassification.useful, "Thistle (Aeon T1 Mobile Anti-Air Gun)": ItemClassification.progression | ItemClassification.useful, "Fervor (Aeon T1 Mobile Light Artillery)": ItemClassification.useful, "Obsidian (Aeon T2 Heavy Tank)": ItemClassification.progression | ItemClassification.useful, "Blaze (Aeon T2 Assault Tank)": ItemClassification.progression | ItemClassification.useful, "Ascendant (Aeon T2 Mobile AA Flak Artillery)": ItemClassification.progression | ItemClassification.useful, "Evensong (Aeon T2 Mobile Missile Launcher)": ItemClassification.useful, "Asylum (Aeon T2 Mobile Shield Generator)": ItemClassification.useful, "Sprite Striker (Aeon T3 Sniper Bot)": ItemClassification.useful, "Harbinger Mark IV (Aeon T3 Heavy Assault Bot)": ItemClassification.progression | ItemClassification.useful, "Redeemer (Aeon T3 Mobile Missile Anti-Air)": ItemClassification.progression | ItemClassification.useful, "Serenity (Aeon T3 Mobile Heavy Artillery)": ItemClassification.progression | ItemClassification.useful, "Absolver (Aeon T3 Shield Disruptor)": ItemClassification.filler, "Galactic Colossus (Aeon T4 Experimental Assault Bot)": ItemClassification.useful, "Mirage (Aeon T1 Air Scout)": ItemClassification.useful, "Conservator (Aeon T1 Interceptor)": ItemClassification.progression | ItemClassification.useful, "Shimmer (Aeon T1 Attack Bomber)": ItemClassification.progression | ItemClassification.useful, "Chariot (Aeon T1 Light Air Transport)": ItemClassification.progression | ItemClassification.useful, "Swift Wind (Aeon T2 Combat Fighter)": ItemClassification.useful, "Skimmer (Aeon T2 Torpedo Bomber)": ItemClassification.progression | ItemClassification.useful, "Specter (Aeon T2 Gunship)": ItemClassification.progression | ItemClassification.useful, "Mercy (Aeon T2 Guided Missile)": ItemClassification.useful, "Aluminar (Aeon T2 Air Transport)": ItemClassification.progression | ItemClassification.useful, "Seer (Aeon T3 Spy Plane)": ItemClassification.useful, "Corona (Aeon T3 Air Superiority Fighter)": ItemClassification.progression | ItemClassification.useful, "Solace (Aeon T3 Torpedo Bomber)": ItemClassification.progression | ItemClassification.useful, "Shocker (Aeon T3 Strategic Bomber)": ItemClassification.progression | ItemClassification.useful, "Restorer (Aeon T3 AA Gunship)": ItemClassification.progression | ItemClassification.useful, "CZAR (Aeon T4 Experimental Aircraft Carrier)": ItemClassification.useful, "Sylph (Aeon T1 Attack Submarine)": ItemClassification.progression | ItemClassification.useful, "Shard (Aeon T1 Air Attack Boat)": ItemClassification.progression | ItemClassification.useful, "Beacon Class (Aeon T1 Frigate)": ItemClassification.progression | ItemClassification.useful, "Vesper (Aeon T2 Submarine Hunter)": ItemClassification.progression | ItemClassification.useful, "Exodus Class (Aeon T2 Destroyer)": ItemClassification.progression | ItemClassification.useful, "Infinity Class (Aeon T2 Cruiser)": ItemClassification.progression | ItemClassification.useful, "Silencer (Aeon T3 Strategic Missile Submarine)": ItemClassification.useful, "Omen Class (Aeon T3 Battleship)": ItemClassification.progression | ItemClassification.useful, "Torrent Class (Aeon T3 Missile Ship)": ItemClassification.useful, "Keefer Class (Aeon T3 Aircraft Carrier)": ItemClassification.useful, "Tempest (Aeon T4 Experimental Battleship)": ItemClassification.useful, "Energy Storage (Aeon T1 Energy Storage)": ItemClassification.progression | ItemClassification.useful, "Mass Storage (Aeon T1 Mass Storage)": ItemClassification.progression | ItemClassification.useful, "Erupter (Aeon T1 Point Defense)": ItemClassification.useful, "Seeker (Aeon T1 Anti-Air Turret)": ItemClassification.progression | ItemClassification.useful, "Tide (Aeon T1 Torpedo Launcher)": ItemClassification.filler, "Radar System (Aeon T1 Radar System)": ItemClassification.filler, "Sonar System (Aeon T1 Sonar System)": ItemClassification.progression, "Mass Extractor (Aeon T2 Mass Extractor)": ItemClassification.progression | ItemClassification.useful, "Mass Fabricator (Aeon T2 Mass Fabricator)": ItemClassification.useful, "Power Generator (Aeon T2 Power Generator)": ItemClassification.progression | ItemClassification.useful, "Oblivion (Aeon T2 Point Defense)": ItemClassification.progression | ItemClassification.useful, "Marr (Aeon T2 Anti-Air Flak Artillery)": ItemClassification.progression | ItemClassification.useful, "Wave Break (Aeon T2 Torpedo Launcher)": ItemClassification.useful, "Miasma (Aeon T2 Artillery Installation)": ItemClassification.useful, "Serpentine (Aeon T2 Tactical Missile Launcher)": ItemClassification.useful, "Volcano (Aeon T2 Tactical Missile Defense)": ItemClassification.progression | ItemClassification.useful, "Shield of Light (Aeon T2 Shield Generator)": ItemClassification.progression | ItemClassification.useful, "Radar System (Aeon T2 Radar System)": ItemClassification.progression | ItemClassification.useful, "Sonar System (Aeon T2 Sonar System)": ItemClassification.progression | ItemClassification.useful, "Veil (Aeon T2 Stealth Field Generator)": ItemClassification.progression, "Mass Extractor (Aeon T3 Mass Extractor)": ItemClassification.progression | ItemClassification.useful, "Mass Fabricator (Aeon T3 Mass Fabricator)": ItemClassification.progression | ItemClassification.useful, "Quantum Reactor (Aeon T3 Power Generator)": ItemClassification.progression | ItemClassification.useful, "Transcender (Aeon T3 Anti-Air SAM Launcher)": ItemClassification.progression | ItemClassification.useful, "Emissary (Aeon T3 Heavy Artillery Installation)": ItemClassification.filler, "Apocalypse (Aeon T3 Strategic Missile Launcher)": ItemClassification.filler, "Patron (Aeon T3 Strategic Missile Defense)": ItemClassification.progression | ItemClassification.useful, "Radiance (Aeon T3 Heavy Shield Generator)": ItemClassification.progression | ItemClassification.useful, "Eye of Rhianne (Aeon T3 Quantum Optics Facility)": ItemClassification.filler, "Oculus (Aeon T3 Omni Sensor Array)": ItemClassification.progression | ItemClassification.useful, "Portal (Aeon T3 Quantum Gateway)": ItemClassification.progression | ItemClassification.useful, "Paragon (Aeon T4 Experimental Resource Generator)": ItemClassification.filler, "Salvation (Aeon T4 Rapid-Fire Artillery Installation)": ItemClassification.filler, "Aeon ACU Resource Allocation System": ItemClassification.useful, "Aeon ACU Advanced Resource Allocation System": ItemClassification.useful, "Aeon ACU Personal Teleporter": ItemClassification.useful, "Aeon ACU Personal Shield Generator": ItemClassification.useful, "Aeon ACU Heavy Personal Shield Generator": ItemClassification.useful, "Aeon ACU Quantum Accelerator": ItemClassification.useful, "Aeon ACU Enhanced Quantum Disruptor": ItemClassification.useful, "Aeon ACU Advanced Quantum Disruptor": ItemClassification.useful, "Aeon ACU Tech 2 Engineering Suite": ItemClassification.useful, "Aeon ACU Tech 3 Engineering Suite": ItemClassification.useful, "Aeon ACU Enhanced Sensor System": ItemClassification.useful, "Aeon ACU Chrono Dampener": ItemClassification.useful, "Aeon SACU Sacrificial System": ItemClassification.useful, "Aeon SACU Rapid Fabricator": ItemClassification.useful, "Aeon SACU Reacton Refractor": ItemClassification.useful, "Aeon SACU Nano-Repair System": ItemClassification.useful, "Selen (Seraphim T1 Combat Scout)": ItemClassification.useful, "Thaam (Seraphim T1 Medium Tank)": ItemClassification.progression | ItemClassification.useful, "Ia-istle (Seraphim T1 Mobile Anti-Air Gun)": ItemClassification.progression | ItemClassification.useful, "Zthuee (Seraphim T1 Mobile Light Artillery)": ItemClassification.useful, "Ilshavoh (Seraphim T2 Assault Bot)": ItemClassification.progression | ItemClassification.useful, "Yenzyne (Seraphim T2 Hover Tank)": ItemClassification.progression | ItemClassification.useful, "Iashavoh (Seraphim T2 Mobile AA Flak Artillery)": ItemClassification.progression | ItemClassification.useful, "Ythisah (Seraphim T2 Mobile Missile Launcher)": ItemClassification.useful, "Athanah (Seraphim T3 Mobile Shield Generator)": ItemClassification.useful, "Othuum (Seraphim T3 Siege Tank)": ItemClassification.progression | ItemClassification.useful, "Usha-Ah (Seraphim T3 Sniper Bot)": ItemClassification.useful, "Uyanah (Seraphim T3 Lightning Tank)": ItemClassification.progression | ItemClassification.useful, "Suthanus (Seraphim T3 Mobile Heavy Artillery)": ItemClassification.progression | ItemClassification.useful, "Ythotha (Seraphim T4 Experimental Assault Bot)": ItemClassification.useful, "Sele-istle (Seraphim T1 Air Scout)": ItemClassification.useful, "Ia-atha (Seraphim T1 Interceptor)": ItemClassification.progression | ItemClassification.useful, "Sinnve (Seraphim T1 Attack Bomber)": ItemClassification.progression | ItemClassification.useful, "Vish (Seraphim T1 Light Air Transport)": ItemClassification.progression | ItemClassification.useful, "Notha (Seraphim T2 Fighter/Bomber)": ItemClassification.useful, "Uosioz (Seraphim T2 Torpedo Bomber)": ItemClassification.progression | ItemClassification.useful, "Vulthoo (Seraphim T2 Gunship)": ItemClassification.progression | ItemClassification.useful, "Vishala (Seraphim T2 Air Transport)": ItemClassification.progression | ItemClassification.useful, "Iaselen (Seraphim T3 Spy Plane)": ItemClassification.useful, "Iazyne (Seraphim T3 Air Superiority Fighter)": ItemClassification.progression | ItemClassification.useful, "Sinntha (Seraphim T3 Strategic Bomber)": ItemClassification.progression | ItemClassification.useful, "Ahwassa (Seraphim T4 Experimental Bomber)": ItemClassification.useful, "Sou-istle (Seraphim T1 Attack Submarine)": ItemClassification.progression | ItemClassification.useful, "Hau-esel (Seraphim T1 Frigate)": ItemClassification.progression | ItemClassification.useful, "Uashavoh (Seraphim T2 Destroyer)": ItemClassification.progression | ItemClassification.useful, "Ithalua (Seraphim T2 Cruiser)": ItemClassification.progression | ItemClassification.useful, "Yathsou (Seraphim T3 Submarine Hunter)": ItemClassification.useful, "Hauthuum (Seraphim T3 Battleship)": ItemClassification.progression | ItemClassification.useful, "Iavish (Seraphim T3 Aircraft Carrier)": ItemClassification.useful, "Vishyal (Seraphim T1 Mass Storage)": ItemClassification.progression | ItemClassification.useful, "Vishuyal (Seraphim T1 Energy Storage)": ItemClassification.progression | ItemClassification.useful, "Uttaus (Seraphim T1 Point Defense)": ItemClassification.useful, "Ialla (Seraphim T1 Anti-Air Turret)": ItemClassification.progression | ItemClassification.useful, "Sou-atha (Seraphim T1 Torpedo Launcher)": ItemClassification.filler, "Esel (Seraphim T1 Radar System)": ItemClassification.filler, "Shou (Seraphim T1 Sonar System)": ItemClassification.progression, "Hyalatoh (Seraphim T2 Mass Extractor)": ItemClassification.progression | ItemClassification.useful, "Hyaliya (Seraphim T2 Mass Fabricator)": ItemClassification.useful, "Uya-iya (Seraphim T2 Power Generator)": ItemClassification.progression | ItemClassification.useful, "Uttaushala (Seraphim T2 Point Defense)": ItemClassification.progression | ItemClassification.useful, "Sinnatha (Seraphim T2 Anti-Air Flak Artillery)": ItemClassification.progression | ItemClassification.useful, "Uosthu (Seraphim T2 Torpedo Launcher)": ItemClassification.useful, "Zthuthaam (Seraphim T2 Artillery Installation)": ItemClassification.useful, "Ythis (Seraphim T2 Tactical Missile Launcher)": ItemClassification.useful, "Ythisatha (Seraphim T2 Tactical Missile Defense)": ItemClassification.progression | ItemClassification.useful, "Atha (Seraphim T2 Shield Generator)": ItemClassification.progression | ItemClassification.useful, "Sele-esel (Seraphim T2 Radar System)": ItemClassification.progression | ItemClassification.useful, "Shou-esel (Seraphim T2 Sonar System)": ItemClassification.progression | ItemClassification.useful, "Sele-ioz (Seraphim T2 Stealth Field Generator)": ItemClassification.progression, "Hyalatoh (Seraphim T3 Mass Extractor)": ItemClassification.progression | ItemClassification.useful, "Hyaliya (Seraphim T3 Mass Fabricator)": ItemClassification.progression | ItemClassification.useful, "Uya-iya (Seraphim T3 Power Generator)": ItemClassification.progression | ItemClassification.useful, "Iathu-ioz (Seraphim T3 Anti-Air SAM Launcher)": ItemClassification.progression | ItemClassification.useful, "Hovatham (Seraphim T3 Heavy Artillery Installation)": ItemClassification.filler, "Hastue (Seraphim T3 Strategic Missile Launcher)": ItemClassification.filler, "Ythisioz (Seraphim T3 Strategic Missile Defense)": ItemClassification.progression | ItemClassification.useful, "Athanuhthe (Seraphim T3 Heavy Shield Generator)": ItemClassification.progression | ItemClassification.useful, "Aezesel (Seraphim T3 Omni Sensor Suite)": ItemClassification.progression | ItemClassification.useful, "Aezthu-uhthe (Seraphim T3 Quantum Gateway)": ItemClassification.progression | ItemClassification.useful, "Yolona Oss (Seraphim T4 Experimental Missile Launcher)": ItemClassification.filler, "Seraphim ACU Resource Allocation System": ItemClassification.useful, "Seraphim ACU Advanced Resource Allocation System": ItemClassification.useful, "Seraphim ACU Nano-Repair System": ItemClassification.useful, "Seraphim ACU Enhanced Nano-Repair System": ItemClassification.useful, "Seraphim ACU Restoration Field": ItemClassification.useful, "Seraphim ACU Rapid Restoration Field": ItemClassification.useful, "Seraphim ACU Tactical Missile Launcher": ItemClassification.useful, "Seraphim ACU Chronotron Accelerator": ItemClassification.useful, "Seraphim ACU Refracting Chronotron Amplifier": ItemClassification.useful, "Seraphim ACU Personal Teleporter": ItemClassification.useful, "Seraphim ACU Tech 2 Engineering Suite": ItemClassification.useful, "Seraphim ACU Tech 3 Engineering Suite": ItemClassification.useful, "Seraphim SACU Rapid Fabricator": ItemClassification.useful, "Seraphim SACU Overcharge": ItemClassification.useful, "Seraphim SACU Enhanced Sensor System": ItemClassification.useful, "Seraphim SACU Personal Shield Generator": ItemClassification.useful, "Nothing": ItemClassification.filler, }
+DEFAULT_ITEM_CLASSIFICATIONS = {
+    "Snoop (UEF T1 Land Scout)": ItemClassification.useful,
+    "Mech Marine (UEF T1 Light Assault Bot)": ItemClassification.useful,
+    "MA12 Striker (UEF T1 Medium Tank)": ItemClassification.progression | ItemClassification.useful,
+    "Archer (UEF T1 Mobile Anti-Air Gun)": ItemClassification.progression | ItemClassification.useful,
+    "Lobo (UEF T1 Mobile Light Artillery)": ItemClassification.useful,
+    "Mongoose (UEF T2 Gatling Bot)": ItemClassification.progression | ItemClassification.useful,
+    "Pillar (UEF T2 Heavy Tank)": ItemClassification.progression | ItemClassification.useful,
+    "Riptide (UEF T2 Amphibious Tank)": ItemClassification.progression | ItemClassification.useful,
+    "Sky Boxer (UEF T2 Mobile AA Flak Artillery)": ItemClassification.progression | ItemClassification.useful,
+    "Flapjack (UEF T2 Mobile Missile Launcher)": ItemClassification.useful,
+    "Parashield (UEF T2 Mobile Shield Generator)": ItemClassification.useful,
+    "Sparky (UEF T2 Field Engineer)": ItemClassification.useful,
+    "Titan (UEF T3 Heavy Assault Bot)": ItemClassification.useful,
+    "Cougar (UEF T3 Mobile Rapid-fire AA Cannon)": ItemClassification.progression | ItemClassification.useful,
+    "Demolisher (UEF T3 Mobile Heavy Artillery)": ItemClassification.progression | ItemClassification.useful,
+    "Percival (UEF T3 Armored Assault Bot)": ItemClassification.progression | ItemClassification.useful,
+    "Spearhead (UEF T3 Mobile Missile Platform)": ItemClassification.useful,
+    "Fatboy (UEF T4 Experimental Mobile Factory)": ItemClassification.useful,
+    "Hummingbird (UEF T1 Air Scout)": ItemClassification.useful,
+    "Cyclone (UEF T1 Interceptor)": ItemClassification.progression | ItemClassification.useful,
+    "Scorcher (UEF T1 Attack Bomber)": ItemClassification.progression | ItemClassification.useful,
+    "C-6 Courier (UEF T1 Light Air Transport)": ItemClassification.progression | ItemClassification.useful,
+    "Janus (UEF T2 Fighter/Bomber)": ItemClassification.useful,
+    "Stork (UEF T2 Torpedo Bomber)": ItemClassification.progression | ItemClassification.useful,
+    "Stinger (UEF T2 Gunship)": ItemClassification.progression | ItemClassification.useful,
+    "C14 Star Lifter (UEF T2 Air Transport)": ItemClassification.progression | ItemClassification.useful,
+    "SR90 Blackbird (UEF T3 Spy Plane)": ItemClassification.useful,
+    "Wasp (UEF T3 Air Superiority Fighter)": ItemClassification.progression | ItemClassification.useful,
+    "Ambassador (UEF T3 Strategic Bomber)": ItemClassification.progression | ItemClassification.useful,
+    "Broadsword (UEF T3 Heavy Gunship)": ItemClassification.useful,
+    "Continental (UEF T3 Heavy Air Transport)": ItemClassification.useful,
+    "Tigershark (UEF T1 Attack Submarine)": ItemClassification.progression | ItemClassification.useful,
+    "Thunderhead Class (UEF T1 Frigate)": ItemClassification.progression | ItemClassification.useful,
+    "Cooper (UEF T2 Torpedo Boat)": ItemClassification.progression | ItemClassification.useful,
+    "Valiant Class (UEF T2 Destroyer)": ItemClassification.progression | ItemClassification.useful,
+    "Governor Class (UEF T2 Cruiser)": ItemClassification.progression | ItemClassification.useful,
+    "Bulwark (UEF T2 Shield Boat)": ItemClassification.useful,
+    "Ace (UEF T3 Strategic Missile Submarine)": ItemClassification.useful,
+    "Summit Class (UEF T3 Battleship)": ItemClassification.progression | ItemClassification.useful,
+    "Neptune Class (UEF T3 Battlecruiser)": ItemClassification.progression | ItemClassification.useful,
+    "Atlantis (UEF T4 Experimental Aircraft Carrier)": ItemClassification.useful,
+    "Energy Storage (UEF T1 Energy Storage)": ItemClassification.progression | ItemClassification.useful,
+    "Mass Storage (UEF T1 Mass Storage)": ItemClassification.progression | ItemClassification.useful,
+    "DM1 Plasma Cannon (UEF T1 Point Defense)": ItemClassification.useful,
+    "DA1 Railgun (UEF T1 Anti-Air Turret)": ItemClassification.progression | ItemClassification.useful,
+    "DN1 (UEF T1 Torpedo Launcher)": ItemClassification.filler,
+    "SA1 - 1000 (UEF T1 Radar System)": ItemClassification.filler,
+    "SP1 - 1000 (UEF T1 Sonar System)": ItemClassification.progression,
+    "Mass Pump 2 (UEF T2 Mass Extractor)": ItemClassification.progression | ItemClassification.useful,
+    "Mass Fabricator (UEF T2 Mass Fabricator)": ItemClassification.useful,
+    "EG - 200 Fusion Reactor (UEF T2 Power Generator)": ItemClassification.progression | ItemClassification.useful,
+    "Triad (UEF T2 Point Defense)": ItemClassification.progression | ItemClassification.useful,
+    "Air Cleaner (UEF T2 Anti-Air Flak Artillery)": ItemClassification.progression | ItemClassification.useful,
+    "Tsunami (UEF T2 Torpedo Launcher)": ItemClassification.useful,
+    "Klink Hammer (UEF T2 Artillery Installation)": ItemClassification.useful,
+    "Aloha (UEF T2 Tactical Missile Launcher)": ItemClassification.useful,
+    "Buzzkill (UEF T2 Tactical Missile Defense)": ItemClassification.progression | ItemClassification.useful,
+    "SD - Pulse (UEF T2 Shield Generator)": ItemClassification.progression | ItemClassification.useful,
+    "SA2 - 2000 (UEF T2 Radar System)": ItemClassification.progression | ItemClassification.useful,
+    "SP2 - 2000 (UEF T2 Sonar System)": ItemClassification.progression | ItemClassification.useful,
+    "Scattershield (UEF T2 Stealth Field Generator)": ItemClassification.progression,
+    "The Kennel (UEF T2 Engineering Station)": ItemClassification.useful,
+    "Mass Pump 3 (UEF T3 Mass Extractor)": ItemClassification.progression | ItemClassification.useful,
+    "Mass Fabricator (UEF T3 Mass Fabricator)": ItemClassification.progression | ItemClassification.useful,
+    "EG 900 Fusion Reactor (UEF T3 Power Generator)": ItemClassification.progression | ItemClassification.useful,
+    "Flayer (UEF T3 Anti-Air SAM Launcher)": ItemClassification.progression | ItemClassification.useful,
+    "Ravager (UEF T3 Heavy Point Defense)": ItemClassification.useful,
+    "Duke (UEF T3 Heavy Artillery Installation)": ItemClassification.filler,
+    "Stonager (UEF T3 Strategic Missile Launcher)": ItemClassification.filler,
+    "HSD Pulse (UEF T3 Heavy Shield Generator)": ItemClassification.progression | ItemClassification.useful,
+    "Nuke Eliminator (UEF T3 Strategic Missile Defense)": ItemClassification.progression | ItemClassification.useful,
+    "SA3 - Omni (UEF T3 Omni Sensor Array)": ItemClassification.progression | ItemClassification.useful,
+    "QGW R-32 (UEF T3 Quantum Gateway)": ItemClassification.progression | ItemClassification.useful,
+    "SP3 - 3000 (UEF T3 Sonar Platform)": ItemClassification.useful,
+    "Novax Center (UEF T4 Experimental Satellite System)": ItemClassification.filler,
+    "Mavor (UEF T4 Experimental Artillery)": ItemClassification.filler,
+    "UEF ACU Resource Allocation System": ItemClassification.useful,
+    "UEF ACU Personal Shield Generator": ItemClassification.useful,
+    "UEF ACU Shield Generator Field": ItemClassification.useful,
+    "UEF ACU Personal Teleporter": ItemClassification.useful,
+    "UEF ACU Zephyr Amplifier": ItemClassification.useful,
+    "UEF ACU Tech 2 Engineering Suite": ItemClassification.useful,
+    "UEF ACU Tech 3 Engineering Suite": ItemClassification.useful,
+    "UEF ACU Tactical Missile Launcher": ItemClassification.useful,
+    "UEF ACU The 'Billy': Advanced Tactical Missile Launcher": ItemClassification.useful,
+    "UEF ACU Nano-Repair System": ItemClassification.useful,
+    "UEF ACU C-D1 Shoulder Drone (Left)": ItemClassification.useful,
+    "UEF ACU C-D1 Shoulder Drone (Right)": ItemClassification.useful,
+    "UEF SACU Enhanced Sensor System": ItemClassification.useful,
+    "UEF SACU Energy Accelerator": ItemClassification.useful,
+    "UEF SACU Heavy Plasma Refractor": ItemClassification.useful,
+    "UEF SACU Radar Jammer": ItemClassification.useful,
+    "UEF SACU C-D3 Engineering Drone": ItemClassification.useful,
+    "Mole (Cybran T1 Land Scout)": ItemClassification.useful,
+    "Hunter (Cybran T1 Light Assault Bot)": ItemClassification.useful,
+    "Mantis (Cybran T1 Assault Bot)": ItemClassification.progression | ItemClassification.useful,
+    "Sky Slammer (Cybran T1 Mobile Anti-Air Gun)": ItemClassification.progression | ItemClassification.useful,
+    "Medusa (Cybran T1 Mobile Light Artillery)": ItemClassification.useful,
+    "Hoplite (Cybran T2 Rocket Bot)": ItemClassification.progression | ItemClassification.useful,
+    "Rhino (Cybran T2 Heavy Tank)": ItemClassification.progression | ItemClassification.useful,
+    "Wagner (Cybran T2 Amphibious Tank)": ItemClassification.progression | ItemClassification.useful,
+    "Banger (Cybran T2 Mobile AA Flak Artillery)": ItemClassification.progression | ItemClassification.useful,
+    "Viper (Cybran T2 Mobile Missile Launcher)": ItemClassification.useful,
+    "Deceiver (Cybran T2 Mobile Stealth Field System)": ItemClassification.progression,
+    "Fire Beetle (Cybran T2 Mobile Bomb)": ItemClassification.useful,
+    "Loyalist (Cybran T3 Siege Assault Bot)": ItemClassification.useful,
+    "The Brick (Cybran T3 Armored Assault Bot)": ItemClassification.progression | ItemClassification.useful,
+    "Bouncer (Cybran T3 Mobile Missile Anti-Air)": ItemClassification.progression | ItemClassification.useful,
+    "Trebuchet (Cybran T3 Mobile Heavy Artillery)": ItemClassification.progression | ItemClassification.useful,
+    "Monkeylord (Cybran T4 Experimental Spiderbot)": ItemClassification.useful,
+    "Megalith (Cybran T4 Experimental Megabot)": ItemClassification.useful,
+    "Scathis (Cybran T4 Experimental Mobile Rapid-Fire Artillery)": ItemClassification.filler,
+    "Flying Eyes (Cybran T1 Air Scout)": ItemClassification.useful,
+    "Prowler (Cybran T1 Interceptor)": ItemClassification.progression | ItemClassification.useful,
+    "Zeus (Cybran T1 Attack Bomber)": ItemClassification.progression | ItemClassification.useful,
+    "Jester (Cybran T1 Light Gunship)": ItemClassification.useful,
+    "Skyhook (Cybran T1 Light Air Transport)": ItemClassification.progression | ItemClassification.useful,
+    "Corsair (Cybran T2 Fighter/Bomber)": ItemClassification.useful,
+    "Cormorant (Cybran T2 Torpedo Bomber)": ItemClassification.progression | ItemClassification.useful,
+    "Renegade (Cybran T2 Gunship)": ItemClassification.progression | ItemClassification.useful,
+    "Dragon Fly (Cybran T2 Air Transport)": ItemClassification.progression | ItemClassification.useful,
+    "Spook (Cybran T3 Spy Plane)": ItemClassification.useful,
+    "Gemini (Cybran T3 Air Superiority Fighter)": ItemClassification.progression | ItemClassification.useful,
+    "Revenant (Cybran T3 Strategic Bomber)": ItemClassification.progression | ItemClassification.useful,
+    "Wailer (Cybran T3 Heavy Gunship)": ItemClassification.useful,
+    "Soul Ripper (Cybran T4 Experimental Gunship)": ItemClassification.useful,
+    "Sliver (Cybran T1 Attack Submarine)": ItemClassification.progression | ItemClassification.useful,
+    "Trident Class (Cybran T1 Frigate)": ItemClassification.progression | ItemClassification.useful,
+    "Barracuda (Cybran T2 Submarine Killer)": ItemClassification.progression | ItemClassification.useful,
+    "Salem Class (Cybran T2 Destroyer)": ItemClassification.progression | ItemClassification.useful,
+    "Siren Class (Cybran T2 Cruiser)": ItemClassification.progression | ItemClassification.useful,
+    "CI:18 Mermaid (Cybran T2 Counter-Intelligence Boat)": ItemClassification.filler,
+    "Plan B (Cybran T3 Strategic Missile Submarine)": ItemClassification.useful,
+    "Galaxy Class (Cybran T3 Battleship)": ItemClassification.progression | ItemClassification.useful,
+    "Command Class (Cybran T3 Aircraft Carrier)": ItemClassification.useful,
+    "Energy Storage (Cybran T1 Energy Storage)": ItemClassification.progression | ItemClassification.useful,
+    "Mass Storage (Cybran T1 Mass Storage)": ItemClassification.progression | ItemClassification.useful,
+    "Auto Gun (Cybran T1 Point Defense)": ItemClassification.useful,
+    "Tracer (Cybran T1 Anti-Air Turret)": ItemClassification.progression | ItemClassification.useful,
+    "Scuttle (Cybran T1 Torpedo Launcher)": ItemClassification.filler,
+    "Magno (Cybran T1 Radar System)": ItemClassification.filler,
+    "Noah (Cybran T1 Sonar System)": ItemClassification.progression,
+    "Mass Extractor (Cybran T2 Mass Extractor)": ItemClassification.progression | ItemClassification.useful,
+    "Mass Fabricator (Cybran T2 Mass Fabricator)": ItemClassification.useful,
+    "Power Generator (Cybran T2 Power Generator)": ItemClassification.progression | ItemClassification.useful,
+    "Cerberus (Cybran T2 Point Defense)": ItemClassification.progression | ItemClassification.useful,
+    "Burst Master (Cybran T2 Anti-Air Flak Artillery)": ItemClassification.progression | ItemClassification.useful,
+    "Nanite Torpedo Array (Cybran T2 Torpedo Launcher)": ItemClassification.useful,
+    "Gunther (Cybran T2 Artillery Installation)": ItemClassification.useful,
+    "TML-4 (Cybran T2 Tactical Missile Launcher)": ItemClassification.useful,
+    "Zapper (Cybran T2 Tactical Missile Defense)": ItemClassification.progression | ItemClassification.useful,
+    "ED1 (Cybran T2 Shield Generator)": ItemClassification.progression | ItemClassification.useful,
+    "Magno XR (Cybran T2 Radar System)": ItemClassification.progression | ItemClassification.useful,
+    "Flood (Cybran T2 Sonar System)": ItemClassification.progression | ItemClassification.useful,
+    "Twilight (Cybran T2 Stealth Field Generator)": ItemClassification.progression,
+    "The Hive (Cybran T2 Engineering Station)": ItemClassification.useful,
+    "Mass Extractor (Cybran T3 Mass Extractor)": ItemClassification.progression | ItemClassification.useful,
+    "Mass Fabricator (Cybran T3 Mass Fabricator)": ItemClassification.progression | ItemClassification.useful,
+    "Ion Reactor (Cybran T3 Power Generator)": ItemClassification.progression | ItemClassification.useful,
+    "Myrmidon (Cybran T3 Anti-Air SAM Launcher)": ItemClassification.progression | ItemClassification.useful,
+    "HARMS (Cybran T3 Torpedo Ambushing System)": ItemClassification.useful,
+    "Disruptor (Cybran T3 Heavy Artillery Installation)": ItemClassification.filler,
+    "Liberator (Cybran T3 Strategic Missile Launcher)": ItemClassification.filler,
+    "ED4 (Cybran T3 Shield Generator)": ItemClassification.progression | ItemClassification.useful,
+    "Guardian (Cybran T3 Strategic Missile Defense)": ItemClassification.progression | ItemClassification.useful,
+    "Olympus (Cybran T3 Omni Sensor Array)": ItemClassification.progression | ItemClassification.useful,
+    "Soothsayer (Cybran T3 Perimeter Monitoring System)": ItemClassification.useful,
+    "Summoner (Cybran T3 Quantum Gateway)": ItemClassification.progression | ItemClassification.useful,
+    "Flood XR (Cybran T3 Sonar Platform)": ItemClassification.useful,
+    "Cybran ACU Resource Allocation System": ItemClassification.useful,
+    "Cybran ACU Personal Stealth Generator": ItemClassification.useful,
+    "Cybran ACU Nano-Repair System": ItemClassification.useful,
+    "Cybran ACU Personal Cloaking Generator": ItemClassification.useful,
+    "Cybran ACU Personal Teleporter": ItemClassification.useful,
+    "Cybran ACU Microwave Accelerator": ItemClassification.useful,
+    "Cybran ACU Tech 2 Engineering Suite": ItemClassification.useful,
+    "Cybran ACU Tech 3 Engineering Suite": ItemClassification.useful,
+    "Cybran ACU Nanite Torpedo Launcher": ItemClassification.useful,
+    "Cybran ACU Microwave Laser Generator": ItemClassification.useful,
+    "Cybran SACU Rapid Fabricator": ItemClassification.useful,
+    "Cybran SACU EMP Burst": ItemClassification.useful,
+    "Cybran SACU Disintegrator Amplifier": ItemClassification.useful,
+    "Cybran SACU Nanite Missile System": ItemClassification.useful,
+    "Cybran SACU Nano-Repair System": ItemClassification.useful,
+    "Spirit (Aeon T1 Land Scout)": ItemClassification.useful,
+    "Flare (Aeon T1 Light Assault Bot)": ItemClassification.useful,
+    "Aurora (Aeon T1 Light Tank)": ItemClassification.progression | ItemClassification.useful,
+    "Thistle (Aeon T1 Mobile Anti-Air Gun)": ItemClassification.progression | ItemClassification.useful,
+    "Fervor (Aeon T1 Mobile Light Artillery)": ItemClassification.useful,
+    "Obsidian (Aeon T2 Heavy Tank)": ItemClassification.progression | ItemClassification.useful,
+    "Blaze (Aeon T2 Assault Tank)": ItemClassification.progression | ItemClassification.useful,
+    "Ascendant (Aeon T2 Mobile AA Flak Artillery)": ItemClassification.progression | ItemClassification.useful,
+    "Evensong (Aeon T2 Mobile Missile Launcher)": ItemClassification.useful,
+    "Asylum (Aeon T2 Mobile Shield Generator)": ItemClassification.useful,
+    "Sprite Striker (Aeon T3 Sniper Bot)": ItemClassification.useful,
+    "Harbinger Mark IV (Aeon T3 Heavy Assault Bot)": ItemClassification.progression | ItemClassification.useful,
+    "Redeemer (Aeon T3 Mobile Missile Anti-Air)": ItemClassification.progression | ItemClassification.useful,
+    "Serenity (Aeon T3 Mobile Heavy Artillery)": ItemClassification.progression | ItemClassification.useful,
+    "Absolver (Aeon T3 Shield Disruptor)": ItemClassification.filler,
+    "Galactic Colossus (Aeon T4 Experimental Assault Bot)": ItemClassification.useful,
+    "Mirage (Aeon T1 Air Scout)": ItemClassification.useful,
+    "Conservator (Aeon T1 Interceptor)": ItemClassification.progression | ItemClassification.useful,
+    "Shimmer (Aeon T1 Attack Bomber)": ItemClassification.progression | ItemClassification.useful,
+    "Chariot (Aeon T1 Light Air Transport)": ItemClassification.progression | ItemClassification.useful,
+    "Swift Wind (Aeon T2 Combat Fighter)": ItemClassification.useful,
+    "Skimmer (Aeon T2 Torpedo Bomber)": ItemClassification.progression | ItemClassification.useful,
+    "Specter (Aeon T2 Gunship)": ItemClassification.progression | ItemClassification.useful,
+    "Mercy (Aeon T2 Guided Missile)": ItemClassification.useful,
+    "Aluminar (Aeon T2 Air Transport)": ItemClassification.progression | ItemClassification.useful,
+    "Seer (Aeon T3 Spy Plane)": ItemClassification.useful,
+    "Corona (Aeon T3 Air Superiority Fighter)": ItemClassification.progression | ItemClassification.useful,
+    "Solace (Aeon T3 Torpedo Bomber)": ItemClassification.progression | ItemClassification.useful,
+    "Shocker (Aeon T3 Strategic Bomber)": ItemClassification.progression | ItemClassification.useful,
+    "Restorer (Aeon T3 AA Gunship)": ItemClassification.progression | ItemClassification.useful,
+    "CZAR (Aeon T4 Experimental Aircraft Carrier)": ItemClassification.useful,
+    "Sylph (Aeon T1 Attack Submarine)": ItemClassification.progression | ItemClassification.useful,
+    "Shard (Aeon T1 Air Attack Boat)": ItemClassification.progression | ItemClassification.useful,
+    "Beacon Class (Aeon T1 Frigate)": ItemClassification.progression | ItemClassification.useful,
+    "Vesper (Aeon T2 Submarine Hunter)": ItemClassification.progression | ItemClassification.useful,
+    "Exodus Class (Aeon T2 Destroyer)": ItemClassification.progression | ItemClassification.useful,
+    "Infinity Class (Aeon T2 Cruiser)": ItemClassification.progression | ItemClassification.useful,
+    "Silencer (Aeon T3 Strategic Missile Submarine)": ItemClassification.useful,
+    "Omen Class (Aeon T3 Battleship)": ItemClassification.progression | ItemClassification.useful,
+    "Torrent Class (Aeon T3 Missile Ship)": ItemClassification.useful,
+    "Keefer Class (Aeon T3 Aircraft Carrier)": ItemClassification.useful,
+    "Tempest (Aeon T4 Experimental Battleship)": ItemClassification.useful,
+    "Energy Storage (Aeon T1 Energy Storage)": ItemClassification.progression | ItemClassification.useful,
+    "Mass Storage (Aeon T1 Mass Storage)": ItemClassification.progression | ItemClassification.useful,
+    "Erupter (Aeon T1 Point Defense)": ItemClassification.useful,
+    "Seeker (Aeon T1 Anti-Air Turret)": ItemClassification.progression | ItemClassification.useful,
+    "Tide (Aeon T1 Torpedo Launcher)": ItemClassification.filler,
+    "Radar System (Aeon T1 Radar System)": ItemClassification.filler,
+    "Sonar System (Aeon T1 Sonar System)": ItemClassification.progression,
+    "Mass Extractor (Aeon T2 Mass Extractor)": ItemClassification.progression | ItemClassification.useful,
+    "Mass Fabricator (Aeon T2 Mass Fabricator)": ItemClassification.useful,
+    "Power Generator (Aeon T2 Power Generator)": ItemClassification.progression | ItemClassification.useful,
+    "Oblivion (Aeon T2 Point Defense)": ItemClassification.progression | ItemClassification.useful,
+    "Marr (Aeon T2 Anti-Air Flak Artillery)": ItemClassification.progression | ItemClassification.useful,
+    "Wave Break (Aeon T2 Torpedo Launcher)": ItemClassification.useful,
+    "Miasma (Aeon T2 Artillery Installation)": ItemClassification.useful,
+    "Serpentine (Aeon T2 Tactical Missile Launcher)": ItemClassification.useful,
+    "Volcano (Aeon T2 Tactical Missile Defense)": ItemClassification.progression | ItemClassification.useful,
+    "Shield of Light (Aeon T2 Shield Generator)": ItemClassification.progression | ItemClassification.useful,
+    "Radar System (Aeon T2 Radar System)": ItemClassification.progression | ItemClassification.useful,
+    "Sonar System (Aeon T2 Sonar System)": ItemClassification.progression | ItemClassification.useful,
+    "Veil (Aeon T2 Stealth Field Generator)": ItemClassification.progression,
+    "Mass Extractor (Aeon T3 Mass Extractor)": ItemClassification.progression | ItemClassification.useful,
+    "Mass Fabricator (Aeon T3 Mass Fabricator)": ItemClassification.progression | ItemClassification.useful,
+    "Quantum Reactor (Aeon T3 Power Generator)": ItemClassification.progression | ItemClassification.useful,
+    "Transcender (Aeon T3 Anti-Air SAM Launcher)": ItemClassification.progression | ItemClassification.useful,
+    "Emissary (Aeon T3 Heavy Artillery Installation)": ItemClassification.filler,
+    "Apocalypse (Aeon T3 Strategic Missile Launcher)": ItemClassification.filler,
+    "Patron (Aeon T3 Strategic Missile Defense)": ItemClassification.progression | ItemClassification.useful,
+    "Radiance (Aeon T3 Heavy Shield Generator)": ItemClassification.progression | ItemClassification.useful,
+    "Eye of Rhianne (Aeon T3 Quantum Optics Facility)": ItemClassification.filler,
+    "Oculus (Aeon T3 Omni Sensor Array)": ItemClassification.progression | ItemClassification.useful,
+    "Portal (Aeon T3 Quantum Gateway)": ItemClassification.progression | ItemClassification.useful,
+    "Paragon (Aeon T4 Experimental Resource Generator)": ItemClassification.filler,
+    "Salvation (Aeon T4 Rapid-Fire Artillery Installation)": ItemClassification.filler,
+    "Aeon ACU Resource Allocation System": ItemClassification.useful,
+    "Aeon ACU Advanced Resource Allocation System": ItemClassification.useful,
+    "Aeon ACU Personal Teleporter": ItemClassification.useful,
+    "Aeon ACU Personal Shield Generator": ItemClassification.useful,
+    "Aeon ACU Heavy Personal Shield Generator": ItemClassification.useful,
+    "Aeon ACU Quantum Accelerator": ItemClassification.useful,
+    "Aeon ACU Enhanced Quantum Disruptor": ItemClassification.useful,
+    "Aeon ACU Advanced Quantum Disruptor": ItemClassification.useful,
+    "Aeon ACU Tech 2 Engineering Suite": ItemClassification.useful,
+    "Aeon ACU Tech 3 Engineering Suite": ItemClassification.useful,
+    "Aeon ACU Enhanced Sensor System": ItemClassification.useful,
+    "Aeon ACU Chrono Dampener": ItemClassification.useful,
+    "Aeon SACU Sacrificial System": ItemClassification.useful,
+    "Aeon SACU Rapid Fabricator": ItemClassification.useful,
+    "Aeon SACU Reacton Refractor": ItemClassification.useful,
+    "Aeon SACU Nano-Repair System": ItemClassification.useful,
+    "Selen (Seraphim T1 Combat Scout)": ItemClassification.useful,
+    "Thaam (Seraphim T1 Medium Tank)": ItemClassification.progression | ItemClassification.useful,
+    "Ia-istle (Seraphim T1 Mobile Anti-Air Gun)": ItemClassification.progression | ItemClassification.useful,
+    "Zthuee (Seraphim T1 Mobile Light Artillery)": ItemClassification.useful,
+    "Ilshavoh (Seraphim T2 Assault Bot)": ItemClassification.progression | ItemClassification.useful,
+    "Yenzyne (Seraphim T2 Hover Tank)": ItemClassification.progression | ItemClassification.useful,
+    "Iashavoh (Seraphim T2 Mobile AA Flak Artillery)": ItemClassification.progression | ItemClassification.useful,
+    "Ythisah (Seraphim T2 Mobile Missile Launcher)": ItemClassification.useful,
+    "Athanah (Seraphim T3 Mobile Shield Generator)": ItemClassification.useful,
+    "Othuum (Seraphim T3 Siege Tank)": ItemClassification.progression | ItemClassification.useful,
+    "Usha-Ah (Seraphim T3 Sniper Bot)": ItemClassification.useful,
+    "Uyanah (Seraphim T3 Lightning Tank)": ItemClassification.progression | ItemClassification.useful,
+    "Suthanus (Seraphim T3 Mobile Heavy Artillery)": ItemClassification.progression | ItemClassification.useful,
+    "Ythotha (Seraphim T4 Experimental Assault Bot)": ItemClassification.useful,
+    "Sele-istle (Seraphim T1 Air Scout)": ItemClassification.useful,
+    "Ia-atha (Seraphim T1 Interceptor)": ItemClassification.progression | ItemClassification.useful,
+    "Sinnve (Seraphim T1 Attack Bomber)": ItemClassification.progression | ItemClassification.useful,
+    "Vish (Seraphim T1 Light Air Transport)": ItemClassification.progression | ItemClassification.useful,
+    "Notha (Seraphim T2 Fighter/Bomber)": ItemClassification.useful,
+    "Uosioz (Seraphim T2 Torpedo Bomber)": ItemClassification.progression | ItemClassification.useful,
+    "Vulthoo (Seraphim T2 Gunship)": ItemClassification.progression | ItemClassification.useful,
+    "Vishala (Seraphim T2 Air Transport)": ItemClassification.progression | ItemClassification.useful,
+    "Iaselen (Seraphim T3 Spy Plane)": ItemClassification.useful,
+    "Iazyne (Seraphim T3 Air Superiority Fighter)": ItemClassification.progression | ItemClassification.useful,
+    "Sinntha (Seraphim T3 Strategic Bomber)": ItemClassification.progression | ItemClassification.useful,
+    "Ahwassa (Seraphim T4 Experimental Bomber)": ItemClassification.useful,
+    "Sou-istle (Seraphim T1 Attack Submarine)": ItemClassification.progression | ItemClassification.useful,
+    "Hau-esel (Seraphim T1 Frigate)": ItemClassification.progression | ItemClassification.useful,
+    "Uashavoh (Seraphim T2 Destroyer)": ItemClassification.progression | ItemClassification.useful,
+    "Ithalua (Seraphim T2 Cruiser)": ItemClassification.progression | ItemClassification.useful,
+    "Yathsou (Seraphim T3 Submarine Hunter)": ItemClassification.useful,
+    "Hauthuum (Seraphim T3 Battleship)": ItemClassification.progression | ItemClassification.useful,
+    "Iavish (Seraphim T3 Aircraft Carrier)": ItemClassification.useful,
+    "Vishyal (Seraphim T1 Mass Storage)": ItemClassification.progression | ItemClassification.useful,
+    "Vishuyal (Seraphim T1 Energy Storage)": ItemClassification.progression | ItemClassification.useful,
+    "Uttaus (Seraphim T1 Point Defense)": ItemClassification.useful,
+    "Ialla (Seraphim T1 Anti-Air Turret)": ItemClassification.progression | ItemClassification.useful,
+    "Sou-atha (Seraphim T1 Torpedo Launcher)": ItemClassification.filler,
+    "Esel (Seraphim T1 Radar System)": ItemClassification.filler,
+    "Shou (Seraphim T1 Sonar System)": ItemClassification.progression,
+    "Hyalatoh (Seraphim T2 Mass Extractor)": ItemClassification.progression | ItemClassification.useful,
+    "Hyaliya (Seraphim T2 Mass Fabricator)": ItemClassification.useful,
+    "Uya-iya (Seraphim T2 Power Generator)": ItemClassification.progression | ItemClassification.useful,
+    "Uttaushala (Seraphim T2 Point Defense)": ItemClassification.progression | ItemClassification.useful,
+    "Sinnatha (Seraphim T2 Anti-Air Flak Artillery)": ItemClassification.progression | ItemClassification.useful,
+    "Uosthu (Seraphim T2 Torpedo Launcher)": ItemClassification.useful,
+    "Zthuthaam (Seraphim T2 Artillery Installation)": ItemClassification.useful,
+    "Ythis (Seraphim T2 Tactical Missile Launcher)": ItemClassification.useful,
+    "Ythisatha (Seraphim T2 Tactical Missile Defense)": ItemClassification.progression | ItemClassification.useful,
+    "Atha (Seraphim T2 Shield Generator)": ItemClassification.progression | ItemClassification.useful,
+    "Sele-esel (Seraphim T2 Radar System)": ItemClassification.progression | ItemClassification.useful,
+    "Shou-esel (Seraphim T2 Sonar System)": ItemClassification.progression | ItemClassification.useful,
+    "Sele-ioz (Seraphim T2 Stealth Field Generator)": ItemClassification.progression,
+    "Hyalatoh (Seraphim T3 Mass Extractor)": ItemClassification.progression | ItemClassification.useful,
+    "Hyaliya (Seraphim T3 Mass Fabricator)": ItemClassification.progression | ItemClassification.useful,
+    "Uya-iya (Seraphim T3 Power Generator)": ItemClassification.progression | ItemClassification.useful,
+    "Iathu-ioz (Seraphim T3 Anti-Air SAM Launcher)": ItemClassification.progression | ItemClassification.useful,
+    "Hovatham (Seraphim T3 Heavy Artillery Installation)": ItemClassification.filler,
+    "Hastue (Seraphim T3 Strategic Missile Launcher)": ItemClassification.filler,
+    "Ythisioz (Seraphim T3 Strategic Missile Defense)": ItemClassification.progression | ItemClassification.useful,
+    "Athanuhthe (Seraphim T3 Heavy Shield Generator)": ItemClassification.progression | ItemClassification.useful,
+    "Aezesel (Seraphim T3 Omni Sensor Suite)": ItemClassification.progression | ItemClassification.useful,
+    "Aezthu-uhthe (Seraphim T3 Quantum Gateway)": ItemClassification.progression | ItemClassification.useful,
+    "Yolona Oss (Seraphim T4 Experimental Missile Launcher)": ItemClassification.filler,
+    "Seraphim ACU Resource Allocation System": ItemClassification.useful,
+    "Seraphim ACU Advanced Resource Allocation System": ItemClassification.useful,
+    "Seraphim ACU Nano-Repair System": ItemClassification.useful,
+    "Seraphim ACU Enhanced Nano-Repair System": ItemClassification.useful,
+    "Seraphim ACU Restoration Field": ItemClassification.useful,
+    "Seraphim ACU Rapid Restoration Field": ItemClassification.useful,
+    "Seraphim ACU Tactical Missile Launcher": ItemClassification.useful,
+    "Seraphim ACU Chronotron Accelerator": ItemClassification.useful,
+    "Seraphim ACU Refracting Chronotron Amplifier": ItemClassification.useful,
+    "Seraphim ACU Personal Teleporter": ItemClassification.useful,
+    "Seraphim ACU Tech 2 Engineering Suite": ItemClassification.useful,
+    "Seraphim ACU Tech 3 Engineering Suite": ItemClassification.useful,
+    "Seraphim SACU Rapid Fabricator": ItemClassification.useful,
+    "Seraphim SACU Overcharge": ItemClassification.useful,
+    "Seraphim SACU Enhanced Sensor System": ItemClassification.useful,
+    "Seraphim SACU Personal Shield Generator": ItemClassification.useful,
+    "Nothing": ItemClassification.filler,
+}
 
 # Items by faction. Only items of the factions in play are added to the pool.
-uef_items = ["Snoop (UEF T1 Land Scout)", "Mech Marine (UEF T1 Light Assault Bot)", "MA12 Striker (UEF T1 Medium Tank)", "Archer (UEF T1 Mobile Anti-Air Gun)", "Lobo (UEF T1 Mobile Light Artillery)", "Mongoose (UEF T2 Gatling Bot)", "Pillar (UEF T2 Heavy Tank)", "Riptide (UEF T2 Amphibious Tank)", "Sky Boxer (UEF T2 Mobile AA Flak Artillery)", "Flapjack (UEF T2 Mobile Missile Launcher)", "Parashield (UEF T2 Mobile Shield Generator)", "Sparky (UEF T2 Field Engineer)", "Titan (UEF T3 Heavy Assault Bot)", "Cougar (UEF T3 Mobile Rapid-fire AA Cannon)", "Demolisher (UEF T3 Mobile Heavy Artillery)", "Percival (UEF T3 Armored Assault Bot)", "Spearhead (UEF T3 Mobile Missile Platform)", "Fatboy (UEF T4 Experimental Mobile Factory)", "Hummingbird (UEF T1 Air Scout)", "Cyclone (UEF T1 Interceptor)", "Scorcher (UEF T1 Attack Bomber)", "C-6 Courier (UEF T1 Light Air Transport)", "Janus (UEF T2 Fighter/Bomber)", "Stork (UEF T2 Torpedo Bomber)", "Stinger (UEF T2 Gunship)", "C14 Star Lifter (UEF T2 Air Transport)", "SR90 Blackbird (UEF T3 Spy Plane)", "Wasp (UEF T3 Air Superiority Fighter)", "Ambassador (UEF T3 Strategic Bomber)", "Broadsword (UEF T3 Heavy Gunship)", "Continental (UEF T3 Heavy Air Transport)", "Tigershark (UEF T1 Attack Submarine)", "Thunderhead Class (UEF T1 Frigate)", "Cooper (UEF T2 Torpedo Boat)", "Valiant Class (UEF T2 Destroyer)", "Governor Class (UEF T2 Cruiser)", "Bulwark (UEF T2 Shield Boat)", "Ace (UEF T3 Strategic Missile Submarine)", "Summit Class (UEF T3 Battleship)", "Neptune Class (UEF T3 Battlecruiser)", "Atlantis (UEF T4 Experimental Aircraft Carrier)", "Energy Storage (UEF T1 Energy Storage)", "Mass Storage (UEF T1 Mass Storage)", "DM1 Plasma Cannon (UEF T1 Point Defense)", "DA1 Railgun (UEF T1 Anti-Air Turret)", "DN1 (UEF T1 Torpedo Launcher)", "SA1 - 1000 (UEF T1 Radar System)", "SP1 - 1000 (UEF T1 Sonar System)", "Mass Pump 2 (UEF T2 Mass Extractor)", "Mass Fabricator (UEF T2 Mass Fabricator)", "EG - 200 Fusion Reactor (UEF T2 Power Generator)", "Triad (UEF T2 Point Defense)", "Air Cleaner (UEF T2 Anti-Air Flak Artillery)", "Tsunami (UEF T2 Torpedo Launcher)", "Klink Hammer (UEF T2 Artillery Installation)", "Aloha (UEF T2 Tactical Missile Launcher)", "Buzzkill (UEF T2 Tactical Missile Defense)", "SD - Pulse (UEF T2 Shield Generator)", "SA2 - 2000 (UEF T2 Radar System)", "SP2 - 2000 (UEF T2 Sonar System)", "Scattershield (UEF T2 Stealth Field Generator)", "The Kennel (UEF T2 Engineering Station)", "Mass Pump 3 (UEF T3 Mass Extractor)", "Mass Fabricator (UEF T3 Mass Fabricator)", "EG 900 Fusion Reactor (UEF T3 Power Generator)", "Flayer (UEF T3 Anti-Air SAM Launcher)", "Ravager (UEF T3 Heavy Point Defense)", "Duke (UEF T3 Heavy Artillery Installation)", "Stonager (UEF T3 Strategic Missile Launcher)", "HSD Pulse (UEF T3 Heavy Shield Generator)", "Nuke Eliminator (UEF T3 Strategic Missile Defense)", "SA3 - Omni (UEF T3 Omni Sensor Array)", "QGW R-32 (UEF T3 Quantum Gateway)", "SP3 - 3000 (UEF T3 Sonar Platform)", "Novax Center (UEF T4 Experimental Satellite System)", "Mavor (UEF T4 Experimental Artillery)", "UEF ACU Resource Allocation System", "UEF ACU Personal Shield Generator", "UEF ACU Shield Generator Field", "UEF ACU Personal Teleporter", "UEF ACU Zephyr Amplifier", "UEF ACU Tech 2 Engineering Suite", "UEF ACU Tech 3 Engineering Suite", "UEF ACU Tactical Missile Launcher", "UEF ACU The 'Billy': Advanced Tactical Missile Launcher", "UEF ACU Nano-Repair System", "UEF ACU C-D1 Shoulder Drone (Left)", "UEF ACU C-D1 Shoulder Drone (Right)", "UEF SACU Enhanced Sensor System", "UEF SACU Energy Accelerator", "UEF SACU Heavy Plasma Refractor", "UEF SACU Radar Jammer", "UEF SACU C-D3 Engineering Drone"]
-cybran_items = ["Mole (Cybran T1 Land Scout)", "Hunter (Cybran T1 Light Assault Bot)", "Mantis (Cybran T1 Assault Bot)", "Sky Slammer (Cybran T1 Mobile Anti-Air Gun)", "Medusa (Cybran T1 Mobile Light Artillery)", "Hoplite (Cybran T2 Rocket Bot)", "Rhino (Cybran T2 Heavy Tank)", "Wagner (Cybran T2 Amphibious Tank)", "Banger (Cybran T2 Mobile AA Flak Artillery)", "Viper (Cybran T2 Mobile Missile Launcher)", "Deceiver (Cybran T2 Mobile Stealth Field System)", "Fire Beetle (Cybran T2 Mobile Bomb)", "Loyalist (Cybran T3 Siege Assault Bot)", "The Brick (Cybran T3 Armored Assault Bot)", "Bouncer (Cybran T3 Mobile Missile Anti-Air)", "Trebuchet (Cybran T3 Mobile Heavy Artillery)", "Monkeylord (Cybran T4 Experimental Spiderbot)", "Megalith (Cybran T4 Experimental Megabot)", "Scathis (Cybran T4 Experimental Mobile Rapid-Fire Artillery)", "Flying Eyes (Cybran T1 Air Scout)", "Prowler (Cybran T1 Interceptor)", "Zeus (Cybran T1 Attack Bomber)", "Jester (Cybran T1 Light Gunship)", "Skyhook (Cybran T1 Light Air Transport)", "Corsair (Cybran T2 Fighter/Bomber)", "Cormorant (Cybran T2 Torpedo Bomber)", "Renegade (Cybran T2 Gunship)", "Dragon Fly (Cybran T2 Air Transport)", "Spook (Cybran T3 Spy Plane)", "Gemini (Cybran T3 Air Superiority Fighter)", "Revenant (Cybran T3 Strategic Bomber)", "Wailer (Cybran T3 Heavy Gunship)", "Soul Ripper (Cybran T4 Experimental Gunship)", "Sliver (Cybran T1 Attack Submarine)", "Trident Class (Cybran T1 Frigate)", "Barracuda (Cybran T2 Submarine Killer)", "Salem Class (Cybran T2 Destroyer)", "Siren Class (Cybran T2 Cruiser)", "CI:18 Mermaid (Cybran T2 Counter-Intelligence Boat)", "Plan B (Cybran T3 Strategic Missile Submarine)", "Galaxy Class (Cybran T3 Battleship)", "Command Class (Cybran T3 Aircraft Carrier)", "Energy Storage (Cybran T1 Energy Storage)", "Mass Storage (Cybran T1 Mass Storage)", "Auto Gun (Cybran T1 Point Defense)", "Tracer (Cybran T1 Anti-Air Turret)", "Scuttle (Cybran T1 Torpedo Launcher)", "Magno (Cybran T1 Radar System)", "Noah (Cybran T1 Sonar System)", "Mass Extractor (Cybran T2 Mass Extractor)", "Mass Fabricator (Cybran T2 Mass Fabricator)", "Power Generator (Cybran T2 Power Generator)", "Cerberus (Cybran T2 Point Defense)", "Burst Master (Cybran T2 Anti-Air Flak Artillery)", "Nanite Torpedo Array (Cybran T2 Torpedo Launcher)", "Gunther (Cybran T2 Artillery Installation)", "TML-4 (Cybran T2 Tactical Missile Launcher)", "Zapper (Cybran T2 Tactical Missile Defense)", "ED1 (Cybran T2 Shield Generator)", "Magno XR (Cybran T2 Radar System)", "Flood (Cybran T2 Sonar System)", "Twilight (Cybran T2 Stealth Field Generator)", "The Hive (Cybran T2 Engineering Station)", "Mass Extractor (Cybran T3 Mass Extractor)", "Mass Fabricator (Cybran T3 Mass Fabricator)", "Ion Reactor (Cybran T3 Power Generator)", "Myrmidon (Cybran T3 Anti-Air SAM Launcher)", "HARMS (Cybran T3 Torpedo Ambushing System)", "Disruptor (Cybran T3 Heavy Artillery Installation)", "Liberator (Cybran T3 Strategic Missile Launcher)", "ED4 (Cybran T3 Shield Generator)", "Guardian (Cybran T3 Strategic Missile Defense)", "Olympus (Cybran T3 Omni Sensor Array)", "Soothsayer (Cybran T3 Perimeter Monitoring System)", "Summoner (Cybran T3 Quantum Gateway)", "Flood XR (Cybran T3 Sonar Platform)", "Cybran ACU Resource Allocation System", "Cybran ACU Personal Stealth Generator", "Cybran ACU Nano-Repair System", "Cybran ACU Personal Cloaking Generator", "Cybran ACU Personal Teleporter", "Cybran ACU Microwave Accelerator", "Cybran ACU Tech 2 Engineering Suite", "Cybran ACU Tech 3 Engineering Suite", "Cybran ACU Nanite Torpedo Launcher", "Cybran ACU Microwave Laser Generator", "Cybran SACU Rapid Fabricator", "Cybran SACU EMP Burst", "Cybran SACU Disintegrator Amplifier", "Cybran SACU Nanite Missile System", "Cybran SACU Nano-Repair System"]
-aeon_items = ["Spirit (Aeon T1 Land Scout)", "Flare (Aeon T1 Light Assault Bot)", "Aurora (Aeon T1 Light Tank)", "Thistle (Aeon T1 Mobile Anti-Air Gun)", "Fervor (Aeon T1 Mobile Light Artillery)", "Obsidian (Aeon T2 Heavy Tank)", "Blaze (Aeon T2 Assault Tank)", "Ascendant (Aeon T2 Mobile AA Flak Artillery)", "Evensong (Aeon T2 Mobile Missile Launcher)", "Asylum (Aeon T2 Mobile Shield Generator)", "Sprite Striker (Aeon T3 Sniper Bot)", "Harbinger Mark IV (Aeon T3 Heavy Assault Bot)", "Redeemer (Aeon T3 Mobile Missile Anti-Air)", "Serenity (Aeon T3 Mobile Heavy Artillery)", "Absolver (Aeon T3 Shield Disruptor)", "Galactic Colossus (Aeon T4 Experimental Assault Bot)", "Mirage (Aeon T1 Air Scout)", "Conservator (Aeon T1 Interceptor)", "Shimmer (Aeon T1 Attack Bomber)", "Chariot (Aeon T1 Light Air Transport)", "Swift Wind (Aeon T2 Combat Fighter)", "Skimmer (Aeon T2 Torpedo Bomber)", "Specter (Aeon T2 Gunship)", "Mercy (Aeon T2 Guided Missile)", "Aluminar (Aeon T2 Air Transport)", "Seer (Aeon T3 Spy Plane)", "Corona (Aeon T3 Air Superiority Fighter)", "Solace (Aeon T3 Torpedo Bomber)", "Shocker (Aeon T3 Strategic Bomber)", "Restorer (Aeon T3 AA Gunship)", "CZAR (Aeon T4 Experimental Aircraft Carrier)", "Sylph (Aeon T1 Attack Submarine)", "Shard (Aeon T1 Air Attack Boat)", "Beacon Class (Aeon T1 Frigate)", "Vesper (Aeon T2 Submarine Hunter)", "Exodus Class (Aeon T2 Destroyer)", "Infinity Class (Aeon T2 Cruiser)", "Silencer (Aeon T3 Strategic Missile Submarine)", "Omen Class (Aeon T3 Battleship)", "Torrent Class (Aeon T3 Missile Ship)", "Keefer Class (Aeon T3 Aircraft Carrier)", "Tempest (Aeon T4 Experimental Battleship)", "Energy Storage (Aeon T1 Energy Storage)", "Mass Storage (Aeon T1 Mass Storage)", "Erupter (Aeon T1 Point Defense)", "Seeker (Aeon T1 Anti-Air Turret)", "Tide (Aeon T1 Torpedo Launcher)", "Radar System (Aeon T1 Radar System)", "Sonar System (Aeon T1 Sonar System)", "Mass Extractor (Aeon T2 Mass Extractor)", "Mass Fabricator (Aeon T2 Mass Fabricator)", "Power Generator (Aeon T2 Power Generator)", "Oblivion (Aeon T2 Point Defense)", "Marr (Aeon T2 Anti-Air Flak Artillery)", "Wave Break (Aeon T2 Torpedo Launcher)", "Miasma (Aeon T2 Artillery Installation)", "Serpentine (Aeon T2 Tactical Missile Launcher)", "Volcano (Aeon T2 Tactical Missile Defense)", "Shield of Light (Aeon T2 Shield Generator)", "Radar System (Aeon T2 Radar System)", "Sonar System (Aeon T2 Sonar System)", "Veil (Aeon T2 Stealth Field Generator)", "Mass Extractor (Aeon T3 Mass Extractor)", "Mass Fabricator (Aeon T3 Mass Fabricator)", "Quantum Reactor (Aeon T3 Power Generator)", "Transcender (Aeon T3 Anti-Air SAM Launcher)", "Emissary (Aeon T3 Heavy Artillery Installation)", "Apocalypse (Aeon T3 Strategic Missile Launcher)", "Patron (Aeon T3 Strategic Missile Defense)", "Radiance (Aeon T3 Heavy Shield Generator)", "Eye of Rhianne (Aeon T3 Quantum Optics Facility)", "Oculus (Aeon T3 Omni Sensor Array)", "Portal (Aeon T3 Quantum Gateway)", "Paragon (Aeon T4 Experimental Resource Generator)", "Salvation (Aeon T4 Rapid-Fire Artillery Installation)", "Aeon ACU Resource Allocation System", "Aeon ACU Advanced Resource Allocation System", "Aeon ACU Personal Teleporter", "Aeon ACU Personal Shield Generator", "Aeon ACU Heavy Personal Shield Generator", "Aeon ACU Quantum Accelerator", "Aeon ACU Enhanced Quantum Disruptor", "Aeon ACU Advanced Quantum Disruptor", "Aeon ACU Tech 2 Engineering Suite", "Aeon ACU Tech 3 Engineering Suite", "Aeon ACU Enhanced Sensor System", "Aeon ACU Chrono Dampener", "Aeon SACU Sacrificial System", "Aeon SACU Rapid Fabricator", "Aeon SACU Reacton Refractor", "Aeon SACU Nano-Repair System"]
-sera_items = ["Selen (Seraphim T1 Combat Scout)", "Thaam (Seraphim T1 Medium Tank)", "Ia-istle (Seraphim T1 Mobile Anti-Air Gun)", "Zthuee (Seraphim T1 Mobile Light Artillery)", "Ilshavoh (Seraphim T2 Assault Bot)", "Yenzyne (Seraphim T2 Hover Tank)", "Iashavoh (Seraphim T2 Mobile AA Flak Artillery)", "Ythisah (Seraphim T2 Mobile Missile Launcher)", "Athanah (Seraphim T3 Mobile Shield Generator)", "Othuum (Seraphim T3 Siege Tank)", "Usha-Ah (Seraphim T3 Sniper Bot)", "Uyanah (Seraphim T3 Lightning Tank)", "Suthanus (Seraphim T3 Mobile Heavy Artillery)", "Ythotha (Seraphim T4 Experimental Assault Bot)", "Sele-istle (Seraphim T1 Air Scout)", "Ia-atha (Seraphim T1 Interceptor)", "Sinnve (Seraphim T1 Attack Bomber)", "Vish (Seraphim T1 Light Air Transport)", "Notha (Seraphim T2 Fighter/Bomber)", "Uosioz (Seraphim T2 Torpedo Bomber)", "Vulthoo (Seraphim T2 Gunship)", "Vishala (Seraphim T2 Air Transport)", "Iaselen (Seraphim T3 Spy Plane)", "Iazyne (Seraphim T3 Air Superiority Fighter)", "Sinntha (Seraphim T3 Strategic Bomber)", "Ahwassa (Seraphim T4 Experimental Bomber)", "Sou-istle (Seraphim T1 Attack Submarine)", "Hau-esel (Seraphim T1 Frigate)", "Uashavoh (Seraphim T2 Destroyer)", "Ithalua (Seraphim T2 Cruiser)", "Yathsou (Seraphim T3 Submarine Hunter)", "Hauthuum (Seraphim T3 Battleship)", "Iavish (Seraphim T3 Aircraft Carrier)", "Vishyal (Seraphim T1 Mass Storage)", "Vishuyal (Seraphim T1 Energy Storage)", "Uttaus (Seraphim T1 Point Defense)", "Ialla (Seraphim T1 Anti-Air Turret)", "Sou-atha (Seraphim T1 Torpedo Launcher)", "Esel (Seraphim T1 Radar System)", "Shou (Seraphim T1 Sonar System)", "Hyalatoh (Seraphim T2 Mass Extractor)", "Hyaliya (Seraphim T2 Mass Fabricator)", "Uya-iya (Seraphim T2 Power Generator)", "Uttaushala (Seraphim T2 Point Defense)", "Sinnatha (Seraphim T2 Anti-Air Flak Artillery)", "Uosthu (Seraphim T2 Torpedo Launcher)", "Zthuthaam (Seraphim T2 Artillery Installation)", "Ythis (Seraphim T2 Tactical Missile Launcher)", "Ythisatha (Seraphim T2 Tactical Missile Defense)", "Atha (Seraphim T2 Shield Generator)", "Sele-esel (Seraphim T2 Radar System)", "Shou-esel (Seraphim T2 Sonar System)", "Sele-ioz (Seraphim T2 Stealth Field Generator)", "Hyalatoh (Seraphim T3 Mass Extractor)", "Hyaliya (Seraphim T3 Mass Fabricator)", "Uya-iya (Seraphim T3 Power Generator)", "Iathu-ioz (Seraphim T3 Anti-Air SAM Launcher)", "Hovatham (Seraphim T3 Heavy Artillery Installation)", "Hastue (Seraphim T3 Strategic Missile Launcher)", "Ythisioz (Seraphim T3 Strategic Missile Defense)", "Athanuhthe (Seraphim T3 Heavy Shield Generator)", "Aezesel (Seraphim T3 Omni Sensor Suite)", "Aezthu-uhthe (Seraphim T3 Quantum Gateway)", "Yolona Oss (Seraphim T4 Experimental Missile Launcher)", "Seraphim ACU Resource Allocation System", "Seraphim ACU Advanced Resource Allocation System", "Seraphim ACU Nano-Repair System", "Seraphim ACU Enhanced Nano-Repair System", "Seraphim ACU Restoration Field", "Seraphim ACU Rapid Restoration Field", "Seraphim ACU Tactical Missile Launcher", "Seraphim ACU Chronotron Accelerator", "Seraphim ACU Refracting Chronotron Amplifier", "Seraphim ACU Personal Teleporter", "Seraphim ACU Tech 2 Engineering Suite", "Seraphim ACU Tech 3 Engineering Suite", "Seraphim SACU Rapid Fabricator", "Seraphim SACU Overcharge", "Seraphim SACU Enhanced Sensor System", "Seraphim SACU Personal Shield Generator"]
+uef_items = [
+    "Snoop (UEF T1 Land Scout)",
+    "Mech Marine (UEF T1 Light Assault Bot)",
+    "MA12 Striker (UEF T1 Medium Tank)",
+    "Archer (UEF T1 Mobile Anti-Air Gun)",
+    "Lobo (UEF T1 Mobile Light Artillery)",
+    "Mongoose (UEF T2 Gatling Bot)",
+    "Pillar (UEF T2 Heavy Tank)",
+    "Riptide (UEF T2 Amphibious Tank)",
+    "Sky Boxer (UEF T2 Mobile AA Flak Artillery)",
+    "Flapjack (UEF T2 Mobile Missile Launcher)",
+    "Parashield (UEF T2 Mobile Shield Generator)",
+    "Sparky (UEF T2 Field Engineer)",
+    "Titan (UEF T3 Heavy Assault Bot)",
+    "Cougar (UEF T3 Mobile Rapid-fire AA Cannon)",
+    "Demolisher (UEF T3 Mobile Heavy Artillery)",
+    "Percival (UEF T3 Armored Assault Bot)",
+    "Spearhead (UEF T3 Mobile Missile Platform)",
+    "Fatboy (UEF T4 Experimental Mobile Factory)",
+    "Hummingbird (UEF T1 Air Scout)",
+    "Cyclone (UEF T1 Interceptor)",
+    "Scorcher (UEF T1 Attack Bomber)",
+    "C-6 Courier (UEF T1 Light Air Transport)",
+    "Janus (UEF T2 Fighter/Bomber)",
+    "Stork (UEF T2 Torpedo Bomber)",
+    "Stinger (UEF T2 Gunship)",
+    "C14 Star Lifter (UEF T2 Air Transport)",
+    "SR90 Blackbird (UEF T3 Spy Plane)",
+    "Wasp (UEF T3 Air Superiority Fighter)",
+    "Ambassador (UEF T3 Strategic Bomber)",
+    "Broadsword (UEF T3 Heavy Gunship)",
+    "Continental (UEF T3 Heavy Air Transport)",
+    "Tigershark (UEF T1 Attack Submarine)",
+    "Thunderhead Class (UEF T1 Frigate)",
+    "Cooper (UEF T2 Torpedo Boat)",
+    "Valiant Class (UEF T2 Destroyer)",
+    "Governor Class (UEF T2 Cruiser)",
+    "Bulwark (UEF T2 Shield Boat)",
+    "Ace (UEF T3 Strategic Missile Submarine)",
+    "Summit Class (UEF T3 Battleship)",
+    "Neptune Class (UEF T3 Battlecruiser)",
+    "Atlantis (UEF T4 Experimental Aircraft Carrier)",
+    "Energy Storage (UEF T1 Energy Storage)",
+    "Mass Storage (UEF T1 Mass Storage)",
+    "DM1 Plasma Cannon (UEF T1 Point Defense)",
+    "DA1 Railgun (UEF T1 Anti-Air Turret)",
+    "DN1 (UEF T1 Torpedo Launcher)",
+    "SA1 - 1000 (UEF T1 Radar System)",
+    "SP1 - 1000 (UEF T1 Sonar System)",
+    "Mass Pump 2 (UEF T2 Mass Extractor)",
+    "Mass Fabricator (UEF T2 Mass Fabricator)",
+    "EG - 200 Fusion Reactor (UEF T2 Power Generator)",
+    "Triad (UEF T2 Point Defense)",
+    "Air Cleaner (UEF T2 Anti-Air Flak Artillery)",
+    "Tsunami (UEF T2 Torpedo Launcher)",
+    "Klink Hammer (UEF T2 Artillery Installation)",
+    "Aloha (UEF T2 Tactical Missile Launcher)",
+    "Buzzkill (UEF T2 Tactical Missile Defense)",
+    "SD - Pulse (UEF T2 Shield Generator)",
+    "SA2 - 2000 (UEF T2 Radar System)",
+    "SP2 - 2000 (UEF T2 Sonar System)",
+    "Scattershield (UEF T2 Stealth Field Generator)",
+    "The Kennel (UEF T2 Engineering Station)",
+    "Mass Pump 3 (UEF T3 Mass Extractor)",
+    "Mass Fabricator (UEF T3 Mass Fabricator)",
+    "EG 900 Fusion Reactor (UEF T3 Power Generator)",
+    "Flayer (UEF T3 Anti-Air SAM Launcher)",
+    "Ravager (UEF T3 Heavy Point Defense)",
+    "Duke (UEF T3 Heavy Artillery Installation)",
+    "Stonager (UEF T3 Strategic Missile Launcher)",
+    "HSD Pulse (UEF T3 Heavy Shield Generator)",
+    "Nuke Eliminator (UEF T3 Strategic Missile Defense)",
+    "SA3 - Omni (UEF T3 Omni Sensor Array)",
+    "QGW R-32 (UEF T3 Quantum Gateway)",
+    "SP3 - 3000 (UEF T3 Sonar Platform)",
+    "Novax Center (UEF T4 Experimental Satellite System)",
+    "Mavor (UEF T4 Experimental Artillery)",
+    "UEF ACU Resource Allocation System",
+    "UEF ACU Personal Shield Generator",
+    "UEF ACU Shield Generator Field",
+    "UEF ACU Personal Teleporter",
+    "UEF ACU Zephyr Amplifier",
+    "UEF ACU Tech 2 Engineering Suite",
+    "UEF ACU Tech 3 Engineering Suite",
+    "UEF ACU Tactical Missile Launcher",
+    "UEF ACU The 'Billy': Advanced Tactical Missile Launcher",
+    "UEF ACU Nano-Repair System",
+    "UEF ACU C-D1 Shoulder Drone (Left)",
+    "UEF ACU C-D1 Shoulder Drone (Right)",
+    "UEF SACU Enhanced Sensor System",
+    "UEF SACU Energy Accelerator",
+    "UEF SACU Heavy Plasma Refractor",
+    "UEF SACU Radar Jammer",
+    "UEF SACU C-D3 Engineering Drone",
+]
+cybran_items = [
+    "Mole (Cybran T1 Land Scout)",
+    "Hunter (Cybran T1 Light Assault Bot)",
+    "Mantis (Cybran T1 Assault Bot)",
+    "Sky Slammer (Cybran T1 Mobile Anti-Air Gun)",
+    "Medusa (Cybran T1 Mobile Light Artillery)",
+    "Hoplite (Cybran T2 Rocket Bot)",
+    "Rhino (Cybran T2 Heavy Tank)",
+    "Wagner (Cybran T2 Amphibious Tank)",
+    "Banger (Cybran T2 Mobile AA Flak Artillery)",
+    "Viper (Cybran T2 Mobile Missile Launcher)",
+    "Deceiver (Cybran T2 Mobile Stealth Field System)",
+    "Fire Beetle (Cybran T2 Mobile Bomb)",
+    "Loyalist (Cybran T3 Siege Assault Bot)",
+    "The Brick (Cybran T3 Armored Assault Bot)",
+    "Bouncer (Cybran T3 Mobile Missile Anti-Air)",
+    "Trebuchet (Cybran T3 Mobile Heavy Artillery)",
+    "Monkeylord (Cybran T4 Experimental Spiderbot)",
+    "Megalith (Cybran T4 Experimental Megabot)",
+    "Scathis (Cybran T4 Experimental Mobile Rapid-Fire Artillery)",
+    "Flying Eyes (Cybran T1 Air Scout)",
+    "Prowler (Cybran T1 Interceptor)",
+    "Zeus (Cybran T1 Attack Bomber)",
+    "Jester (Cybran T1 Light Gunship)",
+    "Skyhook (Cybran T1 Light Air Transport)",
+    "Corsair (Cybran T2 Fighter/Bomber)",
+    "Cormorant (Cybran T2 Torpedo Bomber)",
+    "Renegade (Cybran T2 Gunship)",
+    "Dragon Fly (Cybran T2 Air Transport)",
+    "Spook (Cybran T3 Spy Plane)",
+    "Gemini (Cybran T3 Air Superiority Fighter)",
+    "Revenant (Cybran T3 Strategic Bomber)",
+    "Wailer (Cybran T3 Heavy Gunship)",
+    "Soul Ripper (Cybran T4 Experimental Gunship)",
+    "Sliver (Cybran T1 Attack Submarine)",
+    "Trident Class (Cybran T1 Frigate)",
+    "Barracuda (Cybran T2 Submarine Killer)",
+    "Salem Class (Cybran T2 Destroyer)",
+    "Siren Class (Cybran T2 Cruiser)",
+    "CI:18 Mermaid (Cybran T2 Counter-Intelligence Boat)",
+    "Plan B (Cybran T3 Strategic Missile Submarine)",
+    "Galaxy Class (Cybran T3 Battleship)",
+    "Command Class (Cybran T3 Aircraft Carrier)",
+    "Energy Storage (Cybran T1 Energy Storage)",
+    "Mass Storage (Cybran T1 Mass Storage)",
+    "Auto Gun (Cybran T1 Point Defense)",
+    "Tracer (Cybran T1 Anti-Air Turret)",
+    "Scuttle (Cybran T1 Torpedo Launcher)",
+    "Magno (Cybran T1 Radar System)",
+    "Noah (Cybran T1 Sonar System)",
+    "Mass Extractor (Cybran T2 Mass Extractor)",
+    "Mass Fabricator (Cybran T2 Mass Fabricator)",
+    "Power Generator (Cybran T2 Power Generator)",
+    "Cerberus (Cybran T2 Point Defense)",
+    "Burst Master (Cybran T2 Anti-Air Flak Artillery)",
+    "Nanite Torpedo Array (Cybran T2 Torpedo Launcher)",
+    "Gunther (Cybran T2 Artillery Installation)",
+    "TML-4 (Cybran T2 Tactical Missile Launcher)",
+    "Zapper (Cybran T2 Tactical Missile Defense)",
+    "ED1 (Cybran T2 Shield Generator)",
+    "Magno XR (Cybran T2 Radar System)",
+    "Flood (Cybran T2 Sonar System)",
+    "Twilight (Cybran T2 Stealth Field Generator)",
+    "The Hive (Cybran T2 Engineering Station)",
+    "Mass Extractor (Cybran T3 Mass Extractor)",
+    "Mass Fabricator (Cybran T3 Mass Fabricator)",
+    "Ion Reactor (Cybran T3 Power Generator)",
+    "Myrmidon (Cybran T3 Anti-Air SAM Launcher)",
+    "HARMS (Cybran T3 Torpedo Ambushing System)",
+    "Disruptor (Cybran T3 Heavy Artillery Installation)",
+    "Liberator (Cybran T3 Strategic Missile Launcher)",
+    "ED4 (Cybran T3 Shield Generator)",
+    "Guardian (Cybran T3 Strategic Missile Defense)",
+    "Olympus (Cybran T3 Omni Sensor Array)",
+    "Soothsayer (Cybran T3 Perimeter Monitoring System)",
+    "Summoner (Cybran T3 Quantum Gateway)",
+    "Flood XR (Cybran T3 Sonar Platform)",
+    "Cybran ACU Resource Allocation System",
+    "Cybran ACU Personal Stealth Generator",
+    "Cybran ACU Nano-Repair System",
+    "Cybran ACU Personal Cloaking Generator",
+    "Cybran ACU Personal Teleporter",
+    "Cybran ACU Microwave Accelerator",
+    "Cybran ACU Tech 2 Engineering Suite",
+    "Cybran ACU Tech 3 Engineering Suite",
+    "Cybran ACU Nanite Torpedo Launcher",
+    "Cybran ACU Microwave Laser Generator",
+    "Cybran SACU Rapid Fabricator",
+    "Cybran SACU EMP Burst",
+    "Cybran SACU Disintegrator Amplifier",
+    "Cybran SACU Nanite Missile System",
+    "Cybran SACU Nano-Repair System",
+]
+aeon_items = [
+    "Spirit (Aeon T1 Land Scout)",
+    "Flare (Aeon T1 Light Assault Bot)",
+    "Aurora (Aeon T1 Light Tank)",
+    "Thistle (Aeon T1 Mobile Anti-Air Gun)",
+    "Fervor (Aeon T1 Mobile Light Artillery)",
+    "Obsidian (Aeon T2 Heavy Tank)",
+    "Blaze (Aeon T2 Assault Tank)",
+    "Ascendant (Aeon T2 Mobile AA Flak Artillery)",
+    "Evensong (Aeon T2 Mobile Missile Launcher)",
+    "Asylum (Aeon T2 Mobile Shield Generator)",
+    "Sprite Striker (Aeon T3 Sniper Bot)",
+    "Harbinger Mark IV (Aeon T3 Heavy Assault Bot)",
+    "Redeemer (Aeon T3 Mobile Missile Anti-Air)",
+    "Serenity (Aeon T3 Mobile Heavy Artillery)",
+    "Absolver (Aeon T3 Shield Disruptor)",
+    "Galactic Colossus (Aeon T4 Experimental Assault Bot)",
+    "Mirage (Aeon T1 Air Scout)",
+    "Conservator (Aeon T1 Interceptor)",
+    "Shimmer (Aeon T1 Attack Bomber)",
+    "Chariot (Aeon T1 Light Air Transport)",
+    "Swift Wind (Aeon T2 Combat Fighter)",
+    "Skimmer (Aeon T2 Torpedo Bomber)",
+    "Specter (Aeon T2 Gunship)",
+    "Mercy (Aeon T2 Guided Missile)",
+    "Aluminar (Aeon T2 Air Transport)",
+    "Seer (Aeon T3 Spy Plane)",
+    "Corona (Aeon T3 Air Superiority Fighter)",
+    "Solace (Aeon T3 Torpedo Bomber)",
+    "Shocker (Aeon T3 Strategic Bomber)",
+    "Restorer (Aeon T3 AA Gunship)",
+    "CZAR (Aeon T4 Experimental Aircraft Carrier)",
+    "Sylph (Aeon T1 Attack Submarine)",
+    "Shard (Aeon T1 Air Attack Boat)",
+    "Beacon Class (Aeon T1 Frigate)",
+    "Vesper (Aeon T2 Submarine Hunter)",
+    "Exodus Class (Aeon T2 Destroyer)",
+    "Infinity Class (Aeon T2 Cruiser)",
+    "Silencer (Aeon T3 Strategic Missile Submarine)",
+    "Omen Class (Aeon T3 Battleship)",
+    "Torrent Class (Aeon T3 Missile Ship)",
+    "Keefer Class (Aeon T3 Aircraft Carrier)",
+    "Tempest (Aeon T4 Experimental Battleship)",
+    "Energy Storage (Aeon T1 Energy Storage)",
+    "Mass Storage (Aeon T1 Mass Storage)",
+    "Erupter (Aeon T1 Point Defense)",
+    "Seeker (Aeon T1 Anti-Air Turret)",
+    "Tide (Aeon T1 Torpedo Launcher)",
+    "Radar System (Aeon T1 Radar System)",
+    "Sonar System (Aeon T1 Sonar System)",
+    "Mass Extractor (Aeon T2 Mass Extractor)",
+    "Mass Fabricator (Aeon T2 Mass Fabricator)",
+    "Power Generator (Aeon T2 Power Generator)",
+    "Oblivion (Aeon T2 Point Defense)",
+    "Marr (Aeon T2 Anti-Air Flak Artillery)",
+    "Wave Break (Aeon T2 Torpedo Launcher)",
+    "Miasma (Aeon T2 Artillery Installation)",
+    "Serpentine (Aeon T2 Tactical Missile Launcher)",
+    "Volcano (Aeon T2 Tactical Missile Defense)",
+    "Shield of Light (Aeon T2 Shield Generator)",
+    "Radar System (Aeon T2 Radar System)",
+    "Sonar System (Aeon T2 Sonar System)",
+    "Veil (Aeon T2 Stealth Field Generator)",
+    "Mass Extractor (Aeon T3 Mass Extractor)",
+    "Mass Fabricator (Aeon T3 Mass Fabricator)",
+    "Quantum Reactor (Aeon T3 Power Generator)",
+    "Transcender (Aeon T3 Anti-Air SAM Launcher)",
+    "Emissary (Aeon T3 Heavy Artillery Installation)",
+    "Apocalypse (Aeon T3 Strategic Missile Launcher)",
+    "Patron (Aeon T3 Strategic Missile Defense)",
+    "Radiance (Aeon T3 Heavy Shield Generator)",
+    "Eye of Rhianne (Aeon T3 Quantum Optics Facility)",
+    "Oculus (Aeon T3 Omni Sensor Array)",
+    "Portal (Aeon T3 Quantum Gateway)",
+    "Paragon (Aeon T4 Experimental Resource Generator)",
+    "Salvation (Aeon T4 Rapid-Fire Artillery Installation)",
+    "Aeon ACU Resource Allocation System",
+    "Aeon ACU Advanced Resource Allocation System",
+    "Aeon ACU Personal Teleporter",
+    "Aeon ACU Personal Shield Generator",
+    "Aeon ACU Heavy Personal Shield Generator",
+    "Aeon ACU Quantum Accelerator",
+    "Aeon ACU Enhanced Quantum Disruptor",
+    "Aeon ACU Advanced Quantum Disruptor",
+    "Aeon ACU Tech 2 Engineering Suite",
+    "Aeon ACU Tech 3 Engineering Suite",
+    "Aeon ACU Enhanced Sensor System",
+    "Aeon ACU Chrono Dampener",
+    "Aeon SACU Sacrificial System",
+    "Aeon SACU Rapid Fabricator",
+    "Aeon SACU Reacton Refractor",
+    "Aeon SACU Nano-Repair System",
+]
+sera_items = [
+    "Selen (Seraphim T1 Combat Scout)",
+    "Thaam (Seraphim T1 Medium Tank)",
+    "Ia-istle (Seraphim T1 Mobile Anti-Air Gun)",
+    "Zthuee (Seraphim T1 Mobile Light Artillery)",
+    "Ilshavoh (Seraphim T2 Assault Bot)",
+    "Yenzyne (Seraphim T2 Hover Tank)",
+    "Iashavoh (Seraphim T2 Mobile AA Flak Artillery)",
+    "Ythisah (Seraphim T2 Mobile Missile Launcher)",
+    "Athanah (Seraphim T3 Mobile Shield Generator)",
+    "Othuum (Seraphim T3 Siege Tank)",
+    "Usha-Ah (Seraphim T3 Sniper Bot)",
+    "Uyanah (Seraphim T3 Lightning Tank)",
+    "Suthanus (Seraphim T3 Mobile Heavy Artillery)",
+    "Ythotha (Seraphim T4 Experimental Assault Bot)",
+    "Sele-istle (Seraphim T1 Air Scout)",
+    "Ia-atha (Seraphim T1 Interceptor)",
+    "Sinnve (Seraphim T1 Attack Bomber)",
+    "Vish (Seraphim T1 Light Air Transport)",
+    "Notha (Seraphim T2 Fighter/Bomber)",
+    "Uosioz (Seraphim T2 Torpedo Bomber)",
+    "Vulthoo (Seraphim T2 Gunship)",
+    "Vishala (Seraphim T2 Air Transport)",
+    "Iaselen (Seraphim T3 Spy Plane)",
+    "Iazyne (Seraphim T3 Air Superiority Fighter)",
+    "Sinntha (Seraphim T3 Strategic Bomber)",
+    "Ahwassa (Seraphim T4 Experimental Bomber)",
+    "Sou-istle (Seraphim T1 Attack Submarine)",
+    "Hau-esel (Seraphim T1 Frigate)",
+    "Uashavoh (Seraphim T2 Destroyer)",
+    "Ithalua (Seraphim T2 Cruiser)",
+    "Yathsou (Seraphim T3 Submarine Hunter)",
+    "Hauthuum (Seraphim T3 Battleship)",
+    "Iavish (Seraphim T3 Aircraft Carrier)",
+    "Vishyal (Seraphim T1 Mass Storage)",
+    "Vishuyal (Seraphim T1 Energy Storage)",
+    "Uttaus (Seraphim T1 Point Defense)",
+    "Ialla (Seraphim T1 Anti-Air Turret)",
+    "Sou-atha (Seraphim T1 Torpedo Launcher)",
+    "Esel (Seraphim T1 Radar System)",
+    "Shou (Seraphim T1 Sonar System)",
+    "Hyalatoh (Seraphim T2 Mass Extractor)",
+    "Hyaliya (Seraphim T2 Mass Fabricator)",
+    "Uya-iya (Seraphim T2 Power Generator)",
+    "Uttaushala (Seraphim T2 Point Defense)",
+    "Sinnatha (Seraphim T2 Anti-Air Flak Artillery)",
+    "Uosthu (Seraphim T2 Torpedo Launcher)",
+    "Zthuthaam (Seraphim T2 Artillery Installation)",
+    "Ythis (Seraphim T2 Tactical Missile Launcher)",
+    "Ythisatha (Seraphim T2 Tactical Missile Defense)",
+    "Atha (Seraphim T2 Shield Generator)",
+    "Sele-esel (Seraphim T2 Radar System)",
+    "Shou-esel (Seraphim T2 Sonar System)",
+    "Sele-ioz (Seraphim T2 Stealth Field Generator)",
+    "Hyalatoh (Seraphim T3 Mass Extractor)",
+    "Hyaliya (Seraphim T3 Mass Fabricator)",
+    "Uya-iya (Seraphim T3 Power Generator)",
+    "Iathu-ioz (Seraphim T3 Anti-Air SAM Launcher)",
+    "Hovatham (Seraphim T3 Heavy Artillery Installation)",
+    "Hastue (Seraphim T3 Strategic Missile Launcher)",
+    "Ythisioz (Seraphim T3 Strategic Missile Defense)",
+    "Athanuhthe (Seraphim T3 Heavy Shield Generator)",
+    "Aezesel (Seraphim T3 Omni Sensor Suite)",
+    "Aezthu-uhthe (Seraphim T3 Quantum Gateway)",
+    "Yolona Oss (Seraphim T4 Experimental Missile Launcher)",
+    "Seraphim ACU Resource Allocation System",
+    "Seraphim ACU Advanced Resource Allocation System",
+    "Seraphim ACU Nano-Repair System",
+    "Seraphim ACU Enhanced Nano-Repair System",
+    "Seraphim ACU Restoration Field",
+    "Seraphim ACU Rapid Restoration Field",
+    "Seraphim ACU Tactical Missile Launcher",
+    "Seraphim ACU Chronotron Accelerator",
+    "Seraphim ACU Refracting Chronotron Amplifier",
+    "Seraphim ACU Personal Teleporter",
+    "Seraphim ACU Tech 2 Engineering Suite",
+    "Seraphim ACU Tech 3 Engineering Suite",
+    "Seraphim SACU Rapid Fabricator",
+    "Seraphim SACU Overcharge",
+    "Seraphim SACU Enhanced Sensor System",
+    "Seraphim SACU Personal Shield Generator",
+]
+# Given when there are more locations than units to hand out.
 filler_items = ["Nothing"]
 
+# Faction names used by the logic, each with its name in the YAML options and its items.
 FACTIONS = ["UEF", "Cybran", "Aeon", "Sera"]  # index + 1 is the faction digit in location ids
 FACTION_OPTION = {"UEF": "uef", "Cybran": "cybran", "Aeon": "aeon", "Sera": "sera"}
 FACTION_ITEMS = {"UEF": uef_items, "Cybran": cybran_items, "Aeon": aeon_items, "Sera": sera_items}
@@ -84,10 +1160,13 @@ SC1_CAMPAIGNS = {
     "uef": ("UEF", list(LEVELS)[6:12]),
     "aeon": ("Aeon", list(LEVELS)[12:18]),
 }
+# Forged Alliance missions, and the one that is the goal whenever a seed has any of them.
 FA_LEVELS = list(LEVELS)[18:24]
 FA_FINALE = "Overlord"
 
-MAX_COPIES = 16  # most drops one objective can give
+# Most drops one objective can give. Every drop is its own location, because an Archipelago location
+# holds exactly one item.
+MAX_COPIES = 16
 # How strongly Forged Alliance missions are drawn to the bottom-right corner. 0 = not at all.
 FA_CORNER_PULL = 6
 
@@ -115,6 +1194,11 @@ FILLER_ONLY_OBJECTIVES = {
 MISSIONS = {m["map"]: m["objectives"] for m in json.loads(pkgutil.get_data(__name__, "missions.json"))["missions"]}
 REQUIREMENTS = json.loads(pkgutil.get_data(__name__, "requirements.json"))
 
+# Shorthand for the type hints below.
+Mission = tuple[str, str]  # (level, faction), e.g. ("Liberation", "Cybran")
+Objective = tuple[str, str, str]  # (level, faction, objective key), e.g. ("Liberation", "Cybran", "M1P2")
+Grid = list[list[Mission | None]]  # grid[column][row]; None = blank cell
+
 
 def objective_names(map_key: str) -> list[tuple[str, str]]:
     """(objective key, unique display name) in missions.json order. Location ids count on this order,
@@ -130,12 +1214,14 @@ def objective_names(map_key: str) -> list[tuple[str, str]]:
 
 
 def location_id(faction: str, mission: int, index: int, copy: int) -> int:
-    # The client builds the same id to send a check, so change both together.
-    # 2 + faction(1) + mission(2) + objective index(2) + copy(2), e.g. 21010300
+    """Number Archipelago knows a location by: 2 + faction(1) + mission(2) + objective index(2) + copy(2),
+    e.g. 21010300. The client builds the same id to send a check (LocationId() in
+    client/MainWindow.GameFiles.cs), so change both together."""
     return int(f"2{FACTIONS.index(faction) + 1}{mission:02d}{index:02d}{copy:02d}")
 
 
 def location_name(level: str, objective: str, faction: str, copy: int) -> str:
+    """Name players see for a location, e.g. "Liberation: Build Bombers (Cybran) 1"."""
     return f"{level}: {objective} ({faction}) {copy + 1}"
 
 
@@ -157,10 +1243,12 @@ LOCATION_NAME_TO_ID = {
 
 
 class SupComLocation(Location):
+    """One drop of an objective. Archipelago uses the game name to tell worlds apart."""
     game = "Supreme Commander"
 
 
 class SupComItem(Item):
+    """A unit, building, upgrade or filler item of this game."""
     game = "Supreme Commander"
 
 
@@ -177,6 +1265,7 @@ def requirement_groups(map_key: str, key: str, faction: str) -> list[list[str]]:
     """Everything needed to complete the objective. requirements.json only lists what each objective
     adds; the rest is inherited from the objectives that gate it."""
     groups = []
+    # Two objectives can ask for the same group, so only keep the first.
     for source in [*gating_objectives(map_key, key), key]:
         for group in REQUIREMENTS.get(map_key, {}).get(source, {}).get(faction, []):
             if group not in groups:
@@ -188,6 +1277,7 @@ def requirement_rule(groups: list[list[str]]) -> Rule | None:
     """Turns groups into an Archipelago rule: at least one unit from every group. None = no requirement."""
     rule = None
     for group in groups:
+        # Rules combine with | (or) and & (and): "or" within a group, "and" between groups.
         any_of = None
         for item in group:
             any_of = Has(item) if any_of is None else any_of | Has(item)
@@ -205,7 +1295,7 @@ def mission_rank(level: str) -> int:
     return (LEVELS[level][0] - 1) % CAMPAIGN_SIZE + 1
 
 
-def spread_by_difficulty(world: SupComWorld, pool: list, count: int) -> list:
+def spread_by_difficulty(world: SupComWorld, pool: list[Mission], count: int) -> list[Mission]:
     """Draws up to count (level, faction) pairs whose ranks run evenly from 1 to 6. A rank that is
     used up is replaced by the closest one left."""
     pool = list(pool)
@@ -213,6 +1303,7 @@ def spread_by_difficulty(world: SupComWorld, pool: list, count: int) -> list:
     count = min(count, len(pool))
     picks = []
     for i in range(count):
+        # The rank this pick should have if all picks were evenly spaced from 1 to CAMPAIGN_SIZE.
         target = 1 + (CAMPAIGN_SIZE - 1) * i / (count - 1) if count > 1 else 1
         # A target between two ranks (3.5) can go either way.
         target = int(target) + (world.random.random() < target % 1)
@@ -222,9 +1313,10 @@ def spread_by_difficulty(world: SupComWorld, pool: list, count: int) -> list:
     return picks
 
 
-def choose_levels(world: SupComWorld) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
+def choose_levels(world: SupComWorld) -> tuple[list[Mission], list[Mission]]:
     """(level, faction) pairs to place, following the options: Supreme Commander 1 missions, then
     Forged Alliance missions. No pair comes up twice."""
+    # Read the options, and stop with a clear message if they leave nothing to play.
     options = world.options
     factions = [f for f in FACTIONS if FACTION_OPTION[f] in options.faction.value]
     campaigns = [c for c in SC1_CAMPAIGNS if c in options.sc1_campaigns.value]
@@ -237,11 +1329,12 @@ def choose_levels(world: SupComWorld) -> tuple[list[tuple[str, str]], list[tuple
     if not sc1_count and not fa_count:
         raise OptionError(f"Supreme Commander ({world.player_name}): sc1_missions and fa_missions can't both be 0.")
 
-    def missions_of(names: list[str], faction: str | None = None) -> list[tuple[str, str]]:
+    def missions_of(names: list[str], faction: str | None = None) -> list[Mission]:
         """These campaigns' missions, as their own faction or the given one."""
         return [(level, faction or own) for own, levels in (SC1_CAMPAIGNS[c] for c in names) for level in levels]
 
-    sc1: list[tuple[str, str]] = []
+    # Supreme Commander 1 missions: pick a spread from easy to hard, then give them their factions.
+    sc1: list[Mission] = []
     if sc1_count:
         pool = missions_of(campaigns)
         if options.sc1_play_as == Sc1PlayAs.option_canon_faction:
@@ -251,6 +1344,7 @@ def choose_levels(world: SupComWorld) -> tuple[list[tuple[str, str]], list[tuple
                 raise OptionError(f"Supreme Commander ({world.player_name}): with sc1_play_as canon_faction, "
                                   "sc1_campaigns needs the campaign of at least one faction in your faction list.")
         if options.sc1_play_as == Sc1PlayAs.option_random_combos:
+            # Draw from every mission and faction pair, so a mission can come back as another faction.
             sc1 = spread_by_difficulty(world, [(level, fac) for level, _ in pool for fac in factions], sc1_count)
         else:
             sc1 = spread_by_difficulty(world, pool, sc1_count)
@@ -264,7 +1358,8 @@ def choose_levels(world: SupComWorld) -> tuple[list[tuple[str, str]], list[tuple
                 names = campaigns if source == SeraphimMissions.option_any_campaign else [source.current_key]
                 sc1 += spread_by_difficulty(world, missions_of(names, "Sera"), min(sc1_count, CAMPAIGN_SIZE))
 
-    fa: list[tuple[str, str]] = []
+    # Forged Alliance missions: the finale is always one of them, the rest are drawn at random.
+    fa: list[Mission] = []
     if fa_count:
         if options.fa_play_as == FaPlayAs.option_random_combos:
             finale = (FA_FINALE, world.random.choice(factions))
@@ -286,22 +1381,23 @@ def grid_cells(count: int) -> tuple[int, int, list[tuple[int, int]]]:
     the start and the goal, which keeps all the others connected."""
     if count < 3:
         return count, 1, [(i, 0) for i in range(count)]
+    # Of all the sizes that fit, take the smallest area and then the squarest shape.
     width, height = min(((w, h) for h in range(2, count + 1) for w in range(h, 2 * h + 1) if w * h >= count),
                         key=lambda size: (size[0] * size[1], size[0] - size[1]))
+    # Closest to the diagonal first, so cutting the list short leaves the corners blank.
     cells = [(i, j) for i in range(width) for j in range(height)]
     cells.sort(key=lambda c: (abs(c[0] / (width - 1) - c[1] / (height - 1)), c))
     return width, height, cells[:count]
 
 
-def build_grid(world: SupComWorld, sc1: list[tuple[str, str]],
-               fa: list[tuple[str, str]]) -> list[list[tuple[str, str] | None]]:
+def build_grid(world: SupComWorld, sc1: list[Mission], fa: list[Mission]) -> Grid:
     """Places the missions as grid[column][row]; None = blank cell. The start is at (0,0), the goal in
     the far corner. Forged Alliance missions mostly end up near the goal."""
     width, height, free = grid_cells(len(sc1) + len(fa))
-    grid: list[list[tuple[str, str] | None]] = [[None] * height for _ in range(width)]
-    sc1, fa = list(sc1), list(fa)
+    grid: Grid = [[None] * height for _ in range(width)]
+    sc1, fa = list(sc1), list(fa)  # copies, because take() removes from them
 
-    def take(pool: list, tier: int) -> tuple[str, str]:
+    def take(pool: list[Mission], tier: int) -> Mission:
         """Removes and returns a random mission allowed in this tier. If there is none, the earliest
         (for the goal, the latest) of its campaign."""
         options = [p for p in pool if tier in LEVELS[p[0]][2]]
@@ -312,33 +1408,43 @@ def build_grid(world: SupComWorld, sc1: list[tuple[str, str]],
         pool.remove(pick)
         return pick
 
-    def place(cell: tuple[int, int], pick: tuple[str, str]) -> None:
+    def place(cell: tuple[int, int], pick: Mission) -> None:
+        """Puts a mission in a cell and marks that cell as used."""
         grid[cell[0]][cell[1]] = pick
         free.remove(cell)
 
     # Forged Alliance's goal is always its finale; tier 4 only allows that one.
     place((width - 1, height - 1), take(fa or sc1, 4))
+    # The start and the two missions next to it have to be easy ones.
     for cell, tier in (((0, 0), 1), ((0, 1), 2), ((1, 0), 2)):
         if cell in free:  # tiny grids have fewer cells
             place(cell, take(sc1 or fa, tier))
 
+    # Other Forged Alliance missions go to random cells; the closer to the goal, the likelier.
     longest = max(width + height - 2, 1)
     world.random.shuffle(fa)
     for pick in fa:
         weights = [((i + j) / longest) ** FA_CORNER_PULL for i, j in free]
         place(world.random.choices(free, weights)[0], pick)
+    # The remaining Supreme Commander 1 missions fill whatever is left.
     world.random.shuffle(sc1)
     for pick in sc1:
         place(free[0], pick)
     return grid
 
 
-def excluded_by_player(world: SupComWorld) -> set[tuple[str, str, str]]:
+def placed_missions(grid: Grid) -> list[tuple[int, Mission]]:
+    """(steps from the start, mission) for every cell of the grid that isn't blank."""
+    return [(i + j, mission) for i, column in enumerate(grid) for j, mission in enumerate(column) if mission]
+
+
+def excluded_by_player(world: SupComWorld) -> set[Objective]:
     """(level, faction, objective key) of the objectives in the player's exclude_locations. Naming any of
     an objective's drops excludes all of them, because players can't know how many there will be."""
     chosen = world.options.exclude_locations.value
     if not chosen:
         return set()
+    # Compare every location name that can exist with the ones the player listed.
     excluded, kept = set(), set()
     for level, (_, map_key, _) in LEVELS.items():
         for fac in FACTIONS:
@@ -373,44 +1479,50 @@ def count_drops(objectives: int, units: int) -> list[int]:
     return [max(1, each + (i < extra)) for i in range(objectives)]
 
 
-def makeEverything(world: SupComWorld) -> None:
-    """Builds one player's seed: mission grid, regions, locations, rules, item pool and goal.
-
-    Each mission is an entry region with one region per objective behind it. Completing a mission
-    (its WIN region) opens the missions next to it on the grid."""
-    grid = build_grid(world, *choose_levels(world))
-    width, height = len(grid), len(grid[0])
-    world.THE_GRID = [[level_label(*cell) if cell else "" for cell in column] for column in grid]
-
-    # Every objective that gives drops, earliest first: by distance from the start, then by phase.
+def collect_objectives(world: SupComWorld, grid: Grid) -> list[Objective]:
+    """Every objective of the placed missions that gives drops, earliest first: by distance from the
+    start, then by phase within the mission."""
     excluded = excluded_by_player(world)
-    placed = [(i + j, grid[i][j]) for i in range(width) for j in range(height) if grid[i][j]]
-    objectives = []
-    for distance, (level, fac) in placed:
+    found = []
+    for distance, (level, fac) in placed_missions(grid):
         map_key = LEVELS[level][1]
         for obj in MISSIONS[map_key]:
-            if is_location(map_key, obj["key"], fac) and (level, fac, obj["key"]) not in excluded:
+            objective = (level, fac, obj["key"])
+            if is_location(map_key, obj["key"], fac) and objective not in excluded:
+                # Phases look like "M2"; completing the mission comes after all of them.
                 phase = float("inf") if obj["key"] == "WIN" else float(obj["phase"][1:])
-                objectives.append((distance, phase, (level, fac, obj["key"])))
-    objectives.sort(key=lambda o: o[:2])
+                found.append((distance, phase, objective))
+    found.sort(key=lambda o: o[:2])
+    return [objective for _, _, objective in found]
 
-    units = choose_units(world, {fac for _, (_, fac) in placed})
-    filler_only = {o[2] for o in objectives if (LEVELS[o[2][0]][1], o[2][2]) in FILLER_ONLY_OBJECTIVES}
-    normal = [o[2] for o in objectives if o[2] not in filler_only]
+
+def plan_drops(objectives: list[Objective], filler_only: set[Objective],
+               units: list[str]) -> tuple[dict[Objective, int], int]:
+    """Decides how many drops each objective gives. Returns that, and how many of those drops have room
+    for a unit; the others can only be "Nothing"."""
+    normal = [o for o in objectives if o not in filler_only]
     # Filler-only objectives take one minor unit each. If there aren't enough, the rest give "Nothing".
     minor = sum(DEFAULT_ITEM_CLASSIFICATIONS[name] == ItemClassification.filler for name in units)
     spare = min(minor, len(filler_only))
     drops = dict(zip(normal, count_drops(len(normal), len(units) - spare))) | dict.fromkeys(filler_only, 1)
+    return drops, sum(drops.values()) - (len(filler_only) - spare)
 
-    entries: dict[tuple[str, str], Region] = {}
-    wins: dict[tuple[str, str], Region] = {}
-    for _, (level, fac) in placed:
+
+def create_regions(world: SupComWorld, grid: Grid, drops: dict[Objective, int],
+                   filler_only: set[Objective]) -> tuple[dict[Mission, Region], dict[Mission, Region]]:
+    """Creates the regions (places the player can reach) and their locations. Each mission is an entry
+    region with one region per objective behind it, which opens once the player has the units it needs.
+    Returns the entry region and the WIN region of every mission."""
+    entries: dict[Mission, Region] = {}
+    wins: dict[Mission, Region] = {}
+    for _, (level, fac) in placed_missions(grid):
         mission, map_key, _ = LEVELS[level]
         label = level_label(level, fac)
         entry = Region(label, world.player, world.multiworld)
         world.multiworld.regions.append(entry)
         entries[(level, fac)] = entry
         for index, (key, name) in enumerate(objective_names(map_key)):
+            # Objectives without drops still count towards index, because the location ids use it.
             if (level, fac, key) not in drops:
                 continue
             region = Region(f"{level}: {name} ({fac})", world.player, world.multiworld)
@@ -423,22 +1535,25 @@ def makeEverything(world: SupComWorld) -> None:
             entry.connect(region, f"{label} -> {key}", requirement_rule(requirement_groups(map_key, key, fac)))
             if key == "WIN":
                 wins[(level, fac)] = region
+    return entries, wins
 
-    # Finishing a level opens its grid neighbours.
+
+def connect_neighbours(grid: Grid, entries: dict[Mission, Region], wins: dict[Mission, Region]) -> None:
+    """Makes finishing a mission open the missions next to it on the grid."""
+    width, height = len(grid), len(grid[0])
     for i in range(width):
         for j in range(height):
             for ni, nj in ((i - 1, j), (i + 1, j), (i, j - 1), (i, j + 1)):
+                # Nothing has to lead back to the start, which is always open.
                 if (0 <= ni < width and 0 <= nj < height and (ni, nj) != (0, 0)
                         and grid[i][j] and grid[ni][nj]):
                     wins[grid[i][j]].connect(entries[grid[ni][nj]],
                                              f"{level_label(*grid[i][j])} -> {level_label(*grid[ni][nj])}")
 
-    world.origin_region_name = level_label(*grid[0][0])
 
-    # Item pool: every unit, then "Nothing" for the drops left over. Units that don't fit even with
-    # MAX_COPIES drops per objective are given at the start.
-    location_count = sum(drops.values())
-    room = location_count - (len(filler_only) - spare)
+def fill_item_pool(world: SupComWorld, units: list[str], location_count: int, room: int) -> None:
+    """Adds one item per location to the pool: every unit, then "Nothing" for the drops left over. Units
+    that don't fit in room, even with MAX_COPIES drops per objective, are given at the start."""
     world.random.shuffle(units)
     # Minor units first, so they stay in the pool: the filler-only objectives need them.
     units.sort(key=lambda name: DEFAULT_ITEM_CLASSIFICATIONS[name] != ItemClassification.filler)
@@ -448,9 +1563,30 @@ def makeEverything(world: SupComWorld) -> None:
     pool += ["Nothing"] * (location_count - len(pool))
     world.multiworld.itempool += [world.create_item(name) for name in pool]
 
+
+def makeEverything(world: SupComWorld) -> None:
+    """Builds one player's seed: mission grid, regions, locations, rules, item pool and goal.
+    The steps draw from world.random, so changing their order changes what a seed number generates."""
+    # Pick the missions and lay them out. The client draws the same grid from THE_GRID.
+    grid = build_grid(world, *choose_levels(world))
+    world.THE_GRID = [[level_label(*cell) if cell else "" for cell in column] for column in grid]
+
+    # Work out what there is to give, and how many drops each objective needs to fit it all.
+    objectives = collect_objectives(world, grid)
+    filler_only = {o for o in objectives if (LEVELS[o[0]][1], o[2]) in FILLER_ONLY_OBJECTIVES}
+    units = choose_units(world, {fac for _, (_, fac) in placed_missions(grid)})
+    drops, room = plan_drops(objectives, filler_only, units)
+
+    # Build the map the generator checks for reachability, starting in the top-left mission.
+    entries, wins = create_regions(world, grid, drops, filler_only)
+    connect_neighbours(grid, entries, wins)
+    world.origin_region_name = level_label(*grid[0][0])
+
+    fill_item_pool(world, units, sum(drops.values()), room)
+
     # Goal: complete the mission in the bottom-right corner.
-    final = wins[grid[width - 1][height - 1]]
-    final.add_event("Final Boss Defeated", "Victory", location_type=SupComLocation, item_type=SupComItem)
+    wins[grid[-1][-1]].add_event("Final Boss Defeated", "Victory", location_type=SupComLocation,
+                                 item_type=SupComItem)
     world.set_completion_rule(Has("Victory"))
 
 

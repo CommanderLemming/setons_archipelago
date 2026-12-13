@@ -18,9 +18,14 @@ REPO = Path(__file__).resolve().parent.parent
 MISSIONS = ([f"SCCA_Coop_{c}0{n}" for c in "REA" for n in range(1, 7)]
             + [f"X1CA_Coop_00{n}" for n in range(1, 7)])
 
+# Objectives are stored under keys like M1P2: mission phase 1, primary objective 2. The letter is the kind:
+# P primary, S secondary, B bonus, H hidden.
 KEY = r"M(\d+)([PSBH])(\d+)\w*"
+# An objective being created: ScenarioInfo.M1P2 = Objectives.Build(
 OBJ_RE = re.compile(rf"ScenarioInfo\.({KEY})\s*=\s*Objectives\.(\w+)\s*\(")
+# A key at the start of a name, and the faction after it if only that faction gets the objective.
 KEY_RE = re.compile(r"^(M\d+[PSBH]\d+)(UEF|Cybran|Aeon)?")
+# Any mention of an objective, to notice ones that OBJ_RE missed.
 REF_RE = re.compile(r"ScenarioInfo\.(M\d+[PSBH]\d+\w*)")
 
 # Objectives only one faction gets that don't say so in their name.
@@ -49,17 +54,21 @@ def norm_key(key):
 
 
 def strip_loc(s):
+    """Removes the translation tag the game puts in front of a text: "<LOC X_1>Build" -> "Build"."""
     return re.sub(r"^<LOC [^>]*>", "", s).strip()
 
 
 def strip_comments(text):
     """Blanks out Lua comments, but not a "--" inside a string."""
+    # Match comments and strings alike, so that a string is stepped over as a whole.
     token = re.compile(r"""--\[\[.*?\]\]|--[^\n]*|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*\"""", re.S)
     return token.sub(lambda m: "" if m.group().startswith("--") else m.group(), text)
 
 
 def call_args(text, start):
     """Split the top-level arguments of the call whose '(' is at text[start-1]."""
+    # Walk through the text one character at a time. depth counts open brackets, and quote is the quote
+    # mark of the string we are in, if any; only commas at depth 1 outside strings separate arguments.
     depth, args, cur, i, quote = 1, [], [], start, None
     while i < len(text) and depth:
         c = text[i]
@@ -92,6 +101,7 @@ def call_args(text, start):
 
 
 def load_strings(map_dir):
+    """Reads a map's texts (NAME = 'text' lines in its _strings.lua file) into a dict."""
     files = [p for p in map_dir.iterdir() if p.name.lower().endswith("_strings.lua")]
     strings = {}
     for f in files:
@@ -101,6 +111,7 @@ def load_strings(map_dir):
 
 
 def find_map_dir(maps, mission):
+    """Folder of the newest version of a mission, e.g. SCCA_Coop_R01.v0020."""
     dirs = sorted(d for d in maps.iterdir() if d.is_dir() and d.name.lower().startswith(mission.lower() + ".v"))
     if not dirs:
         raise SystemExit(f"{mission} not found in {maps}: open it once in the FAF co-op lobby so FAF downloads it")
@@ -108,6 +119,8 @@ def find_map_dir(maps, mission):
 
 
 def extract_mission(map_dir, mission):
+    """Reads one mission's script and returns its entry for missions.json: every objective it creates,
+    in the order the location ids rely on, followed by "Mission Complete"."""
     script = next(p for p in map_dir.iterdir() if p.name.lower() == f"{mission.lower()}_script.lua")
     text = strip_comments(script.read_text(encoding="latin-1"))
     strings = load_strings(map_dir)
@@ -117,10 +130,12 @@ def extract_mission(map_dir, mission):
         if key in seen:  # same objective created on alternative code paths
             continue
         seen.add(key)
+        # The call is Objectives.<Type>(kind, 'incomplete', title, ...).
         args = call_args(text, m.end())
         kind = args[0].strip("'\"") if args else "primary"
         if m.group(3) == "H":
             kind = "hidden"
+        # The title is a text of its own or a name from the strings file. Drop its %s and %d placeholders.
         title_expr = args[2] if len(args) > 2 else ""
         tm = re.match(r"(?:LOCF\(\s*)?OpStrings\.(\w+)", title_expr)
         title = strings.get(tm.group(1), tm.group(1)) if tm else strip_loc(title_expr.strip("'\""))
@@ -143,6 +158,7 @@ def extract_mission(map_dir, mission):
     return {"map": mission.lower(), "version": map_dir.name.split(".v")[-1], "objectives": objectives}
 
 
+# The rest of this file works out which units of different factions are equivalent.
 FACTIONS = ("uef", "cybran", "aeon", "sera")
 # Id prefix -> (faction, family). Families: u = the original game, x = Forged Alliance, d = patch units,
 # z = support factories. Seraphim only exists from Forged Alliance on.
@@ -181,6 +197,7 @@ OVERRIDES = {
 
 
 def unit_ids(faf):
+    """Every unit id in FAF's unit archive, which is a zip with one blueprint (.bp) file per unit."""
     ids = set()
     with zipfile.ZipFile(faf / "gamedata" / "units.nx2") as z:
         for n in z.namelist():
@@ -202,6 +219,7 @@ def faction_map(ids):
         own, family = PREFIXES[prefix]
         if own == "sera":
             continue
+        # Equivalent units mostly share their number: uel0101 and url0101 are both T1 land scouts.
         row = {}
         for fac in FACTIONS:
             if fac == own:
@@ -219,6 +237,7 @@ def faction_map(ids):
 
 
 def write_factionmap(fmap, path):
+    """Writes the result of faction_map() as the Lua table the mod imports."""
     lines = [
         "-- GENERATED by tools/extract_faf_data.py from FAF units.nx2. Do not edit by hand.",
         "-- Blueprint id -> equivalent id for each other faction (missing = keep the unit).",
@@ -232,6 +251,7 @@ def write_factionmap(fmap, path):
 
 
 def main():
+    """Reads the FAF install and writes both files."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--maps", default=str(Path.home() / "Game Test" / "maps"))
     ap.add_argument("--faf", default="C:/ProgramData/FAForever")
