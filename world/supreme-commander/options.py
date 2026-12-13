@@ -31,6 +31,7 @@ class Difficulty(Range):
 class Sc1Campaigns(OptionList):
     """
     Campaigns the Supreme Commander 1 missions are picked from. Each has 6 missions.
+    If sc1_play_as is canon_faction, campaigns of factions that aren't in your "faction" list are left out.
     Available options: cybran, uef, aeon
     """
     display_name = "Supreme Commander 1 campaigns"
@@ -71,8 +72,9 @@ class FaMissions(Range):
 class Faction(OptionList):
     """
     Factions to play as.
-    If sc1_play_as is canon_faction, Supreme Commander 1 missions ignore this, except that sera adds
-    extra missions (see seraphim_missions).
+    If sc1_play_as is canon_faction, this also limits the Supreme Commander 1 missions to the campaigns of
+    these factions: only uef gives only UEF campaign missions. sera has no campaign, so it adds extra
+    missions instead (see seraphim_missions).
     Available options: uef, cybran, aeon, sera
     """
     display_name = "Faction"
@@ -85,15 +87,18 @@ class Faction(OptionList):
 class Sc1PlayAs(Choice):
     """
     Which faction you play as in Supreme Commander 1 missions.
-    Canon Faction: each mission once, as its original faction (UEF in the UEF campaign)
-    One Random Faction: each mission once, as a random faction from your "faction" list
+    Canon Faction: each mission once, as its original faction (UEF in the UEF campaign). Only missions of
+    the factions in your "faction" list are used
+    Random Faction Per Mission: each mission once. Every mission rolls its own faction from your "faction" list,
+    so one seed can mix several factions
     Random Combos: a random mix of missions and factions. A mission can come back as another faction, or not show up
     Every Faction: each mission once for every faction in your "faction" list, so 3 missions and 2 factions gives 6
     """
     display_name = "Supreme Commander 1: play as"
 
     option_canon_faction = 0
-    option_one_random_faction = 1
+    option_random_faction_per_mission = 1
+    alias_one_random_faction = 1  # old name, so older YAMLs keep working
     option_random_combos = 2
     option_every_faction = 3
 
@@ -103,17 +108,19 @@ class Sc1PlayAs(Choice):
 class FaPlayAs(Choice):
     """
     Which faction you play as in Forged Alliance missions.
-    One Random Faction: each mission once, as a random faction from your "faction" list
+    Random Faction Per Mission: each mission once. Every mission rolls its own faction from your "faction" list,
+    so one seed can mix several factions
     Random Combos: a random mix of missions and factions. A mission can come back as another faction, or not show up
     Every Faction: each mission once for every faction in your "faction" list, so 3 missions and 2 factions gives 6
     """
     display_name = "Forged Alliance: play as"
 
-    option_one_random_faction = 1
+    option_random_faction_per_mission = 1
+    alias_one_random_faction = 1  # old name, so older YAMLs keep working
     option_random_combos = 2
     option_every_faction = 3
 
-    default = option_one_random_faction
+    default = option_random_faction_per_mission
 
 
 class SeraphimMissions(Choice):
@@ -193,8 +200,8 @@ option_presets = {
         "sc1_missions": 3,
         "fa_missions": 3,
         "faction": ["uef"],
-        "sc1_play_as": "one_random_faction",
-        "fa_play_as": "one_random_faction",
+        "sc1_play_as": "random_faction_per_mission",
+        "fa_play_as": "random_faction_per_mission",
     },
     "cybran campaign": {
         "sc1_campaigns": ["cybran"],

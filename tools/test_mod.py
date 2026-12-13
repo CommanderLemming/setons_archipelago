@@ -375,11 +375,36 @@ def start_mission(state):
 
 
 def test_start_messages():
-    assert start_mission(with_received(["'A'", "'B'"])) == ["Archipelago active: playing as Aeon, 2 unlocks received"]
+    active = start_mission(with_received(["'A'", "'B'"]))
+    assert active[0] == "Archipelago active: playing as Aeon, 2 unlocks received for all factions", active
+    assert len(active) == 6, active
     none = start_mission(None)
     assert none[0] == "Archipelago inactive" and "no state from the client" in none[1], none
     other = start_mission((STATE % 1).replace("scca_coop_r01", "scca_coop_r02"))
     assert other[0] == "Archipelago inactive" and "scca_coop_r02" in other[1], other
+
+
+def test_unlock_summary():
+    units = {"uel0101": "UEF LAND TECH1", "uel0202": "UEF LAND TECH2", "uel0203": "UEF LAND TECH2",
+             "uel0401": "UEF LAND EXPERIMENTAL", "url0101": "CYBRAN LAND TECH1", "uea0102": "UEF AIR TECH1",
+             "ues0305": "UEF NAVAL TECH3", "xeb2402": "UEF AIR STRUCTURE EXPERIMENTAL",
+             "xsb3202": "SERAPHIM NAVAL TECH2"}
+
+    def summary(faction):
+        ids = ", ".join(f"'{u.upper()}'" for u in [*units, "nosuchunit"])
+        lua = fresh((STATE % faction).replace("'uaa0102'", ids).replace("Seq = 1", "Seq = 1, AcuUpgrades = 2, SacuUpgrades = 1"))
+        for unit, cats in units.items():
+            lua.globals().__blueprints[unit] = lua.table(CategoriesHash=lua.table_from({c: True for c in cats.split()}))
+        state = lua.eval("import('/mods/supcomap/lua/ap/core.lua')").GetState()
+        return list(lua.eval("import('/mods/supcomap/lua/ap/messages.lua')").UnlockSummary(state).values())
+
+    assert summary(0) == ["Unlocked land units: T1: 1, T2: 2, T3: 0, T4: 1",
+                          "Unlocked navy units: T1: 0, T2: 0, T3: 1",
+                          "Unlocked air units: T1: 1, T2: 0, T3: 0",
+                          "Unlocked structures: T1: 0, T2: 0, T3: 0, T4: 1",
+                          "Unlocked upgrades: ACU: 2, SACU: 1"], summary(0)
+    assert summary(3)[1:4:2] == ["Unlocked navy units: T1: 0, T2: 0, T3: 0",
+                                 "Unlocked structures: T1: 0, T2: 1, T3: 0"], summary(3)
 
 
 def test_mod_info():

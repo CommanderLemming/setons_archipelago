@@ -224,6 +224,9 @@ namespace SupComClient
             }
             body.AppendLine("    },");
             body.AppendLine("    Unlocks = " + (Unlocked_Units.Count + Unlocked_Upgrades.Count) + ",");
+            // For the summary at mission start. Upgrade names start like "UEF ACU " or "Seraphim SACU ".
+            body.AppendLine("    AcuUpgrades = " + Unlocked_Upgrades.Count(u => u.StartsWith(facName) && u.Contains(" ACU ")) + ",");
+            body.AppendLine("    SacuUpgrades = " + Unlocked_Upgrades.Count(u => u.StartsWith(facName) && u.Contains(" SACU ")) + ",");
             Feed.AppendTo(body);
 
             string bodyText = body.ToString();

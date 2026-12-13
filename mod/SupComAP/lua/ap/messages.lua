@@ -36,12 +36,61 @@ function ShowWhenReady(lines, color)
     end)
 end
 
+-- Blueprint category of each faction's units.
+local FACTION_CATEGORIES = { uef = 'UEF', cybran = 'CYBRAN', aeon = 'AEON', sera = 'SERAPHIM' }
+-- Third letter of a blueprint id -> what the unit is. Categories don't tell structures apart as well:
+-- the Seraphim T2 sonar (xsb3202) is only NAVAL, and the Novax Center (xeb2402) is also AIR.
+local UNIT_KINDS = {
+    { Letter = 'l', Name = 'land units' },
+    { Letter = 's', Name = 'navy units' },
+    { Letter = 'a', Name = 'air units' },
+    { Letter = 'b', Name = 'structures' },
+}
+local TIERS = { 'TECH1', 'TECH2', 'TECH3', 'EXPERIMENTAL' }
+
+--- One line per kind of unit with what is unlocked for the faction being played, and one for upgrades.
+--- Units everyone can always build (basic_unlocks.lua) aren't counted.
+function UnlockSummary(state)
+    local faction = FACTION_CATEGORIES[AP.FactionKey()]
+    local counts = {}
+    for _, kind in ipairs(UNIT_KINDS) do
+        counts[kind.Letter] = { 0, 0, 0, 0 }
+    end
+    for _, id in ipairs(state.Units or {}) do
+        id = string.lower(id)
+        local bp = __blueprints[id]
+        local cats = bp and bp.CategoriesHash
+        local byTier = counts[string.sub(id, 3, 3)]
+        if cats and byTier and cats[faction] then
+            for tier, category in ipairs(TIERS) do
+                if cats[category] then
+                    byTier[tier] = byTier[tier] + 1
+                    break
+                end
+            end
+        end
+    end
+
+    local lines = {}
+    for _, kind in ipairs(UNIT_KINDS) do
+        local n = counts[kind.Letter]
+        local line = 'Unlocked ' .. kind.Name .. ': T1: ' .. n[1] .. ', T2: ' .. n[2] .. ', T3: ' .. n[3]
+        if n[4] > 0 then
+            line = line .. ', T4: ' .. n[4]
+        end
+        table.insert(lines, line)
+    end
+    table.insert(lines, 'Unlocked upgrades: ACU: ' .. (state.AcuUpgrades or 0) .. ', SACU: ' .. (state.SacuUpgrades or 0))
+    return lines
+end
+
 function AnnounceActive()
-    local count = AP.GetState().Unlocks or 0
-    ShowWhenReady({
-        'Archipelago active: playing as ' .. FACTION_NAMES[AP.FactionKey()] .. ', '
-            .. count .. (count == 1 and ' unlock' or ' unlocks') .. ' received',
-    }, GREEN)
+    local state = AP.GetState()
+    local count = state.Unlocks or 0
+    local lines = UnlockSummary(state)
+    table.insert(lines, 1, 'Archipelago active: playing as ' .. FACTION_NAMES[AP.FactionKey()] .. ', '
+        .. count .. (count == 1 and ' unlock' or ' unlocks') .. ' received for all factions')
+    ShowWhenReady(lines, GREEN)
 end
 
 function AnnounceInactive(reason)

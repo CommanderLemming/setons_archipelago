@@ -244,11 +244,17 @@ def choose_levels(world: SupComWorld) -> tuple[list[tuple[str, str]], list[tuple
     sc1: list[tuple[str, str]] = []
     if sc1_count:
         pool = missions_of(campaigns)
+        if options.sc1_play_as == Sc1PlayAs.option_canon_faction:
+            # Only the campaigns of the factions picked.
+            pool = [(level, own) for level, own in pool if own in factions]
+            if not pool and "Sera" not in factions:
+                raise OptionError(f"Supreme Commander ({world.player_name}): with sc1_play_as canon_faction, "
+                                  "sc1_campaigns needs the campaign of at least one faction in your faction list.")
         if options.sc1_play_as == Sc1PlayAs.option_random_combos:
             sc1 = spread_by_difficulty(world, [(level, fac) for level, _ in pool for fac in factions], sc1_count)
         else:
             sc1 = spread_by_difficulty(world, pool, sc1_count)
-            if options.sc1_play_as == Sc1PlayAs.option_one_random_faction:
+            if options.sc1_play_as == Sc1PlayAs.option_random_faction_per_mission:
                 sc1 = [(level, world.random.choice(factions)) for level, _ in sc1]
             elif options.sc1_play_as == Sc1PlayAs.option_every_faction:
                 sc1 = [(level, fac) for level, _ in sc1 for fac in factions]

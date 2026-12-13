@@ -38,6 +38,8 @@ NOTE: I did yoink an archipelago logo to use as the mod icon, that has a slightl
   - Restricts your army to the units you've received from the multiworld.
   - Swaps your commander and starting units to the faction the seed picked for the mission
     (FAF defaults to the mission's normal faction).
+  - Shows what you have unlocked for the mission's faction when it starts (land, navy, air and
+    structures by tier, plus ACU/SACU upgrades).
   - Writes `APLOG-...` lines to the game log when objectives and missions are completed.
   - Displays feed of items exchanged between players
     - Green = stuff sent to you
@@ -58,9 +60,36 @@ NOTE: I did yoink an archipelago logo to use as the mod icon, that has a slightl
   - `test_mod.py` runs offline tests of the mod. Needs `pip install lupa`.
 
 ## Installing and Getting Started
-### TODO
-2. Set a path to your maps & mods folder. If blank, we'll default to whatever path is defined in `C:\ProgramData\FAForever\fa_path.lua`
-  - i.e. if you have FAF installed in a drive besides C:/, you NEED to configure this.
+### General setup
+- Install Supreme Commander Forged Alliance and FAF
+- Double-check that playing a quick game or doing one of the campaigns normally doesn't explode (without the mod)
+
+### Setup for the world and options generation
+- Open Archipelago, and click the "Browse Files" activity
+- Add the supreme_commander.apworld file to your /custom_worlds folder
+
+### Generating options
+- Go to Options Creator in archipelago to make your own yaml, or feel free to tweak my example from the repo
+- Supcom 1 missions are generally WAY easier than the FA missions, so they are weighted to stay towards the start of the map so you can get the ball rolling
+- You can pick the number of SupCom 1 and FA missions, this is also partially determined by your faction selection
+  - There is a hard rule here that a mission/faction combo should only show up once to avoid duplicate grid entries
+- Pick your factions to play as (this also impacts the number of items)
+- Supeme Commander 1: play as sets if you're going to: 
+  - play as the canon faction in each mission, and limit the pool of missions to the factions selected
+  - play as a random faction per mission (each mission only appears once in the grid, with the exception of seraphim missions)
+  - play with random combos (any mission + any valid faction can be used to fill a grid space, so duplicate of the same mission with a different faction is allowed)
+  - Every faction per each mission generated (E.g. if you got Liberation and selected this with 4 factions, you'd need to play it 4 times)
+- Forged Alliance: play as has the same options minus the canon faction option since there is none.
+- Seraphim don't have a supcom 1 campaign, so for canon missions it'll pick a random campaign to run through. You can choose which campaign it'll pick for seraphim.
+- See CommanderLemming_supcom.yaml in the repo for an example yaml (note that the options creator will use bullet points, and those work too when generating worlds)
+
+### Setup for this mod/client
+1. Open the SupComClient executable in the folder to launch the client
+2. Set a path to your maps & mods folder (on the Settings tab). If blank, we'll default to whatever path is defined in `C:\ProgramData\FAForever\fa_path.lua`
+    - i.e. if you have FAF installed in a drive besides C:/, you *NEED* to configure this.
+    - FAF has a button in the top left -> go to settings -> Forged Alliance Forever -> Maps and Mods Location (this will be the directory you need to type in)
+3. Set up your world, then enter the server/port/slot name/password and hit connect. This will throw the mod into your FAF mods folder based on the path in step 2.
+4. Click the upper-left mission in the "launcher" tab, and follow the steps on the FAF client to host/start a mission!
 
 ## Playing
 1. Generate a seed with the apworld, then connect the client.
@@ -69,18 +98,48 @@ NOTE: I did yoink an archipelago logo to use as the mod icon, that has a slightl
 3. In the FAF client's co-op section, choose the campaign (e.g. **Vanilla Cybran campaign**), then the mission
    (e.g. **Liberation - V20**). Host it alone, with a password so nobody joins.
 4. In the lobby, open **Mods** and enable **SupComAP (Archipelago)**.
- - You may want to also set other UI mods, or set the speed to adjustable for QOL
+    - You may want to also set other UI mods, or set the speed to adjustable for QOL
 5. Set your faction to match the mission, then launch. Leave the client open while you play.
 
 The client keeps updating unlocks while you play. Finishing a mission unlocks its neighbours on
 the grid. Beating the bottom-right mission completes the goal!
 
+## Items and locations (Currently)
+### Items
+Currently this is all units + "Nothing" if you have an excess of objectives (more details below)
+
+### Locations
+This is all primary/secondary/bonus objectives. With a few exceptions:
+These do not drop anything since they were flagged as wonky - I still need to make sure they are doable by manually testing, so I may cycle these back in.
+- Joust: "Assist the CZAR" - only given if the enemy commander dies first
+- Shining Star: "Retaliation" - needs several nukes fired
+- Beginnings: "Experimental Master" - needs experimentals only Aeon has
+
+These objectives only give filler items:
+- Unlock: "Hex5 Killed" - hidden; means killing your ally (alternate ending)
+- Entity: "Flying Fortress" - build 40 to 80 strategic bombers
+- Shining Star: "Indirect Fire" - build 70 to 100 mobile artillery
+- Snow Blind: "Defeat All Aeon Patrols" - to be tested in game
+- Black Day: "Secure the Channel" - to be tested: not given if the submarines are already dead
+- Artifact: "Defeat the Aeon Commander"
+- Defrag: "Hidden Research Base Found"
+- Unlock: "Infect UEF Air Staging Facility" 
+
+### How they interact in generation
+We will calculate the number of objectives that the campaign will have, and the number of unlocks that you'll need for all units.
+- If units \> locations, some locations will have more drops, prioritizing early missions
+- If locations \> units, we're just generating a "Nothing" filler item for each location above the unit count. This is to be replaced with future stuff.
+
+### Anti-softlock items
+By default, the options will try to hand you a starting inventory of a t1 bomber, a t1 sub, a t1 tank, and a t1 cruiser. 
+This is because the first mission of all campaigns has a hard requirement to build 3-5 of these units to progress. If you remove them from the starting inventory, archipelago *might* give you them early since I marked them required in the right places, but it might also give them to another world and leave you stuck sitting for a while on your first mission.
+
 ## Features on my radar (in rough order)
 1. Rework the original code to use a mod, and remove all copyrighted content. Test with the Cybran campaign on multiple factions. <- we are here
 2. Nicer display of console events in-game and polish for an initial release back to discord
-- Update the options editor since it is WONKY in the archipelago client
-- More accessibility work/readability on the client, potentially merge the console + map to one tab, or make the grid have (locked), (complete), (available) labels on them for colorblind users
-- ^Code readability pass and a release here - ideally make the repo public and share for more people to test and break
+    - Update the options editor since it is WONKY in the archipelago client
+    - More accessibility work/readability on the client, potentially merge the console + map to one tab, or make the grid have (locked), (complete), (available) labels on them for colorblind users
+    - ^Code readability pass and a release here - ideally make the repo public and share for more people to test and break
 3. Support for all SupCom 1 missions on the FAF client and FA missions, do another functional test <- we are here
 4. Unlockable unit cap
 5. Buffs to units/economy (and maybe debuff traps)
