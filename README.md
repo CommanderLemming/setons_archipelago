@@ -69,6 +69,7 @@ NOTE: I did yoink an archipelago logo to use as the mod icon, that has a slightl
 ### Setup for the world and options generation
 - Open Archipelago, and click the "Browse Files" activity
 - Add the supreme_commander.apworld file to your /custom_worlds folder
+- Restart Archipelago to guarantee it uses the file
 
 ### Generating options
 - Go to Options Creator in archipelago to make your own yaml, or feel free to tweak my example from the repo
