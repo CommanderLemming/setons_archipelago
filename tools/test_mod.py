@@ -195,7 +195,7 @@ def test_uef_mission_swaps_starting_units():
 
 
 def test_forged_alliance():
-    for faction, commander, told in ((0, "uel0001", "uef"), (2, "ual0001", "aeon"), (3, "xsl0001", "cybran")):
+    for faction, commander, told in ((0, "uel0001", "uef"), (2, "ual0001", "aeon"), (3, "xsl0001", "aeon")):
         lua = on_map("x1ca_coop_005", faction)
         lua.execute("""Scenario = { Armies = { Player1 = { Units = { Units = {
             UEFPlayer = { type = 'uel0001' }, CybranPlayer = { type = 'url0001' }, AeonPlayer = { type = 'ual0001' },

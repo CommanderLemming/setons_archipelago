@@ -1498,7 +1498,8 @@
           "kind": "secondary",
           "title": "Destroy Order Defenses",
           "factions": [
-            "Aeon"
+            "Aeon",
+            "Sera"
           ]
         },
         {
@@ -1519,8 +1520,7 @@
           "kind": "secondary",
           "title": "Plant the Virus",
           "factions": [
-            "Cybran",
-            "Sera"
+            "Cybran"
           ]
         },
         {
@@ -1553,7 +1553,8 @@
           "kind": "secondary",
           "title": "Escort the Loyalists to Safety",
           "factions": [
-            "Aeon"
+            "Aeon",
+            "Sera"
           ]
         },
         {
@@ -1604,8 +1605,7 @@
           "kind": "secondary",
           "title": "Recover Dostya's ACU",
           "factions": [
-            "Cybran",
-            "Sera"
+            "Cybran"
           ]
         },
         {
@@ -1614,7 +1614,8 @@
           "kind": "secondary",
           "title": "Capture Seraphim Radar",
           "factions": [
-            "Aeon"
+            "Aeon",
+            "Sera"
           ]
         },
         {
@@ -1677,7 +1678,8 @@
           "kind": "secondary",
           "title": "Capture Science Building",
           "factions": [
-            "Aeon"
+            "Aeon",
+            "Sera"
           ]
         },
         {

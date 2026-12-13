@@ -49,12 +49,12 @@ do
 
     -- Forged Alliance scripts spawn the commander and pick dialogue and objectives by faction. Give them
     -- the multiworld's faction, whatever the lobby says. They have no Seraphim player (no commander would
-    -- spawn), so they are told it is Cybran; the commander itself is swapped in the save data.
+    -- spawn), so they are told it is Aeon; the commander itself is swapped in the save data.
     local APBaseGetLeaderAndLocalFactions = GetLeaderAndLocalFactions
     function GetLeaderAndLocalFactions()
         if AP.Active() and AP.IsForgedAlliance() then
             local faction = AP.FactionKey()
-            if faction == 'sera' then faction = 'cybran' end
+            if faction == 'sera' then faction = 'aeon' end
             ScenarioInfo.LeaderFaction = faction
             ScenarioInfo.LocalFaction = faction
             return faction, faction

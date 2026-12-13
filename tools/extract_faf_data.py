@@ -129,8 +129,8 @@ def extract_mission(map_dir, mission):
         objective = {"key": key, "phase": PHASES.get((mission, phase), phase), "kind": kind, "title": title}
         only = KEY_RE.match(key).group(2) or FACTION_ONLY.get((mission, key))
         if only:
-            # The scripts have no Seraphim player; the mod tells them it is Cybran.
-            objective["factions"] = ["Cybran", "Sera"] if only == "Cybran" else [only]
+            # The scripts have no Seraphim player; the mod tells them it is Aeon.
+            objective["factions"] = ["Aeon", "Sera"] if only == "Aeon" else [only]
         objectives.append(objective)
     # Catch objectives OBJ_RE can't parse.
     for key in sorted({norm_key(k) for k in REF_RE.findall(text)} - seen):

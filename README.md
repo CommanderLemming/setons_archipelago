@@ -80,7 +80,8 @@ NOTE: I did yoink an archipelago logo to use as the mod icon, that has a slightl
   - play with random combos (any mission + any valid faction can be used to fill a grid space, so duplicate of the same mission with a different faction is allowed)
   - Every faction per each mission generated (E.g. if you got Liberation and selected this with 4 factions, you'd need to play it 4 times)
 - Forged Alliance: play as has the same options minus the canon faction option since there is none.
-- Seraphim don't have a supcom 1 campaign, so for canon missions it'll pick a random campaign to run through. You can choose which campaign it'll pick for seraphim.
+- Seraphim don't have a supcom 1 campaign, so for canon missions it'll pick a random 6 campaign missions to run through. You can choose which campaign it'll pick for seraphim if you want a specific set of 6 missions.
+- Seraphim also don't normally appear as options for the FAF campaign, so they are treated like Aeon commanders
 - See CommanderLemming_supcom.yaml in the repo for an example yaml (note that the options creator will use bullet points, and those work too when generating worlds)
 
 ### Setup for this mod/client
@@ -102,7 +103,7 @@ NOTE: I did yoink an archipelago logo to use as the mod icon, that has a slightl
 5. Set your faction to match the mission, then launch. Leave the client open while you play.
 
 The client keeps updating unlocks while you play. Finishing a mission unlocks its neighbours on
-the grid. Beating the bottom-right mission completes the goal!
+the grid. Beating the bottom-right mission completes the goal.
 
 ## Items and locations (Currently)
 ### Items
