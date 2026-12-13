@@ -18,14 +18,14 @@ NOTE: I did yoink an archipelago logo to use as the mod icon, that has a slightl
   
 ## Development Process, and AI Disclaimer
 - I chose to use AI to do this project because I know very little about .NET apps and LUA scripting. I've done software development for work, but it has been a mix of other languages/functionality. I've learned from this project that modding is a different beast. If I went back and did this project manually, it would've likely been a couple months of trial/error + documentation reading to develop skills in modding a fairly old game. The main issue here would've been the time investment in skills that I likely will not use again.
-- I am aware that's a dealbreaker for a lot of people - My first 1-2 commits on this repo are human-made, and aimed to move from .NET 8 to .NET 10 since it was the most recent version of .NET that works with Archipelago network-wise. The early commits also fixed a few bugs with the original code, such as:
+- I am aware that's a dealbreaker for a lot of people. I'd recommend starting from Qsfff's repo if you want to redo this project with human-only code. I used to have a few commits with manual code changes but that had to remake the repo since i committed a bunch of garbage/had email in the commits. The main changes to get Qsfff's code working were:
   - Loyalist had a leading space character in the data file
   - The client hard-coded Qsfff's directories into the .NET code, so the user-entered file paths were ignored
   - ^If you want to pick up from human-only code and do this project differently, this would be where to do it.
 - I prompt with a target of a small piece of functionality in plan mode, read through it and double-check everything + add/remove stuff as necessary from the plan, let it run, then spot-check the code myself. Once a piece of functionality is done, wipe context. I'm aiming to do a bigger code readability pass since some of the loops get a little gross. Commits are all human after this review, which is why the commit documentation is pretty horrible (sorry about that).
 - Once a decent enough grouping of new features/functionality exists, I try to play through a quick test run and look for issues
 - I'm also aiming to keep the markdown files as 90%+ human written to inspire a bit more confidence that I didn't just fling AI at the problem and hope for the best.
-- Classifying units has been a manual process - I just had AI throw me together `tools/logic_editor.py`, and then I went and classified things myself. Most of the bread-and-butter units are in a progression + useful classification, with some arbitrary unlock spot. The rest are useful, and late game artillery/niche units/T1 radar + sonar/nukes.
+- Classifying units has been a manual process - I just had AI throw me together `tools/logic_editor.py`, and then I went and classified things myself. Most of the bread-and-butter units are in a progression + useful classification, with some arbitrary unlock spot like needing t2 econ around mission 2-3. The rest are useful, and late game artillery/niche units/T1 radar + sonar/nukes are marked filler.
 
 ## Credit
 - Based on original code by **Qsfff**: the apworld, client, and the unlock and objective design. See their repo [here](https://github.com/Qsfff/Supreme-Commander-APworld)
