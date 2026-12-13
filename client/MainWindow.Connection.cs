@@ -66,6 +66,7 @@ namespace SupComClient
                 Feed.Clear();
             }
             SeedTag = newSeedTag;
+            setUpSession = session;
 
             // Rebuild the mission grid from the seed's settings.
             ClearGrid();
@@ -102,7 +103,6 @@ namespace SupComClient
                 CurrentLevel = null;
                 ShowMissionMessage("Pick a mission", "Click a bright mission on the grid to get it ready. The steps to launch it in FAF will show up here.");
             }
-            slowTimer.Start();
             return true;
         }
 

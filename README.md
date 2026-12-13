@@ -49,7 +49,8 @@ NOTE: I did yoink an archipelago logo to use as the mod icon, that has a slightl
 - **`client/`: C# client.** Talks to the Archipelago server and tracks progress.
   - Installs the mod into FAF's mods folder when you initially connect, if you don't have it. <!-- TODO: maybe remove this and just let people do it? -->
   - Writes `mods/SupComAP/ap_state.lua` (mission, faction, difficulty, unlocks) for the mod to read.
-  - Reads the mod's log lines and sends the location checks.
+  - Reads the mod's log lines and sends the location checks. Ones the server hasn't accepted yet are kept in
+    `PendingChecks.json`, next to the client, since FAF only keeps the 10 newest game logs.
 - **`world/supreme-commander/`: the apworld.** Each FAF co-op objective (`M1P1`, `M2S1`, ...) plus
   "Mission Complete" is a location (`missions.json`). Unit requirements per objective are in
   `requirements.json`.

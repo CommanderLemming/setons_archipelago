@@ -7,6 +7,8 @@ using Archipelago.MultiClient.Net.Helpers;
 using Archipelago.MultiClient.Net.MessageLog.Messages;
 using Archipelago.MultiClient.Net.Packets;
 using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Net;
 using System.Net.Sockets;
 using System.Threading.Tasks;
@@ -26,9 +28,13 @@ namespace SupComClient
         /// <summary>Everything needed to log in again after a lost connection.</summary>
         record Login(Uri Server, string Slot, string? Password);
 
+        /// <summary>The slot's locations that the server has no check for. Null until it has told us.</summary>
+        sealed class ServerChecks { public volatile ImmutableHashSet<long>? Unaccepted; }
+
         // Called with each server message, and each item sent. Both may be called from the socket thread.
         readonly Action<string> log;
         readonly Action<ItemSendLogMessage> itemSent;
+        ServerChecks serverChecks = new ServerChecks(); // of the current session
         Login? lastLogin;            // the last one that worked; null = don't reconnect
         bool busy;                   // a login is in progress
         bool retrying;               // the connection was lost; the fields below say when to try again
@@ -47,6 +53,10 @@ namespace SupComClient
 
         /// <summary>The library's object for the current connection; null until the first successful login.</summary>
         public ArchipelagoSession? Session { get; private set; }
+
+        /// <summary>The locations the server has no check for, by its own account: the library's list of missing
+        /// ones already leaves out checks that were only sent. Null if the server hasn't told us yet.</summary>
+        public IReadOnlySet<long>? Unaccepted => serverChecks.Unaccepted;
 
         /// <summary>True while the server can be reached.</summary>
         public bool Connected => Session != null && Session.Socket.Connected;
@@ -93,8 +103,13 @@ namespace SupComClient
         {
             if (busy) return new LoginFailure("Already connecting.");
             retrying = false;
-            LoginResult result = await TryLogin(new Login(server, slot, password));
-            if (!result.Successful && !Connected) lastLogin = null;
+            Login login = new Login(server, slot, password);
+            LoginResult result = await TryLogin(login);
+            if (result is LoginFailure failure && !Connected)
+            {
+                // Keep reconnecting only if this was the same login and the server just couldn't be reached.
+                if (failure.ErrorCodes.Length > 0 || login != lastLogin) lastLogin = null;
+            }
             return result;
         }
 
@@ -146,6 +161,7 @@ namespace SupComClient
             retrying = false;
             Release(Session);
             Session = null;
+            serverChecks = new ServerChecks();
         }
 
         /// <summary>Tries to log in once, with a time limit. Only a successful login replaces the current session.</summary>
@@ -156,6 +172,8 @@ namespace SupComClient
             {
                 ArchipelagoSession session = ArchipelagoSessionFactory.CreateSession(login.Server);
                 session.MessageLog.OnMessageReceived += LogMessage;
+                ServerChecks checks = new ServerChecks();
+                session.Socket.PacketReceived += packet => ReadPacket(packet, checks);
                 LoginResult result;
                 try
                 {
@@ -176,6 +194,7 @@ namespace SupComClient
                 // It worked: switch over to the new session.
                 Release(Session);
                 Session = session;
+                serverChecks = checks;
                 lastLogin = login;
                 goalSent = false;
                 return result;
@@ -183,6 +202,24 @@ namespace SupComClient
             finally
             {
                 busy = false;
+            }
+        }
+
+        /// <summary>Notes which checks the server has accepted, and reports anything it rejected. Runs on the
+        /// socket thread.</summary>
+        void ReadPacket(ArchipelagoPacketBase packet, ServerChecks checks)
+        {
+            switch (packet)
+            {
+                case ConnectedPacket connected:
+                    checks.Unaccepted = connected.MissingChecks.ToImmutableHashSet();
+                    break;
+                case RoomUpdatePacket { CheckedLocations: not null } update:
+                    checks.Unaccepted = checks.Unaccepted?.Except(update.CheckedLocations);
+                    break;
+                case InvalidPacketPacket invalid:
+                    log("The server rejected a message (" + invalid.OriginalCmd + "): " + invalid.ErrorText);
+                    break;
             }
         }
 
@@ -207,7 +244,7 @@ namespace SupComClient
         }
 
         /// <summary>Sends location checks. Finishes once they are recorded locally. The sending itself isn't
-        /// waited for: if it fails, the game logs still have the checks and they go out after reconnecting.</summary>
+        /// waited for: if it fails, they stay in Unaccepted, so the caller can send them again.</summary>
         public Task SendChecks(long[] ids) => Connected ? Session!.Locations.CompleteLocationChecksAsync(ids) : Task.CompletedTask;
 
         /// <summary>Tells the server that the player reached their goal, once per connection.</summary>

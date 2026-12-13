@@ -1,11 +1,10 @@
-// Progress tracking: finds completed objectives in the game's log, and works out which missions, items
+// Progress tracking: sends the objectives completed in the game, and works out which missions, items
 // and hints the player has.
 // Based on original work by Qsfff.
 using Archipelago.MultiClient.Net;
 using Archipelago.MultiClient.Net.Models;
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
@@ -17,89 +16,33 @@ namespace SupComClient
 {
     public partial class MainWindow : Window
     {
-        #region checks from the game log
+        #region sending checks
 
-        /// <summary>Reads a file that the game may still be writing to.</summary>
-        static string ReadShared(string path)
+        /// <summary>Sends the connected seed's checks that the server hasn't accepted yet. Sends nothing if there
+        /// are none. Runs again every few seconds, so a check that got lost is sent again.</summary>
+        async Task SendEarnedChecks()
         {
-            using FileStream fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-            using StreamReader reader = new StreamReader(fs);
-            return reader.ReadToEnd();
+            IReadOnlySet<long>? unaccepted = Ap.Unaccepted;
+            if (unaccepted == null) return; // the server hasn't told us yet
+            long[] toSend = Pending.Earned(SeedTag).SelectMany(ObjectiveLocations).Where(unaccepted.Contains).Distinct().ToArray();
+            // Nothing left to send for these, or this seed has no such location.
+            Pending.RemoveAccepted(SeedTag, objective => !ObjectiveLocations(objective).Any(unaccepted.Contains));
+            Pending.Save();
+            if (toSend.Length > 0) await Ap.SendChecks(toSend);
         }
 
-        /// <summary>Scans the last 30 days of FAF game logs and sends the checks the server doesn't have yet.
-        /// Going through old logs again also catches objectives done while disconnected.</summary>
-        async Task SendLocationsFromLogs()
+        /// <summary>Every location id the objective could have; SendEarnedChecks drops the ones that don't
+        /// exist. An unknown objective has none, and is mentioned in the log once.</summary>
+        IEnumerable<long> ObjectiveLocations(EarnedObjective earned)
         {
-            if (!Directory.Exists(FafLogFolder)) return;
-            List<long> toSend = new List<long>();
-            foreach (FileInfo log in new DirectoryInfo(FafLogFolder).GetFiles("game_*.log"))
+            string? level = Levels.FirstOrDefault(l => MapKey(l.Key) == earned.Map).Key;
+            if (level == null || !ObjectiveIndex.TryGetValue(earned.Map, out var index) || !index.TryGetValue(earned.Key, out int objective))
             {
-                if (log.LastWriteTime < DateTime.Now.AddDays(-30)) continue;
-                string text;
-                try
-                {
-                    text = ReadShared(log.FullName);
-                }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-                {
-                    // Locked or just deleted. Skip it: the next scan, 5 seconds from now, tries again.
-                    if (reportedUnreadable.Add(log.Name)) Say("Couldn't read the game log " + log.Name + ", will keep trying: " + ex.Message);
-                    continue;
-                }
-                toSend.AddRange(LocationsInLog(text));
-            }
-            long[] missing = toSend.Intersect(TheSession!.Locations.AllMissingLocations).ToArray();
-            if (missing.Length > 0) await Ap.SendChecks(missing);
-        }
-
-        // The mod writes these lines (see core.lua):
-        //   APLOG-START <map> <faction> <seed tag>   APLOG-OBJ <map> <key> <title>   APLOG-WIN <map>
-
-        /// <summary>Location ids of the objectives completed in one game log. Only lines after a START with
-        /// this slot's seed tag count.</summary>
-        List<long> LocationsInLog(string text)
-        {
-            List<long> found = new List<long>();
-            // Map -> the faction it is played as, for the missions that belong to this slot.
-            Dictionary<string, int> factionByMap = new Dictionary<string, int>();
-            // Drop a last line that is still being written.
-            string[] lines = text.Split('\n');
-            int complete = text.EndsWith("\n") ? lines.Length : lines.Length - 1;
-            for (int i = 0; i < complete; i++)
-            {
-                // The game may put its own text in front of the mod's.
-                int at = lines[i].IndexOf("APLOG-", StringComparison.Ordinal);
-                if (at < 0) continue;
-                string line = lines[i].Substring(at + 6).TrimEnd('\r');
-                string[] parts = line.Split(' ', 4); // at most 4, so a title keeps its spaces
-                if (parts.Length < 2) continue;
-                string kind = parts[0], map = parts[1];
-                if (kind == "START")
-                {
-                    string[] start = line.Split(' ');
-                    if (start.Length >= 4 && start[3] == SeedTag && int.TryParse(start[2], out int fac)) factionByMap[map] = fac;
-                    else factionByMap.Remove(map);
-                    continue;
-                }
-                string? key = kind == "WIN" ? "WIN" : kind == "OBJ" && parts.Length >= 3 ? parts[2] : null;
-                if (key == null || !factionByMap.TryGetValue(map, out int faction)) continue;
-                found.AddRange(ObjectiveLocations(map, key, faction, parts.Length > 3 ? " (" + parts[3] + ")" : ""));
-            }
-            return found;
-        }
-
-        /// <summary>Every location id the objective could have; SendLocationsFromLogs drops the ones that don't
-        /// exist. An unknown objective has none, and is mentioned in the log once, with the given title.</summary>
-        IEnumerable<long> ObjectiveLocations(string map, string key, int faction, string title)
-        {
-            string? level = Levels.FirstOrDefault(l => MapKey(l.Key) == map).Key;
-            if (level == null || !ObjectiveIndex.TryGetValue(map, out var index) || !index.TryGetValue(key, out int objective))
-            {
-                if (reportedUnknown.Add(map + " " + key)) Say("Unknown objective from the game: " + map + " " + key + title);
+                string name = earned.Map + " " + earned.Key;
+                if (reportedUnknown.Add(name)) Say("Unknown objective from the game: " + name + (earned.Title == "" ? "" : " (" + earned.Title + ")"));
                 return Array.Empty<long>();
             }
-            return Enumerable.Range(0, MaxCopies).Select(copy => LocationId(faction, MissionNumber(level), objective, copy));
+            return Enumerable.Range(0, MaxCopies).Select(copy => LocationId(earned.Faction, MissionNumber(level), objective, copy));
         }
 
         #endregion

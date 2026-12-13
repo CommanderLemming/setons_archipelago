@@ -6,11 +6,11 @@
 //   MainWindow.xaml                the window's layout
 //   MainWindow.xaml.cs             shared fields, startup, timers, message log and chat
 //   MainWindow.GameFiles.cs        data files, location ids, installing the mod, ap_state.lua
-//   MainWindow.Tracking.cs         checks from the game log, finished missions, received items, hints
+//   MainWindow.Tracking.cs         sending checks, finished missions, received items, hints
 //   MainWindow.MissionSelect.cs    the Mission Select tab: mission grid and the panel next to it
 //   MainWindow.Connection.cs       connecting, the seed's settings, saved client settings
-// ApConnection.cs talks to the server, GameFeed.cs words the in-game messages, and Models.cs has the
-// data classes.
+// ApConnection.cs talks to the server, PendingChecks.cs reads the game logs, GameFeed.cs words the in-game
+// messages, and Models.cs has the data classes.
 using Archipelago.MultiClient.Net;
 using System;
 using System.Collections.Concurrent;
@@ -32,6 +32,8 @@ namespace SupComClient
         // The connection to the server. The session is null until the first successful connect.
         readonly ApConnection Ap;
         ArchipelagoSession? TheSession => Ap.Session;
+        // The session that SeedTag and the grid belong to; differs from TheSession just after a login.
+        ArchipelagoSession? setUpSession;
 
         // Messages can come from the Archipelago socket thread, which may not touch the window, so they
         // wait here until FastTick shows them.
@@ -96,25 +98,27 @@ namespace SupComClient
         string SeedTag = "";
         // Objectives in the log that we don't know, so each is only mentioned once.
         HashSet<string> reportedUnknown = new HashSet<string>();
-        // Game logs that couldn't be read, so each is only mentioned once.
-        HashSet<string> reportedUnreadable = new HashSet<string>();
+        // Objectives from the game logs, saved until the server accepts them
+        readonly PendingChecks Pending;
 
         #endregion
 
         #region startup and timers
 
         /// <summary>Opens the window, loads the saved settings and game data, and sets up the timers.
-        /// The timers start when the player connects.</summary>
+        /// The fast timer starts when the player connects.</summary>
         public MainWindow()
         {
             InitializeComponent();
             Ap = new ApConnection(UnsentMessages.Enqueue, Feed.ItemSent);
+            Pending = new PendingChecks(FafLogFolder, Path.Combine(AppDir, "PendingChecks.json"), Say);
             CheckDefaultOptions();
             ReadData();
             fastTimer.Interval = new TimeSpan(0, 0, 1);
             fastTimer.Tick += FastTick;
             slowTimer.Interval = new TimeSpan(0, 0, 5);
             slowTimer.Tick += SlowTick;
+            slowTimer.Start(); // saves checks from the game logs even before connecting
             initialised = true;
         }
 
@@ -136,13 +140,19 @@ namespace SupComClient
         /// <summary>Every five seconds: also looks for new checks in the game logs.</summary>
         private async void SlowTick(object? sender, EventArgs e) => await SyncWithGame();
 
-        /// <summary>Passes new unlocks to the mod and new checks to the server, then updates the grid.</summary>
+        /// <summary>Saves new checks from the game logs. If connected, also sends them, passes new unlocks to the
+        /// mod and updates the grid.</summary>
         async Task SyncWithGame()
         {
-            if (!Ap.Connected) return;
+            Pending.ScanLogs();
+            if (!Ap.Connected || TheSession != setUpSession)
+            {
+                Pending.Save();
+                return;
+            }
             ReceiveItems();
             WriteState(false);
-            await SendLocationsFromLogs();
+            await SendEarnedChecks();
             ReceiveLocations();
             RefreshMissionPanel();
         }
