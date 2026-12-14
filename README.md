@@ -156,7 +156,7 @@ This is because the first mission of all campaigns has a hard requirement to bui
     - Update the options editor since it is WONKY in the archipelago client
     - More accessibility work/readability on the client, potentially merge the console + map to one tab, or make the grid have (locked), (complete), (available) labels on them for colorblind users
     - ^Code readability pass and a release here - ideally make the repo public and share for more people to test and break
-3. Support for all SupCom 1 missions on the FAF client and FA missions, do another functional test <- we are here
+3. Support for all SupCom 1 missions on the FAF client and FA missions, do another functional test **<- we are here**
 4. Unlockable unit cap
 5. Buffs to units/economy (and maybe debuff traps)
 6. Synchronous Events -> E.g. spawn units that attack, death link, etc.
