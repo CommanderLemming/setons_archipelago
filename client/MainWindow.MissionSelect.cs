@@ -181,7 +181,7 @@ namespace SupComClient
         void ShowObjectivesLeft(LevelData level)
         {
             bool won = level.State == ButtonState.done;
-            // Only optional objectives have a description.
+            // Only optional objectives, and required ones that can be missed, have a description.
             List<string> left = level.Unfinished.Where(o => won ? o.Key != "WIN" : o.Description != "")
                 .Select(o => "• " + DescribeObjective(o)).ToList();
             ObjectivesLeftTitle.Text = won ? "Skipped objectives:" : "Optional objectives:";

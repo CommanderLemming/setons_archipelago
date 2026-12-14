@@ -1174,7 +1174,6 @@ FA_CORNER_PULL = 6
 # Objectives that are never locations: only reachable in ways players shouldn't be forced into, or
 # not always offered.
 EXCLUDED_OBJECTIVES = {
-    ("scca_coop_a01", "M7P4"),  # Joust: "Assist the CZAR" - only given if the enemy commander dies first
     ("scca_coop_a05", "M3B1"),  # Shining Star: "Retaliation" - needs several nukes fired
     ("scca_coop_a06", "M1B2"),  # Beginnings: "Experimental Master" - needs experimentals only Aeon has
 }

@@ -38,7 +38,7 @@ namespace SupComClient
             string missionsPath = Path.Combine(AppDir, "missions.json");
             MissionsFile Missions = JsonConvert.DeserializeObject<MissionsFile>(File.ReadAllText(missionsPath))
                 ?? throw new InvalidDataException("Could not read " + missionsPath);
-            // objective_descriptions.json: FAF map key -> objective key -> what to do, for the optional objectives.
+            // objective_descriptions.json: FAF map key -> objective key -> what to do, for the optional or missable objectives.
             string descriptionsPath = Path.Combine(AppDir, "objective_descriptions.json");
             var Descriptions = JsonConvert.DeserializeObject<Dictionary<string, Dictionary<string, string>>>(File.ReadAllText(descriptionsPath))
                 ?? throw new InvalidDataException("Could not read " + descriptionsPath);

@@ -87,7 +87,7 @@ NOTE: I did yoink an archipelago logo to use as the mod icon, that has a slightl
 - Forged Alliance: play as has the same options minus the canon faction option since there is none.
 - Seraphim don't have a supcom 1 campaign, so for canon missions it'll pick a random 6 campaign missions to run through. You can choose which campaign it'll pick for seraphim if you want a specific set of 6 missions.
 - Seraphim also don't normally appear as options for the FAF campaign, so they are treated like Aeon commanders
-- See CommanderLemming_supcom.yaml in the repo for an example yaml (note that the options creator will use bullet points, and those work too when generating worlds)
+- See CommanderLemming_supcom.yaml in the repo for an example yaml, it generates a nice grid with very little filler, and 2 drops in the first 1-2 missions, then 1 drop per objective.
 
 ### Setup for this mod/client
 1. Open the SupComClient executable in the folder to launch the client
@@ -117,7 +117,6 @@ Currently this is all units + "Nothing" if you have an excess of objectives (mor
 ### Locations
 This is all primary/secondary/bonus objectives. With a few exceptions:
 These do not drop anything since they were flagged as wonky - I still need to make sure they are doable by manually testing, so I may cycle these back in.
-- Joust: "Assist the CZAR" - only given if the enemy commander dies first
 - Shining Star: "Retaliation" - needs several nukes fired
 - Beginnings: "Experimental Master" - needs experimentals only Aeon has
 
@@ -163,7 +162,7 @@ This is because the first mission of all campaigns has a hard requirement to bui
 6. Synchronous Events -> E.g. spawn units that attack, death link, etc.
 7. Distribute events to missions if a player is playing async (maybe set mission timestamps on events?)
 8. Total Mayhem unit support
-9. Bells and whistles -> Ideally a sound effect when a console event happens in the game. Maybe special ones for deathlink.
+9. Bells and whistles -> Maybe a sound effect when a console event happens in the game. Maybe special ones for deathlink.
 
 ## Features I am **not** planning to implement, but have thought about
 - Support for FAF-made seraphim campaign or others (in my experience, these have been difficulty-tuned a bit too high for the average comp-stomper)

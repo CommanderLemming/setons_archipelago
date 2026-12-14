@@ -50,7 +50,8 @@
     "M1B3": "Have {8/10/12} T1 naval factories at once.",
     "M6B1": "Capture the T2 power generator in the UEF base on the eastern island.",
     "M7S1": "Destroy or capture the marked structures in the UEF air base.",
-    "M7S2": "Destroy or capture the marked structures in the UEF naval base."
+    "M7S2": "Destroy or capture the marked structures in the UEF naval base.",
+    "M7P4": "Defeat the junior commander before destroying the last AA installation, or this is never offered."
   },
   "scca_coop_a02": {
     "M1S1": "Capture both of the marked Cybran mass extractors.",
