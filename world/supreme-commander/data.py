@@ -1183,6 +1183,9 @@ EXCLUDED_OBJECTIVES = {
 FILLER_ONLY_OBJECTIVES = {
     ("scca_coop_r05", "M3H1"),  # Unlock: "Hex5 Killed" - hidden; means killing your ally (alternate ending)
     ("scca_coop_a04", "M2B1"),  # Entity: "Flying Fortress" - build 40 to 80 strategic bombers
+    ("scca_coop_a04", "M1B1"),  # Entity: "Strength of the Way II" - capture every civilian building in Nexus04
+    ("scca_coop_a04", "M1B4"),  # Entity: "Swift Strike" - clear Nexus04 before it has four T2 artillery installations
+    ("scca_coop_a04", "M2B2"),  # Entity: "Guard Duty" - keep all three Nodes alive
     ("scca_coop_a05", "M1B1"),  # Shining Star: "Indirect Fire" - build 70 to 100 mobile artillery
     ("scca_coop_e02", "M1S1"),  # Snow Blind: "Defeat All Aeon Patrols" - to be tested in game
     ("x1ca_coop_001", "M1S3"),  # Black Day: "Secure the Channel" - to be tested: not given if the submarines are already dead

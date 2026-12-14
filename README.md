@@ -124,6 +124,9 @@ These do not drop anything since they were flagged as wonky - I still need to ma
 These objectives only give filler items:
 - Unlock: "Hex5 Killed" - hidden; means killing your ally (alternate ending)
 - Entity: "Flying Fortress" - build 40 to 80 strategic bombers
+- Entity: "Strength of the Way II" - capture every civilian building in Nexus04
+- Entity: "Swift Strike" - clear Nexus04 before it has four T2 artillery installations
+- Entity: "Guard Duty" - keep all three Nodes alive
 - Shining Star: "Indirect Fire" - build 70 to 100 mobile artillery
 - Snow Blind: "Defeat All Aeon Patrols" - to be tested in game
 - Black Day: "Secure the Channel" - to be tested: not given if the submarines are already dead
