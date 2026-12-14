@@ -53,6 +53,8 @@ NOTE: I did yoink an archipelago logo to use as the mod icon, that has a slightl
     `PendingChecks.json`, next to the client, since FAF only keeps the 10 newest game logs.
   - `objective_descriptions.json` holds what each optional objective asks for, shown for the ones still left in the
     mission you've picked. `{70/85/100}` means the number on easy/medium/hard.
+  - Lists objectives that only give filler, and ones that send no check in your seed, under their own headings.
+    The filler heading needs a seed made with an apworld that sends `FILLER_ONLY`.
 - **`world/supreme-commander/`: the apworld.** Each FAF co-op objective (`M1P1`, `M2S1`, ...) plus
   "Mission Complete" is a location (`missions.json`). Unit requirements per objective are in
   `requirements.json`.

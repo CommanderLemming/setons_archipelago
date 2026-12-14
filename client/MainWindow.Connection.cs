@@ -114,12 +114,16 @@ namespace SupComClient
             buttonByMission.Clear();
         }
 
-        /// <summary>Reads the difficulty and mission grid that the apworld's fill_slot_data() sent. The values
+        /// <summary>Reads the difficulty, mission grid and filler-only objectives that the apworld's fill_slot_data() sent. The values
         /// come from the server, so check them.</summary>
         void ReadSlotData(Dictionary<string, object> slotData)
         {
             if (slotData["difficulty"] is not long difficulty || difficulty < 1 || difficulty > 3) throw new InvalidDataException("bad difficulty");
             Difficulty = (int)difficulty;
+
+            // Mission -> objective keys. Seeds from older apworlds don't have it.
+            var fillerOnly = slotData.TryGetValue("FILLER_ONLY", out object? filler)
+                ? ((JObject)filler).ToObject<Dictionary<string, HashSet<string>>>()! : new Dictionary<string, HashSet<string>>();
 
             // GRID is a list of columns, each a list of cells from top to bottom.
             List<List<string>> columns = ((JArray)slotData["GRID"]).ToObject<List<List<string>>>()!;
@@ -137,7 +141,7 @@ namespace SupComClient
                     string factionName = cell.Substring(open + 1, close - (open + 1));
                     int faction = factionName switch { "UEF" => 0, "Cybran" => 1, "Aeon" => 2, "Sera" => 3, _ => throw new InvalidDataException("unknown faction " + factionName) };
                     if (!Levels.ContainsKey(name)) throw new InvalidDataException("unknown mission " + name);
-                    gridLevels.Add(new LevelData(name, faction, row, column));
+                    gridLevels.Add(new LevelData(name, faction, row, column) { FillerOnly = fillerOnly.GetValueOrDefault(cell, []) });
                 }
             }
         }

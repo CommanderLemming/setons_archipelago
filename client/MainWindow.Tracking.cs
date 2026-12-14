@@ -121,6 +121,8 @@ namespace SupComClient
             // Objectives without locations aren't part of this seed: they are excluded, or for another faction.
             List<ObjectiveData> objectives = Objectives[MapKey(level.Name)];
             level.Unfinished = objectives.Where((_, i) => HasLocation(missingIds, level, i)).ToList();
+            level.NoCheck = objectives.Where((o, i) => !HasLocation(missingIds, level, i) && !HasLocation(checkedIds, level, i)
+                && (o.Factions == null || o.Factions.Contains(ApFactionNames[level.faction]))).ToList();
             int total = objectives.Where((_, i) => HasLocation(missingIds, level, i) || HasLocation(checkedIds, level, i)).Count();
             level.CountText.Text = "Objectives complete: " + (total - level.Unfinished.Count) + "/" + total;
             // Nothing left to earn there, so it can't be picked any more.

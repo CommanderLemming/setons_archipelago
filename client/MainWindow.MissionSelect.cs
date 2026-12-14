@@ -140,6 +140,9 @@ namespace SupComClient
         /// <summary>Display name of a faction number. The numbers follow FACTIONS in the apworld's data.py.</summary>
         static string FactionName(int faction) => faction switch { 0 => "UEF", 1 => "Cybran", 2 => "Aeon", _ => "Seraphim" };
 
+        /// <summary>The factions as the apworld writes them, by faction number.</summary>
+        static readonly string[] ApFactionNames = { "UEF", "Cybran", "Aeon", "Sera" };
+
         /// <summary>The mission as FAF's dropdown lists it, e.g. "Liberation - V20".</summary>
         string FafMissionName(string level) => level + " - V" + MapVersion[MapKey(level)];
 
@@ -177,16 +180,25 @@ namespace SupComClient
         }
 
         /// <summary>Lists the objectives a mission still has left, and how to do them: only the optional ones
-        /// until the mission is won, then everything that was skipped.</summary>
+        /// until the mission is won, then everything that was skipped. The ones that only give filler, and the
+        /// ones that send no check, are listed apart.</summary>
         void ShowObjectivesLeft(LevelData level)
         {
             bool won = level.State == ButtonState.done;
             // Only optional objectives, and required ones that can be missed, have a description.
-            List<string> left = level.Unfinished.Where(o => won ? o.Key != "WIN" : o.Description != "")
-                .Select(o => "• " + DescribeObjective(o)).ToList();
+            List<ObjectiveData> left = level.Unfinished.Where(o => won ? o.Key != "WIN" : o.Description != "").ToList();
             ObjectivesLeftTitle.Text = won ? "Skipped objectives:" : "Optional objectives:";
-            ObjectivesLeftText.Text = string.Join(Environment.NewLine, left);
-            ObjectivesLeftPanel.Visibility = left.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            ShowObjectiveList(ObjectivesLeftTitle, ObjectivesLeftText, left.Where(o => !level.FillerOnly.Contains(o.Key)));
+            ShowObjectiveList(FillerOnlyTitle, FillerOnlyText, left.Where(o => level.FillerOnly.Contains(o.Key)));
+            ShowObjectiveList(NoCheckTitle, NoCheckText, level.NoCheck);
+            ObjectivesLeftPanel.Visibility = left.Count + level.NoCheck.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        /// <summary>Lists objectives under a title, or hides both if there are none.</summary>
+        void ShowObjectiveList(TextBlock title, TextBlock text, IEnumerable<ObjectiveData> objectives)
+        {
+            text.Text = string.Join(Environment.NewLine, objectives.Select(o => "• " + DescribeObjective(o)));
+            title.Visibility = text.Visibility = text.Text != "" ? Visibility.Visible : Visibility.Collapsed;
         }
 
         /// <summary>Keeps the panel right as the picked mission's objectives get done.</summary>

@@ -55,6 +55,8 @@ namespace SupComClient
         public string Title = "";
         // What to do, from objective_descriptions.json; empty for required objectives that can't be missed
         public string Description = "";
+        // Factions the mission gives it to, named as in the apworld ("Sera"); null = all
+        public List<string>? Factions;
     }
 
     /// <summary>Shape of Settings.json: what the player typed on the Connection and Settings tabs.</summary>
@@ -79,6 +81,10 @@ namespace SupComClient
         public TextBlock CountText = null!;
         // Objectives with checks left; filled by UpdateMissionButton()
         public List<ObjectiveData> Unfinished = new List<ObjectiveData>();
+        // Objectives that can be done but send no check in this seed; filled by UpdateMissionButton()
+        public List<ObjectiveData> NoCheck = new List<ObjectiveData>();
+        // Keys of the objectives that only give filler items; filled by ReadSlotData()
+        public HashSet<string> FillerOnly = new HashSet<string>();
         public bool FullyComplete => Unfinished.Count == 0;
 
         /// <summary>Every mission starts locked, except the one in the top-left corner.</summary>

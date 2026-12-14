@@ -580,13 +580,24 @@
                                         Margin="0,6,0,0"
                                         Text="Connect to your multiworld on the Connection tab first. Your missions will show up here."/>
 
-                                <!-- Optional objectives left in the picked mission, or everything left once it is won -->
+                                <!-- Optional objectives left in the picked mission, or everything left once it is won. The ones that
+                                     only give filler or send no check are listed apart. -->
                                 <StackPanel x:Name="ObjectivesLeftPanel"
                                         Visibility="Collapsed"
                                         Margin="0,14,0,0">
                                     <TextBlock x:Name="ObjectivesLeftTitle"
                                             FontWeight="Bold"/>
                                     <TextBlock x:Name="ObjectivesLeftText"
+                                            Margin="0,4,0,10"/>
+                                    <TextBlock x:Name="FillerOnlyTitle"
+                                            FontWeight="Bold"
+                                            Text="Filler items only:"/>
+                                    <TextBlock x:Name="FillerOnlyText"
+                                            Margin="0,4,0,10"/>
+                                    <TextBlock x:Name="NoCheckTitle"
+                                            FontWeight="Bold"
+                                            Text="No check in this seed:"/>
+                                    <TextBlock x:Name="NoCheckText"
                                             Margin="0,4,0,0"/>
                                 </StackPanel>
 
