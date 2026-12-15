@@ -1176,6 +1176,9 @@ FA_CORNER_PULL = 6
 EXCLUDED_OBJECTIVES = {
     ("scca_coop_a05", "M3B1"),  # Shining Star: "Retaliation" - needs several nukes fired
     ("scca_coop_a06", "M1B2"),  # Beginnings: "Experimental Master" - needs experimentals only Aeon has
+    ("scca_coop_e06", "M2S1"),  # Stone Wall: "Reinforce Black Sun" - not offered in game
+    ("scca_coop_e06", "M2P4"),  # Stone Wall: "Recapture Black Sun Control Center" - not offered in game
+    ("scca_coop_e06", "M3S2"),  # Stone Wall: "Break the siege" - not offered in game
 }
 
 # Objectives that give one drop, always filler (a minor unit or "Nothing"), so nobody has to do them.
@@ -1344,6 +1347,12 @@ def choose_levels(world: SupComWorld) -> tuple[list[Mission], list[Mission]]:
         """These campaigns' missions, as their own faction or the given one."""
         return [(level, faction or own) for own, levels in (SC1_CAMPAIGNS[c] for c in names) for level in levels]
 
+    def warn_if_capped(option: str, asked: int, available: int, play_as: str) -> None:
+        """Says so when the options ask for more missions than they allow."""
+        if asked > available:
+            logging.warning(f"Supreme Commander ({world.player_name}): {option} is {asked}, but only {available} "
+                            f"can be picked with these options ({play_as}), so you get {available}.")
+
     # Supreme Commander 1 missions: pick a spread from easy to hard, then give them their factions.
     sc1: list[Mission] = []
     if sc1_count:
@@ -1356,8 +1365,13 @@ def choose_levels(world: SupComWorld) -> tuple[list[Mission], list[Mission]]:
                                   "sc1_campaigns needs the campaign of at least one faction in your faction list.")
         if options.sc1_play_as == Sc1PlayAs.option_random_combos:
             # Draw from every mission and faction pair, so a mission can come back as another faction.
-            sc1 = spread_by_difficulty(world, [(level, fac) for level, _ in pool for fac in factions], sc1_count)
+            combos = [(level, fac) for level, _ in pool for fac in factions]
+            warn_if_capped("sc1_missions", sc1_count, len(combos), f"sc1_play_as {options.sc1_play_as.current_key}")
+            sc1 = spread_by_difficulty(world, combos, sc1_count)
         else:
+            if pool:  # an empty pool here means canon Seraphim only, which has its own cap
+                warn_if_capped("sc1_missions", sc1_count, len(pool),
+                               f"sc1_play_as {options.sc1_play_as.current_key}")
             sc1 = spread_by_difficulty(world, pool, sc1_count)
             if options.sc1_play_as == Sc1PlayAs.option_random_faction_per_mission:
                 sc1 = [(level, world.random.choice(factions)) for level, _ in sc1]
@@ -1372,7 +1386,10 @@ def choose_levels(world: SupComWorld) -> tuple[list[Mission], list[Mission]]:
     # Forged Alliance missions: the finale is always one of them, the rest are drawn at random.
     fa: list[Mission] = []
     if fa_count:
-        if options.fa_play_as == FaPlayAs.option_random_combos:
+        combos = options.fa_play_as == FaPlayAs.option_random_combos
+        warn_if_capped("fa_missions", fa_count, len(FA_LEVELS) * (len(factions) if combos else 1),
+                       f"fa_play_as {options.fa_play_as.current_key}")
+        if combos:
             finale = (FA_FINALE, world.random.choice(factions))
             rest = [(level, fac) for level in FA_LEVELS for fac in factions if (level, fac) != finale]
             fa = [finale, *world.random.sample(rest, min(fa_count - 1, len(rest)))]

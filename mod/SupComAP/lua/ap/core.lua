@@ -85,14 +85,38 @@ local PREFIXES = {
 -- Letter in the map name (scca_coop_e01) -> the faction that campaign was written for.
 local CAMPAIGNS = { e = 'uef', r = 'cybran', a = 'aeon' }
 
+--- The faction the mission was written for ('uef', 'cybran' or 'aeon'), if the player has another.
+--- nil for Forged Alliance missions and when the player has the mission's own faction.
+local function SwappedFrom()
+    local own = CAMPAIGNS[string.match(MapKey(), '^scca_coop_(%a)%d') or '']
+    if own and own ~= FactionKey() then
+        return own
+    end
+    return nil
+end
+
+-- Each faction's category name, as scripts write it: categories.UEF * categories.ENGINEER.
+local FACTION_CATEGORIES = { uef = 'UEF', cybran = 'CYBRAN', aeon = 'AEON', sera = 'SERAPHIM' }
+
+--- The mission's own faction category name (UEF in a UEF mission) -> the chosen faction's (e.g. CYBRAN).
+--- Scripts use it to find the player's units, like Snow Blind's "engineer at the station" trigger.
+--- Other factions' names are unchanged: those mean enemies or allies.
+function SwapFactionCategory(name)
+    local own = SwappedFrom()
+    if own and name == FACTION_CATEGORIES[own] then
+        return FACTION_CATEGORIES[FactionKey()]
+    end
+    return nil
+end
+
 -- The table in factionmap.lua, loaded when it is first needed.
 local factionMap = nil
 --- Blueprint id of the mission's own faction -> the chosen faction's equivalent. nil if there is none,
 --- if the unit is another faction's (enemies and allies keep theirs) or if nothing needs swapping.
 function SwapId(id)
-    local own = CAMPAIGNS[string.match(MapKey(), '^scca_coop_(%a)%d') or '']
+    local own = SwappedFrom()
     local fac = FactionKey()
-    if not own or fac == own or type(id) ~= 'string' then
+    if not own or type(id) ~= 'string' then
         return nil
     end
     id = string.lower(id)

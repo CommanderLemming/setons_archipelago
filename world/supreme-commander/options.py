@@ -45,7 +45,13 @@ class Sc1Missions(Range):
     """
     Number of Supreme Commander 1 missions. 0 = none.
     They always range from easy to hard: 3 missions gives an early, a middle and a late one.
-    Asking for more than there are gives you all of them.
+    Each campaign in sc1_campaigns has 6 missions. Asking for more than you can get gives you all of them,
+    and how many you can get depends on sc1_play_as:
+    Canon Faction: 6 per campaign whose faction is in your "faction" list (plus up to 6 Seraphim extras)
+    Random Faction Per Mission: 6 per campaign, as each mission is used once (3 campaigns = 18 at most)
+    Random Combos: 6 per campaign for each faction in your "faction" list (3 campaigns, 4 factions = 72)
+    Every Faction: 6 per campaign, then each one is played once per faction, so the total is this number
+    times the factions in your "faction" list
     """
     display_name = "Supreme Commander 1 missions"
 
@@ -58,7 +64,12 @@ class FaMissions(Range):
     """
     Number of Forged Alliance missions. 0 = none.
     These are harder than any Supreme Commander 1 mission, so most are near the end. If there are any,
-    the goal is to beat Overlord. Asking for more than there are gives you all of them.
+    the goal is to beat Overlord. There are 6 Forged Alliance missions. Asking for more than you can get
+    gives you all of them, and how many you can get depends on fa_play_as:
+    Random Faction Per Mission: 6, as each mission is used once
+    Random Combos: 6 for each faction in your "faction" list (4 factions = 24)
+    Every Faction: 6, then each one is played once per faction, so the total is this number times
+    the factions in your "faction" list
     With no Supreme Commander 1 missions you need units from the very start, so generation can fail unless
     you add some to start_inventory.
     """
