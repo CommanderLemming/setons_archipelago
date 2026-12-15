@@ -43,7 +43,7 @@ end
 categories = { ALLUNITS = cat('ALL') }
 for _, id in ipairs({ 'urb1103', 'ueb1103', 'uab1103', 'xsb1103', 'url0001', 'uel0001', 'ual0001',
                       'xsl0001', 'url0301', 'uel0301', 'uaa0102', 'urb0101', 'ueb0101', 'uel0201', 'url0107',
-                      'uas0102', 'ues0103', 'urs0103' }) do
+                      'uas0102', 'ues0103', 'urs0103', 'UEF', 'CYBRAN', 'AEON', 'SERAPHIM', 'ENGINEER' }) do
     categories[id] = cat(id)
 end
 
@@ -196,6 +196,24 @@ def test_remap_uses_the_missions_own_faction():
     env = on_map("scca_coop_a01", 2).eval("import('/lua/scenarioenvironment.lua')")
     assert set(env.categories.uab1103.ids.keys()) == {"uab1103"}, "own faction needs no remap"
 
+
+
+def test_remap_own_faction_category():
+    """The mission's own faction name also matches the player's faction (Snow Blind's station trigger is
+    categories.UEF * categories.ENGINEER); other factions' names and other category names are unchanged."""
+    env = on_map("scca_coop_e02", 1).eval("import('/lua/scenarioenvironment.lua')")
+    assert set(env.categories.UEF.ids.keys()) == {"UEF", "CYBRAN"}
+    assert set(env.categories.AEON.ids.keys()) == {"AEON"}, "the Aeon enemy is unchanged"
+    assert set(env.categories.ENGINEER.ids.keys()) == {"ENGINEER"}
+    env = on_map("scca_coop_e02", 3).eval("import('/lua/scenarioenvironment.lua')")
+    assert set(env.categories.UEF.ids.keys()) == {"UEF", "SERAPHIM"}
+    env = on_map("scca_coop_r06", 2).eval("import('/lua/scenarioenvironment.lua')")
+    assert set(env.categories.CYBRAN.ids.keys()) == {"CYBRAN", "AEON"}, "R06's gate trigger finds the ACU"
+    assert set(env.categories.UEF.ids.keys()) == {"UEF"}
+    env = on_map("scca_coop_e02", 0).eval("import('/lua/scenarioenvironment.lua')")
+    assert set(env.categories.UEF.ids.keys()) == {"UEF"}, "own faction needs no remap"
+    env = on_map("x1ca_coop_001", 1).eval("import('/lua/scenarioenvironment.lua')")
+    assert set(env.categories.AEON.ids.keys()) == {"AEON"}, "Forged Alliance missions are left alone"
 
 def test_uef_mission_swaps_starting_units():
     """Starting units become the player's faction; civilian units (the truck) stay as they are."""
