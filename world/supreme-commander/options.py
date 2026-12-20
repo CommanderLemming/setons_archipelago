@@ -1,4 +1,4 @@
-"""Options players set in their YAML: difficulty, campaigns, number of missions and factions.
+"""Options players set in their YAML: difficulty, campaigns, number of missions, factions and unit cap.
 
 The docstring of each option class is shown to players, in the template YAML and on the website's
 options page. Based on original work by Qsfff.
@@ -150,6 +150,21 @@ class SeraphimMissions(Choice):
     default = option_any_campaign
 
 
+class StartingUnitCap(Range):
+    """
+    Unit cap you start with. The mission scripts' own unit caps are ignored: yours comes from the multiworld.
+    The pool has enough "Progressive Unit Cap" items to raise it to 1000, each adding 100 (the last one only
+    adds what is left). Later missions need more of them: 200 for each campaign's first mission, then 300,
+    400, 600, 800 and 1000 for its sixth. 10 "Unit Cap +50" filler items can take it past 1000.
+    If your first mission needs more than this, you get enough "Progressive Unit Cap" at the start.
+    """
+    display_name = "Starting unit cap"
+
+    range_start = 100
+    range_end = 1000
+    default = 300
+
+
 class StartingUnits(StartInventoryPool):
     """
     Items you start with, taken out of the item pool. Names must match exactly.
@@ -188,6 +203,7 @@ class SupComOptions(PerGameCommonOptions):
     sc1_play_as: Sc1PlayAs
     fa_play_as: FaPlayAs
     seraphim_missions: SeraphimMissions
+    starting_unit_cap: StartingUnitCap
     start_inventory_from_pool: StartingUnits  # like start_inventory, but takes the items out of the pool
 
 
@@ -200,6 +216,10 @@ option_groups = [
     OptionGroup(
         "Faction options",
         [Faction, Sc1PlayAs, FaPlayAs, SeraphimMissions],
+    ),
+    OptionGroup(
+        "Unit cap",
+        [StartingUnitCap],
     ),
 ]
 

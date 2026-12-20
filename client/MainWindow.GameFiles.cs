@@ -170,6 +170,27 @@ namespace SupComClient
             }
         }
 
+        // Unit cap items, as in the apworld's data.py: each progressive one adds ProgressiveCapStep up to
+        // MaxProgressiveCap (the last one only what is left), and each filler one adds FillerCapStep on top.
+        const string ProgressiveCapItem = "Progressive Unit Cap";
+        const string FillerCapItem = "Unit Cap +50";
+        const int MaxProgressiveCap = 1000;
+        const int ProgressiveCapStep = 100;
+        const int FillerCapStep = 50;
+
+        /// <summary>The player's unit cap: the seed's starting cap plus the unit cap items received.</summary>
+        int UnitCap()
+        {
+            int progressive = Math.Min(MaxProgressiveCap, StartingUnitCap + ProgressiveCapStep * ProgressiveCapItems);
+            return Math.Max(StartingUnitCap, progressive) + FillerCapStep * FillerCapItems;
+        }
+
+        /// <summary>True for items that change what the player has in game: units, upgrades and unit cap.</summary>
+        bool IsUnlock(string name)
+        {
+            return Units.ContainsKey(name) || ACU_Upgrades.ContainsKey(name) || name == ProgressiveCapItem || name == FillerCapItem;
+        }
+
         /// <summary>The contents of ap_state.lua for this mission, as Lua code: the mission and faction to
         /// expect, what is unlocked and what to announce. Leaves out Seq, which differs on every write.</summary>
         string StateBody(LevelData level)
@@ -194,6 +215,7 @@ namespace SupComClient
                 }
             }
             body.AppendLine("    },");
+            if (StartingUnitCap > 0) body.AppendLine("    UnitCap = " + UnitCap() + ",");
             body.AppendLine("    Unlocks = " + (Unlocked_Units.Count + Unlocked_Upgrades.Count) + ",");
             // For the summary at mission start. Upgrade names start like "UEF ACU " or "Seraphim SACU ".
             body.AppendLine("    AcuUpgrades = " + Unlocked_Upgrades.Count(u => u.StartsWith(facName) && u.Contains(" ACU ")) + ",");

@@ -87,6 +87,9 @@ function UnlockSummary(state)
         table.insert(lines, line)
     end
     table.insert(lines, 'Unlocked upgrades: ACU: ' .. (state.AcuUpgrades or 0) .. ', SACU: ' .. (state.SacuUpgrades or 0))
+    if state.UnitCap then
+        table.insert(lines, 'Unit cap: ' .. state.UnitCap)
+    end
     return lines
 end
 
@@ -118,6 +121,9 @@ function AnnounceNew(old, new)
         table.insert(lines, { received[i], GREEN })
     end
     announced = math.max(announced, table.getn(received))
+    if new.UnitCap and old.UnitCap and new.UnitCap > old.UnitCap then
+        table.insert(lines, { 'Unit cap is now ' .. new.UnitCap, GREEN })
+    end
 
     -- Items for other players. This list drops old events, so new ones are told apart by their Id.
     local known = {}

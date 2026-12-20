@@ -36,6 +36,7 @@ Supreme Commander:
   sc1_play_as: random_faction_per_mission
   fa_play_as: random_combos
   seraphim_missions: any_campaign
+  starting_unit_cap: 300
   local_items: []
   non_local_items: []
   start_inventory: {}

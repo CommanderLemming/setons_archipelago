@@ -151,14 +151,19 @@ namespace SupComClient
         {
             if (TheSession == null) return;
             IReadOnlyList<ItemInfo> items = TheSession.Items.AllItemsReceived;
+            int progressiveCap = 0, fillerCap = 0;
             foreach (ItemInfo item in items)
             {
                 string name = item.ItemName ?? "";
                 if (Units.ContainsKey(name) && !Unlocked_Units.Contains(name)) Unlocked_Units.Add(name);
                 else if (ACU_Upgrades.ContainsKey(name) && !Unlocked_Upgrades.Contains(name)) Unlocked_Upgrades.Add(name);
+                else if (name == ProgressiveCapItem) progressiveCap++;
+                else if (name == FillerCapItem) fillerCap++;
             }
-            Feed.AddReceived(items, TheSession.ConnectionInfo.Slot,
-                item => Units.ContainsKey(item.ItemName ?? "") || ACU_Upgrades.ContainsKey(item.ItemName ?? ""));
+            // Counted again every time, because the list always holds everything received so far.
+            ProgressiveCapItems = progressiveCap;
+            FillerCapItems = fillerCap;
+            Feed.AddReceived(items, TheSession.ConnectionInfo.Slot, item => IsUnlock(item.ItemName ?? ""));
         }
 
         /// <summary>Fills the Hints tab. The server sends the hints once, then again whenever they change.</summary>

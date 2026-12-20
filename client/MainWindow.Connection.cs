@@ -63,6 +63,8 @@ namespace SupComClient
                 CurrentLevel = null;
                 Unlocked_Units.Clear();
                 Unlocked_Upgrades.Clear();
+                ProgressiveCapItems = 0;
+                FillerCapItems = 0;
                 Feed.Clear();
             }
             SeedTag = newSeedTag;
@@ -120,6 +122,14 @@ namespace SupComClient
         {
             if (slotData["difficulty"] is not long difficulty || difficulty < 1 || difficulty > 3) throw new InvalidDataException("bad difficulty");
             Difficulty = (int)difficulty;
+
+            // Seeds from older apworlds don't have unit cap items, so the mod leaves the cap alone.
+            StartingUnitCap = 0;
+            if (slotData.TryGetValue("starting_unit_cap", out object? cap))
+            {
+                if (cap is not long startCap || startCap < 100 || startCap > MaxProgressiveCap) throw new InvalidDataException("bad starting_unit_cap");
+                StartingUnitCap = (int)startCap;
+            }
 
             // Mission -> objective keys. Seeds from older apworlds don't have it.
             var fillerOnly = slotData.TryGetValue("FILLER_ONLY", out object? filler)

@@ -53,6 +53,8 @@ namespace SupComClient
 
         // 1 easy, 2 medium, 3 hard. From the slot data: the settings the apworld sends when we connect.
         int Difficulty;
+        // The seed's starting_unit_cap, from the slot data. 0 = a seed without unit cap items: leave the cap alone.
+        int StartingUnitCap;
 
         // FastTick runs every second; SlowTick, which reads the game logs, every five.
         DispatcherTimer fastTimer = new DispatcherTimer();
@@ -74,6 +76,9 @@ namespace SupComClient
         // Names of the items received so far.
         List<string> Unlocked_Upgrades = new List<string>();
         List<string> Unlocked_Units = new List<string>();
+        // Unit cap items received so far. Unlike units, every copy counts.
+        int ProgressiveCapItems;
+        int FillerCapItems;
         // What the mod announces in-game
         readonly GameFeed Feed = new GameFeed();
 

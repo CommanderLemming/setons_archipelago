@@ -63,7 +63,8 @@ class SupComWorld(World):
         """Data sent to the client when it connects (ReadSlotData in client/MainWindow.Connection.cs):
         the chosen options, plus the mission grid and the filler-only objectives it shows on the Mission Select tab."""
         DictToReturn = self.options.as_dict("difficulty", "sc1_campaigns", "sc1_missions", "fa_missions", "faction",
-                                            "sc1_play_as", "fa_play_as", "seraphim_missions")
+                                            "sc1_play_as", "fa_play_as", "seraphim_missions",
+                                            "starting_unit_cap")
         # Grid as [column][row] of names like "Liberation (Cybran)"; "" = blank.
         DictToReturn["GRID"] = [[data.level_label(*cell) if cell else "" for cell in column]
                                 for column in self.plan.grid]

@@ -89,6 +89,7 @@ NOTE: I did yoink an archipelago logo to use as the mod icon, that has a slightl
 - Forged Alliance: play as has the same options minus the canon faction option since there is none.
 - Seraphim don't have a supcom 1 campaign, so for canon missions it'll pick a random 6 campaign missions to run through. You can choose which campaign it'll pick for seraphim if you want a specific set of 6 missions.
 - Seraphim also don't normally appear as options for the FAF campaign, so they are treated like Aeon commanders
+- Starting unit cap (100-1000, default 300) is the cap you start with. The mission scripts' own unit caps are ignored; "Progressive Unit Cap" items raise yours by 100 up to 1000.
 - See CommanderLemming_supcom.yaml in the repo for an example yaml, it generates a nice grid with very little filler, and 2 drops in the first 1-2 missions, then 1 drop per objective.
 
 ### Setup for this mod/client
@@ -114,7 +115,11 @@ the grid. Beating the bottom-right mission completes the goal.
 
 ## Items and locations (Currently)
 ### Items
-Currently this is all units + "Nothing" if you have an excess of objectives (more details below)
+Currently this is all units + "Nothing" if you have an excess of objectives (more details below), plus unit cap items:
+- "Progressive Unit Cap" (progression): enough to go from your starting unit cap to 1000, each +100 (the last one only adds what's left, e.g. start at 250 = 7x +100 and 1x +50)
+- 10x "Unit Cap +50" (filler), which can take you past 1000
+
+Missions need a unit cap to be in logic: each campaign's 1st mission needs 200, then 300, 400, 600, 800, and 1000 for the 6th. If your first mission needs more than your starting cap, you get enough "Progressive Unit Cap" at the start.
 
 ### Locations
 This is all primary/secondary/bonus objectives. With a few exceptions:
@@ -158,9 +163,10 @@ This is because the first mission of all campaigns has a hard requirement to bui
     - Update the options editor since it is WONKY in the archipelago client
     - More accessibility work/readability on the client, potentially merge the console + map to one tab, or make the grid have (locked), (complete), (available) labels on them for colorblind users
     - ^Code readability pass and a release here - ideally make the repo public and share for more people to test and break
-3. Support for all SupCom 1 missions on the FAF client and FA missions, do another functional test **<- we are here**
-4. Unlockable unit cap
+3. Support for all SupCom 1 missions on the FAF client and FA missions, do another functional test 
+4. Unlockable unit cap **<- we are here**
 5. Buffs to units/economy (and maybe debuff traps)
+(aiming for another release here)
 6. Synchronous Events -> E.g. spawn units that attack, death link, etc.
 7. Distribute events to missions if a player is playing async (maybe set mission timestamps on events?)
 8. Total Mayhem unit support

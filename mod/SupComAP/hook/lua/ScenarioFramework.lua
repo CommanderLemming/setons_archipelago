@@ -1,5 +1,5 @@
 -- SupComAP hook (appended to /lua/ScenarioFramework.lua, after the FAF co-op hook).
--- Takes over the human army's unit/enhancement restrictions and reports mission victory.
+-- Takes over the human army's unit/enhancement restrictions and unit cap, and reports mission victory.
 --
 -- How hooks work: the game adds this file to the end of its own file of the same name. Each function here
 -- keeps the game's version in an APBase... variable, replaces it, and calls the original when needed.
@@ -48,6 +48,15 @@ do
     function RestrictEnhancements(enhancements)
         if not apApplying and AP.Active() then return end
         return APBaseRestrictEnhancements(enhancements)
+    end
+
+    -- Mission scripts raise the unit cap as the mission goes on. The multiworld decides the player's cap,
+    -- so theirs is ignored and the multiworld's is set again. Without a cap from the client (older seeds),
+    -- the script's cap is used.
+    local APBaseSetSharedUnitCap = SetSharedUnitCap
+    function SetSharedUnitCap(number)
+        if import('/mods/supcomap/lua/ap/unitcap.lua').Apply() then return end
+        return APBaseSetSharedUnitCap(number)
     end
 
     -- "New units available" would be misleading: unlocks come from the multiworld.

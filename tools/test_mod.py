@@ -70,6 +70,9 @@ end
 function reset_modules() modules = {} end
 
 ArmyBrains = { { Name = 'Player1' }, { Name = 'UEF' } }
+UNITCAPS = { 500, 500 }  -- army number -> unit cap
+function GetArmyUnitCap(army) return UNITCAPS[army] end
+function SetArmyUnitCap(army, cap) UNITCAPS[army] = cap end
 function GetArmyBrain(name) for i, b in ipairs(ArmyBrains) do if b.Name == name then return { GetArmyIndex = function() return i end } end end end
 ScenarioInfo = { Options = { ScenarioFile = '/maps/scca_coop_r01.v0020/scca_coop_r01_scenario.lua', Difficulty = 1 },
                  HumanPlayers = { Player1 = 1 } }
@@ -87,6 +90,7 @@ function EndOperation(success) rec('end', success) end
 function SpawnCommander(brain, unit, effect, name, pause, death, enh) rec('spawn', brain, unit, enh) end
 function RefreshRestrictions(army) rec('refresh', army) end
 function GetLeaderAndLocalFactions() return 'lobby', 'lobby' end
+function SetSharedUnitCap(number) rec('cap', number) SetArmyUnitCap(1, number) end
 """
 BASE_OBJECTIVES = r"""
 function AddObjective(objType, complete, title)
@@ -455,6 +459,49 @@ def test_unlock_summary():
                           "Unlocked upgrades: ACU: 2, SACU: 1"], summary(0)
     assert summary(3)[1:4:2] == ["Unlocked navy units: T1: 0, T2: 0, T3: 0",
                                  "Unlocked structures: T1: 0, T2: 1, T3: 0"], summary(3)
+
+
+def unit_caps(lua):
+    """Unit cap of the player's army and the enemy's."""
+    return list(lua.globals().UNITCAPS.values())
+
+
+def test_unit_cap_overrides_the_script():
+    """The player keeps the multiworld's unit cap when the script sets its own; other armies are untouched."""
+    lua = fresh((STATE % 1).replace("Seq = 1", "Seq = 1, UnitCap = 400"))
+    sf = lua.eval("import('/lua/scenarioframework.lua')")
+    sf.SetSharedUnitCap(660)
+    assert unit_caps(lua) == [400, 500], unit_caps(lua)
+    assert "cap" not in [c[0] for c in calls(lua)], "the script's cap never reaches the game"
+    assert "APLOG-UNITCAP scca_coop_r01 400" in logs(lua), logs(lua)
+    lua.globals().SetArmyUnitCap(2, 900)  # the script's caps for AI armies stay
+    lua.globals().SetArmyUnitCap(1, 2000)  # something else changes the player's: put back on the next check
+    lua.eval("import('/mods/supcomap/lua/ap/unitcap.lua')").Apply()
+    assert unit_caps(lua) == [400, 900], unit_caps(lua)
+
+
+def test_unit_cap_without_state_value():
+    """Seeds without unit cap items (no UnitCap) and inactive games keep the script's cap."""
+    for state in (STATE % 1, None, (STATE % 1).replace("scca_coop_r01", "scca_coop_r02") + "\nState.UnitCap = 400"):
+        lua = fresh(state)
+        lua.eval("import('/lua/scenarioframework.lua')").SetSharedUnitCap(660)
+        assert unit_caps(lua) == [660, 500], (state, unit_caps(lua))
+
+
+def test_unit_cap_item_received():
+    """A higher unit cap from the client is set and announced at the next check."""
+    lua = fresh(with_received([]).replace("Seq = 1", "Seq = 1, UnitCap = 300"))
+    lua.eval("import('/lua/scenarioframework.lua')").SetSharedUnitCap(480)
+    update(lua, with_received(["'Unlocked: Progressive Unit Cap from Bob'"], 2).replace("Seq = 2", "Seq = 2, UnitCap = 400"))
+    lua.eval("import('/mods/supcomap/lua/ap/unitcap.lua')").Apply()  # RefreshThread does this every 5 seconds
+    assert unit_caps(lua)[0] == 400, unit_caps(lua)
+    assert shown(lua) == ["Unlocked: Progressive Unit Cap from Bob", "Unit cap is now 400"], shown(lua)
+
+
+def test_unit_cap_at_mission_start():
+    """The cap is set when the mission starts, and the summary mentions it."""
+    lines = start_mission(with_received([]).replace("Seq = 1", "Seq = 1, UnitCap = 350"))
+    assert lines[-1] == "Unit cap: 350", lines
 
 
 def test_mod_info():

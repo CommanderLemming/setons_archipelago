@@ -62,9 +62,12 @@ function CheckForChanges()
     end
 end
 
---- Checks for news from the client every 5 seconds, for as long as the mission runs.
+--- Checks for news from the client every 5 seconds, for as long as the mission runs. Also puts the unit
+--- cap back to the multiworld's, whatever changed it (a new item, the mission script or the lobby).
 function RefreshThread()
+    local UnitCap = import('/mods/supcomap/lua/ap/unitcap.lua')
     while true do
+        UnitCap.Apply()
         WaitSeconds(5)
         CheckForChanges()
     end
