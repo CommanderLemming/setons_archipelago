@@ -37,6 +37,7 @@ Supreme Commander:
   fa_play_as: random_combos
   seraphim_missions: any_campaign
   starting_unit_cap: 300
+  starting_resource_efficiency: 80
   local_items: []
   non_local_items: []
   start_inventory: {}

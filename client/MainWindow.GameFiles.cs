@@ -185,10 +185,34 @@ namespace SupComClient
             return Math.Max(StartingUnitCap, progressive) + FillerCapStep * FillerCapItems;
         }
 
-        /// <summary>True for items that change what the player has in game: units, upgrades and unit cap.</summary>
+        // Resource efficiency items, as in the apworld's data.py: the player's production in percent of
+        // normal. Each progressive one adds ProgressiveEfficiencyStep up to MaxProgressiveEfficiency (the last
+        // one only what is left), and each filler one adds FillerEfficiencyStep on top.
+        const string ProgressiveEfficiencyItem = "Progressive Resource Efficiency";
+        const string FillerEfficiencyItem = "Resource Efficiency +10%";
+        const int MaxProgressiveEfficiency = 100;
+        const int ProgressiveEfficiencyStep = 5;
+        const int FillerEfficiencyStep = 10;
+
+        /// <summary>The player's resource efficiency in percent: the seed's start plus the items received.</summary>
+        int ResourceEfficiency()
+        {
+            int progressive = Math.Min(MaxProgressiveEfficiency, StartingEfficiency + ProgressiveEfficiencyStep * ProgressiveEfficiencyItems);
+            return Math.Max(StartingEfficiency, progressive) + FillerEfficiencyStep * FillerEfficiencyItems;
+        }
+
+        // Storage items, as in the apworld's data.py: each adds StorageMass and StorageEnergy to the
+        // player's max storage. The mod gives the difference whenever the totals go up.
+        const string StorageItem = "Storage Boost";
+        const int StorageMass = 500;
+        const int StorageEnergy = 10000;
+
+        /// <summary>True for items that change what the player has in game: units, upgrades, unit cap,
+        /// resource efficiency and storage.</summary>
         bool IsUnlock(string name)
         {
-            return Units.ContainsKey(name) || ACU_Upgrades.ContainsKey(name) || name == ProgressiveCapItem || name == FillerCapItem;
+            return Units.ContainsKey(name) || ACU_Upgrades.ContainsKey(name) || name == ProgressiveCapItem || name == FillerCapItem
+                || name == ProgressiveEfficiencyItem || name == FillerEfficiencyItem || name == StorageItem;
         }
 
         /// <summary>The contents of ap_state.lua for this mission, as Lua code: the mission and faction to
@@ -216,6 +240,8 @@ namespace SupComClient
             }
             body.AppendLine("    },");
             if (StartingUnitCap > 0) body.AppendLine("    UnitCap = " + UnitCap() + ",");
+            if (StartingEfficiency > 0) body.AppendLine("    ResourceEfficiency = " + ResourceEfficiency() + ",");
+            body.AppendLine("    ExtraStorage = { Mass = " + StorageMass * StorageItems + ", Energy = " + StorageEnergy * StorageItems + " },");
             body.AppendLine("    Unlocks = " + (Unlocked_Units.Count + Unlocked_Upgrades.Count) + ",");
             // For the summary at mission start. Upgrade names start like "UEF ACU " or "Seraphim SACU ".
             body.AppendLine("    AcuUpgrades = " + Unlocked_Upgrades.Count(u => u.StartsWith(facName) && u.Contains(" ACU ")) + ",");

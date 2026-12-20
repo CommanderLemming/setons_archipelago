@@ -6,8 +6,8 @@ Usage:
 Serves tools/logic_editor.html and loads the real world files on every page load. Save writes:
   requirements.json   unit groups each objective adds (data.py carries them forward), plus "_groups" (group names) and "_note" keys,
                       which the world ignores
-  data.py             only the item classifications, EXCLUDED_OBJECTIVES, FILLER_ONLY_OBJECTIVES and
-                      UNIT_CAP_REQUIREMENTS, only where changed
+  data.py             only the item classifications, EXCLUDED_OBJECTIVES, FILLER_ONLY_OBJECTIVES,
+                      UNIT_CAP_REQUIREMENTS and EFFICIENCY_REQUIREMENTS, only where changed
 Objective keys and titles come from missions.json (tools/extract_faf_data.py) and are read-only.
 """
 import argparse
@@ -31,10 +31,13 @@ CLASSES = {
 }
 # What an objective's drops can be -> the set in data.py that lists those objectives. Others are "normal".
 DROP_SETS = {"filler": "FILLER_ONLY_OBJECTIVES", "none": "EXCLUDED_OBJECTIVES"}
-# FAF map key -> unit cap the mission needs, in data.py. The highest cap the logic can ask for is 1000
-# (MAX_PROGRESSIVE_CAP in data.py).
-UNIT_CAPS = "UNIT_CAP_REQUIREMENTS"
-MAX_UNIT_CAP = 1000
+# Values a mission needs, raised with progressive items: field on the page -> (table in data.py, which maps
+# FAF map key -> value, highest value the logic can ask for, name in messages). The highest values are
+# MAX_PROGRESSIVE_CAP and MAX_PROGRESSIVE_EFFICIENCY in data.py.
+NEEDED = {
+    "unit_cap": ("UNIT_CAP_REQUIREMENTS", 1000, "unit cap"),
+    "efficiency": ("EFFICIENCY_REQUIREMENTS", 100, "resource efficiency"),
+}
 # Starting names for Qsfff's 18 groups, until the file has its own: (first UEF unit, UEF unit count).
 DEFAULT_NAMES = {
     ("MA12 Striker (UEF T1 Medium Tank)", 1): "T1 tank",
@@ -139,7 +142,8 @@ def load_groups(req, missions):
 def load():
     """Everything the page shows, read from the world files."""
     nodes = assignments(read("data.py"))
-    literal = {k: ast.literal_eval(nodes[k]) for k in ("ITEM_NAME_TO_ID", "LEVELS", UNIT_CAPS, *DROP_SETS.values())}
+    literal = {k: ast.literal_eval(nodes[k]) for k in ("ITEM_NAME_TO_ID", "LEVELS", *DROP_SETS.values(),
+                                                    *(table for table, _, _ in NEEDED.values()))}
     faction_of = {n: f for f in FACTIONS for n in ast.literal_eval(nodes[f"{f.lower()}_items"])}
     classes = classifications(nodes)
     missions = json.loads(read("missions.json"))["missions"]
@@ -156,7 +160,7 @@ def load():
         "missions": [{
             "map": m["map"],
             "level": levels[m["map"]][0], "number": levels[m["map"]][1], "tiers": levels[m["map"]][2],
-            "unit_cap": literal[UNIT_CAPS].get(m["map"]),
+            **{field: literal[table].get(m["map"]) for field, (table, _, _) in NEEDED.items()},
             "objectives": [{**o, "needs": needs[m["map"]][o["key"]],
                             "note": req.get(m["map"], {}).get(o["key"], {}).get("_note", ""),
                             "drops": next((d for d, name in DROP_SETS.items()
@@ -231,8 +235,10 @@ def new_data_py(data, src):
             _, _, comment = lines[hits[0]].partition(",  #")
             lines[hits[0]] = f"{key}{CLASSES[item['cls']]}," + (f"  #{comment}" if comment else "")
 
-    # The unit cap table, before the sets above it, so their line numbers stay right.
-    lines = new_unit_caps(data, nodes, lines)
+    # The unit cap and efficiency tables, bottom one first and before the sets above them, so the line
+    # numbers of the others stay right.
+    for field in sorted(NEEDED, key=lambda f: -nodes[NEEDED[f][0]].lineno):
+        lines = new_needed_table(data, nodes, lines, field)
 
     # The sets of objectives with special drops. Bottom set first, so the line numbers of the other one stay right.
     for drops, name in sorted(DROP_SETS.items(), key=lambda d: -nodes[d[1]].lineno):
@@ -250,14 +256,20 @@ def new_data_py(data, src):
     return eol.join(lines)
 
 
-def new_unit_caps(data, nodes, lines):
-    """data.py's lines with UNIT_CAP_REQUIREMENTS updated. Kept entries keep their line and comment,
-    unless their cap changed."""
-    node = nodes[UNIT_CAPS]
-    if node.lineno < max(nodes[name].lineno for name in DROP_SETS.values()):
-        raise ValueError(f"{UNIT_CAPS} must come after the objective sets in data.py.")
+def needed_values(data, field):
+    """FAF map key -> the value the page gives the mission in this field, for missions that have one."""
+    return {m["map"]: m[field] for m in data["missions"] if m[field] is not None}
+
+
+def new_needed_table(data, nodes, lines, field):
+    """data.py's lines with the field's table (e.g. UNIT_CAP_REQUIREMENTS) updated. Kept entries keep
+    their line and comment, unless their value changed."""
+    name = NEEDED[field][0]
+    node = nodes[name]
+    if node.lineno < max(nodes[n].lineno for n in DROP_SETS.values()):
+        raise ValueError(f"{name} must come after the objective sets in data.py.")
     was = ast.literal_eval(node)
-    now = {m["map"]: m["unit_cap"] for m in data["missions"] if m["unit_cap"] is not None}
+    now = needed_values(data, field)
     if now == was:
         return lines
     label = {m["map"]: m["level"] for m in data["missions"]}
@@ -269,8 +281,8 @@ def new_unit_caps(data, nodes, lines):
         elif m.group(1) in now:
             key = m.group(1)
             block.append(line if now[key] == was[key] else f'    "{key}": {now[key]},  # {label.get(key, "")}')
-    block += [f'    "{k}": {cap},  # {label.get(k, "")}' for k, cap in now.items() if k not in was]
-    return lines[:node.lineno - 1] + ([f"{UNIT_CAPS} = {{", *block, "}"] if now else [f"{UNIT_CAPS} = {{}}"]) \
+    block += [f'    "{k}": {value},  # {label.get(k, "")}' for k, value in now.items() if k not in was]
+    return lines[:node.lineno - 1] + ([f"{name} = {{", *block, "}"] if now else [f"{name} = {{}}"]) \
         + lines[node.end_lineno:]
 
 
@@ -287,18 +299,19 @@ def save(data):
                     if not classes[unit].startswith("progression"):
                         raise ValueError(f"{unit} is required by an objective, so it must be progression.")
     for mission in data["missions"]:
-        cap = mission["unit_cap"]
-        if cap is not None and (type(cap) is not int or not 0 <= cap <= MAX_UNIT_CAP):
-            raise ValueError(f"{mission['level']}: the unit cap must be empty or a whole number from 0 to {MAX_UNIT_CAP}.")
+        for field, (_, top, label) in NEEDED.items():
+            value = mission[field]
+            if value is not None and (type(value) is not int or not 0 <= value <= top):
+                raise ValueError(f"{mission['level']}: the {label} must be empty or a whole number from 0 to {top}.")
     src = read("data.py")
     requirements = dump_requirements(new_requirements(data, json.loads(read("requirements.json"))))
     data_py = new_data_py(data, src)
     reparsed = assignments(data_py)  # never write a data.py that doesn't say what was asked for
     if classifications(reparsed) != classes:
         raise ValueError("data.py would not parse back to the same classifications; nothing was saved.")
-    caps = {m["map"]: m["unit_cap"] for m in data["missions"] if m["unit_cap"] is not None}
-    if ast.literal_eval(reparsed[UNIT_CAPS]) != caps:
-        raise ValueError("data.py would not parse back to the same unit caps; nothing was saved.")
+    for field, (table, _, label) in NEEDED.items():
+        if ast.literal_eval(reparsed[table]) != needed_values(data, field):
+            raise ValueError(f"data.py would not parse back to the same {label} values; nothing was saved.")
     write("requirements.json", requirements)
     if data_py != src:
         write("data.py", data_py)

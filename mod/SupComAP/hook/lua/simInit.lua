@@ -1,6 +1,6 @@
 -- SupComAP hook (appended to /lua/simInit.lua, after the FAF co-op hook).
--- Runs while the mission loads: swaps the player's units, applies the unlocks and unit cap, and shows the
--- first messages.
+-- Runs while the mission loads: swaps the player's units, applies the unlocks, unit cap, resource
+-- efficiency and extra storage, and shows the first messages.
 
 do
     local AP = import('/mods/supcomap/lua/ap/core.lua')
@@ -30,6 +30,8 @@ do
             Restrictions.Apply()
             APBaseBeginSessionMapSetup()
             import('/mods/supcomap/lua/ap/unitcap.lua').Apply()
+            import('/mods/supcomap/lua/ap/storage.lua').Apply()
+            import('/mods/supcomap/lua/ap/efficiency.lua').Apply()
             ForkThread(Restrictions.RefreshThread)
             Messages.AnnounceActive()
         else

@@ -90,6 +90,7 @@ NOTE: I did yoink an archipelago logo to use as the mod icon, that has a slightl
 - Seraphim don't have a supcom 1 campaign, so for canon missions it'll pick a random 6 campaign missions to run through. You can choose which campaign it'll pick for seraphim if you want a specific set of 6 missions.
 - Seraphim also don't normally appear as options for the FAF campaign, so they are treated like Aeon commanders
 - Starting unit cap (100-1000, default 300) is the cap you start with. The mission scripts' own unit caps are ignored; "Progressive Unit Cap" items raise yours by 100 up to 1000.
+- Starting resource efficiency (50-100%, default 80) is the mass and energy production you start with, as a percentage of normal. It scales the income of all your units (extractors, generators, fabricators, commanders), not reclaim or build costs. "Progressive Resource Efficiency" items raise it by 5% up to 100%.
 - See CommanderLemming_supcom.yaml in the repo for an example yaml, it generates a nice grid with very little filler, and 2 drops in the first 1-2 missions, then 1 drop per objective.
 
 ### Setup for this mod/client
@@ -115,11 +116,17 @@ the grid. Beating the bottom-right mission completes the goal.
 
 ## Items and locations (Currently)
 ### Items
-Currently this is all units + "Nothing" if you have an excess of objectives (more details below), plus unit cap items:
+Currently this is all units + "Storage Boost" if you have an excess of objectives (more details below), plus unit cap and resource efficiency items:
 - "Progressive Unit Cap" (progression): enough to go from your starting unit cap to 1000, each +100 (the last one only adds what's left, e.g. start at 250 = 7x +100 and 1x +50)
 - 10x "Unit Cap +50" (filler), which can take you past 1000
+- "Progressive Resource Efficiency" (progression): enough to go from your starting resource efficiency to 100%, each +5% (e.g. start at 80% = 4 of them)
+- 10x "Resource Efficiency +10%" (filler), which can take you past 100%, up to 200%
+
+"Storage Boost" (filler) raises your max storage by 500 mass and 10,000 energy in every mission. It only adds space; you still have to fill it.
 
 Missions need a unit cap to be in logic: each campaign's 1st mission needs 200, then 300, 400, 600, 800, and 1000 for the 6th. If your first mission needs more than your starting cap, you get enough "Progressive Unit Cap" at the start.
+
+Missions also need a resource efficiency to be in logic: each campaign's 3rd and 4th missions need 90%, and its 5th and 6th and all Forged Alliance missions need 100%. Likewise, if your first mission needs more than you start with, you get enough "Progressive Resource Efficiency" at the start.
 
 ### Locations
 This is all primary/secondary/bonus objectives. With a few exceptions:
@@ -151,7 +158,7 @@ These objectives only give filler items:
 ### How they interact in generation
 We will calculate the number of objectives that the campaign will have, and the number of unlocks that you'll need for all units.
 - If units \> locations, some locations will have more drops, prioritizing early missions
-- If locations \> units, we're just generating a "Nothing" filler item for each location above the unit count. This is to be replaced with future stuff.
+- If locations \> units, each location above the unit count gets a "Storage Boost" filler item.
 
 ### Anti-softlock items
 By default, the options will try to hand you a starting inventory of a t1 bomber, a t1 sub, a t1 tank, and a t1 frigate. 

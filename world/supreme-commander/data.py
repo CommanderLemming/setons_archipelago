@@ -8,7 +8,7 @@ needs are in requirements.json (ported from Qsfff's per-objective rules). The fu
 Step 1 to 4 at the bottom put them together for one player; world.py calls them.
 
 tools/logic_editor.py reads this file and edits DEFAULT_ITEM_CLASSIFICATIONS, EXCLUDED_OBJECTIVES,
-FILLER_ONLY_OBJECTIVES and UNIT_CAP_REQUIREMENTS, so keep them as plain literals.
+FILLER_ONLY_OBJECTIVES, UNIT_CAP_REQUIREMENTS and EFFICIENCY_REQUIREMENTS, so keep them as plain literals.
 """
 from __future__ import annotations
 
@@ -27,7 +27,8 @@ from .options import FaPlayAs, Sc1PlayAs, SeraphimMissions
 if TYPE_CHECKING:
     from .world import SupComWorld
 
-# Item ids: UEF from 1000, Cybran from 2000, Aeon from 3000, Seraphim from 4000, filler and unit cap from 5000.
+# Item ids: UEF from 1000, Cybran from 2000, Aeon from 3000, Seraphim from 4000, filler, unit cap and
+# resource efficiency from 5000.
 ITEM_NAME_TO_ID = {
     "Snoop (UEF T1 Land Scout)": 1000,
     "Mech Marine (UEF T1 Light Assault Bot)": 1001,
@@ -387,6 +388,9 @@ ITEM_NAME_TO_ID = {
     "Nothing": 5000,
     "Progressive Unit Cap": 5001,
     "Unit Cap +50": 5002,
+    "Storage Boost": 5003,
+    "Progressive Resource Efficiency": 5004,
+    "Resource Efficiency +10%": 5005,
 }
 # How important each item is to the generator: "progression" items can unlock locations, "useful" ones
 # are nice to have and "filler" ones are minor. Anything used in requirements.json must be progression,
@@ -750,6 +754,9 @@ DEFAULT_ITEM_CLASSIFICATIONS = {
     "Nothing": ItemClassification.filler,
     "Progressive Unit Cap": ItemClassification.progression | ItemClassification.useful,
     "Unit Cap +50": ItemClassification.filler,
+    "Storage Boost": ItemClassification.filler,
+    "Progressive Resource Efficiency": ItemClassification.progression | ItemClassification.useful,
+    "Resource Efficiency +10%": ItemClassification.filler,
 }
 
 # Items by faction. Only items of the factions in play are added to the pool.
@@ -1116,8 +1123,15 @@ sera_items = [
     "Seraphim SACU Enhanced Sensor System",
     "Seraphim SACU Personal Shield Generator",
 ]
+# Storage items: each "Storage Boost" adds STORAGE_MASS mass and STORAGE_ENERGY energy to the player's
+# max storage. They fill the drops left over when there are more locations than units to hand out.
+# The client works the totals out the same way (StateBody() in client/MainWindow.GameFiles.cs).
+# "Nothing" keeps its id for older seeds, but new ones don't use it.
+STORAGE_ITEM = "Storage Boost"
+STORAGE_MASS = 500
+STORAGE_ENERGY = 10000
 # Given when there are more locations than units to hand out.
-filler_items = ["Nothing"]
+filler_items = [STORAGE_ITEM]
 
 # Unit cap items. Each "Progressive Unit Cap" adds CAP_STEP up to MAX_PROGRESSIVE_CAP (the last one only
 # adds what is left), so the pool has enough of them to go from starting_unit_cap to MAX_PROGRESSIVE_CAP.
@@ -1128,6 +1142,19 @@ FILLER_CAP_ITEM = "Unit Cap +50"
 MAX_PROGRESSIVE_CAP = 1000
 CAP_STEP = 100
 FILLER_CAP_ITEMS = 10
+
+# Resource efficiency items: the player's mass and energy production, in percent of normal. Each
+# "Progressive Resource Efficiency" adds EFFICIENCY_STEP up to MAX_PROGRESSIVE_EFFICIENCY (the last one only
+# adds what is left), so the pool has enough of them to go from starting_resource_efficiency to
+# MAX_PROGRESSIVE_EFFICIENCY. The FILLER_EFFICIENCY_ITEMS "Resource Efficiency +10%" items add on top of that
+# and are never needed by the logic. The client works the percentage out the same way
+# (ResourceEfficiency() in client/MainWindow.GameFiles.cs).
+PROGRESSIVE_EFFICIENCY_ITEM = "Progressive Resource Efficiency"
+FILLER_EFFICIENCY_ITEM = "Resource Efficiency +10%"
+MAX_PROGRESSIVE_EFFICIENCY = 100
+EFFICIENCY_STEP = 5
+FILLER_EFFICIENCY_STEP = 10
+FILLER_EFFICIENCY_ITEMS = 10
 
 # Faction names used by the logic, each with its name in the YAML options and its items.
 FACTIONS = ["UEF", "Cybran", "Aeon", "Sera"]  # index + 1 is the faction digit in location ids
@@ -1196,7 +1223,7 @@ EXCLUDED_OBJECTIVES = {
     ("scca_coop_e06", "M3S2"),  # Stone Wall: "Break the siege" - not offered in game
 }
 
-# Objectives that give one drop, always filler (a minor unit or "Nothing"), so nobody has to do them.
+# Objectives that give one drop, always filler (a minor unit or a storage boost), so nobody has to do them.
 FILLER_ONLY_OBJECTIVES = {
     ("scca_coop_r05", "M3H1"),  # Unlock: "Hex5 Killed" - hidden; means killing your ally (alternate ending)
     ("scca_coop_a04", "M2B1"),  # Entity: "Flying Fortress" - build 40 to 80 strategic bombers
@@ -1246,6 +1273,30 @@ UNIT_CAP_REQUIREMENTS = {
     "x1ca_coop_004": 1000,  # Meltdown
     "x1ca_coop_005": 1000,  # Mind Games
     "x1ca_coop_006": 1000,  # Overlord
+}
+
+# FAF map key -> resource efficiency (percent of normal production) every objective of the mission needs.
+# The logic turns it into a number of "Progressive Resource Efficiency" items, depending on
+# starting_resource_efficiency. Missions not listed need none.
+EFFICIENCY_REQUIREMENTS = {
+    "scca_coop_r03": 90,  # Defrag
+    "scca_coop_r04": 90,  # Mainframe Tango
+    "scca_coop_r05": 100,  # Unlock
+    "scca_coop_r06": 100,  # Freedom
+    "scca_coop_e03": 90,  # Metal Shark
+    "scca_coop_e04": 90,  # Vaccine
+    "scca_coop_e05": 100,  # Forge
+    "scca_coop_e06": 100,  # Stone Wall
+    "scca_coop_a03": 90,  # High Tide
+    "scca_coop_a04": 90,  # Entity
+    "scca_coop_a05": 100,  # Shining Star
+    "scca_coop_a06": 100,  # Beginnings
+    "x1ca_coop_001": 100,  # Black Day
+    "x1ca_coop_002": 100,  # Dawn
+    "x1ca_coop_003": 100,  # Red Flag
+    "x1ca_coop_004": 100,  # Meltdown
+    "x1ca_coop_005": 100,  # Mind Games
+    "x1ca_coop_006": 100,  # Overlord
 }
 
 # FAF map key -> its objectives, and FAF map key -> objective key -> faction -> required units.
@@ -1539,42 +1590,68 @@ def starting_count(world: SupComWorld, name: str) -> int:
     return world.options.start_inventory.value.get(name, 0) + world.options.start_inventory_from_pool.value.get(name, 0)
 
 
-def copies_for_cap(start: int, cap: int) -> int:
-    """How many "Progressive Unit Cap" items it takes to get from the starting cap to at least cap."""
-    return max(0, -(-(min(cap, MAX_PROGRESSIVE_CAP) - start) // CAP_STEP))
+@dataclass(frozen=True)
+class Progressive:
+    """A value the player raises with items, like the unit cap: it starts at an option's value, each
+    progressive item adds step up to maximum (the last one only adds what is left), and the filler items
+    add on top of that. Missions need the value in requirements."""
+    option: str  # option name in the YAML
+    label: str  # for messages, e.g. "unit cap"
+    item: str  # the progressive item
+    filler_item: str
+    fillers: int  # how many filler items the pool has
+    maximum: int
+    step: int
+    requirements: dict[str, int]  # FAF map key -> value needed
+
+    def start(self, world: SupComWorld) -> int:
+        return getattr(world.options, self.option).value
+
+    def copies_for(self, start: int, needed: int) -> int:
+        """How many progressive items it takes to get from start to at least needed."""
+        return max(0, -(-(min(needed, self.maximum) - start) // self.step))
+
+    def copies_needed(self, world: SupComWorld, map_key: str) -> int:
+        """How many progressive items the mission's objectives need."""
+        return self.copies_for(self.start(world), self.requirements.get(map_key, 0))
+
+    def items(self, world: SupComWorld) -> list[str]:
+        """The items to hand out: enough progressive ones to reach maximum, and the fillers, less any
+        copies the player starts with."""
+        progressive = self.copies_for(self.start(world), self.maximum) - starting_count(world, self.item)
+        filler = self.fillers - starting_count(world, self.filler_item)
+        return [self.item] * max(0, progressive) + [self.filler_item] * max(0, filler)
+
+    def start_items(self, world: SupComWorld, grid: Grid, units: list[str]) -> int:
+        """How many progressive items the player must be given at the start, so that the first mission's
+        objectives can be reached at all. Takes them out of units."""
+        first_level = grid[0][0][0]
+        needed = self.copies_needed(world, LEVELS[first_level][1])
+        needed = min(needed - starting_count(world, self.item), units.count(self.item))
+        if needed <= 0:
+            return 0
+        logging.warning(f"Supreme Commander: {world.player_name}'s first mission ({first_level}) needs a "
+                        f"{self.label} of {self.requirements[LEVELS[first_level][1]]}, more than {self.option}. "
+                        f"Giving {needed} {self.item} at the start.")
+        for _ in range(needed):
+            units.remove(self.item)
+        return needed
 
 
-def unit_cap_items(world: SupComWorld) -> list[str]:
-    """The unit cap items to hand out: enough "Progressive Unit Cap" to reach MAX_PROGRESSIVE_CAP, and
-    the "Unit Cap +50" fillers, less any copies the player starts with."""
-    start = world.options.starting_unit_cap.value
-    progressive = copies_for_cap(start, MAX_PROGRESSIVE_CAP) - starting_count(world, PROGRESSIVE_CAP_ITEM)
-    filler = FILLER_CAP_ITEMS - starting_count(world, FILLER_CAP_ITEM)
-    return [PROGRESSIVE_CAP_ITEM] * max(0, progressive) + [FILLER_CAP_ITEM] * max(0, filler)
-
-
-def start_cap_items(world: SupComWorld, grid: Grid, units: list[str]) -> int:
-    """How many "Progressive Unit Cap" items the player must be given at the start, so that the first
-    mission's objectives can be reached at all. Takes them out of units."""
-    first_map = LEVELS[grid[0][0][0]][1]
-    needed = copies_for_cap(world.options.starting_unit_cap.value, UNIT_CAP_REQUIREMENTS.get(first_map, 0))
-    needed = min(needed - starting_count(world, PROGRESSIVE_CAP_ITEM), units.count(PROGRESSIVE_CAP_ITEM))
-    if needed <= 0:
-        return 0
-    logging.warning(f"Supreme Commander: {world.player_name}'s first mission ({grid[0][0][0]}) needs a unit cap "
-                    f"of {UNIT_CAP_REQUIREMENTS[first_map]}, more than starting_unit_cap. "
-                    f"Giving {needed} {PROGRESSIVE_CAP_ITEM} at the start.")
-    for _ in range(needed):
-        units.remove(PROGRESSIVE_CAP_ITEM)
-    return needed
+UNIT_CAP = Progressive("starting_unit_cap", "unit cap", PROGRESSIVE_CAP_ITEM, FILLER_CAP_ITEM, FILLER_CAP_ITEMS,
+                       MAX_PROGRESSIVE_CAP, CAP_STEP, UNIT_CAP_REQUIREMENTS)
+EFFICIENCY = Progressive("starting_resource_efficiency", "resource efficiency", PROGRESSIVE_EFFICIENCY_ITEM,
+                         FILLER_EFFICIENCY_ITEM, FILLER_EFFICIENCY_ITEMS, MAX_PROGRESSIVE_EFFICIENCY,
+                         EFFICIENCY_STEP, EFFICIENCY_REQUIREMENTS)
+PROGRESSIVES = [UNIT_CAP, EFFICIENCY]
 
 
 def choose_units(world: SupComWorld, factions: set[str]) -> list[str]:
     """Every unit and upgrade of the factions in play that the player doesn't start with, and the unit
-    cap items."""
+    cap and resource efficiency items."""
     start = set(world.options.start_inventory.value) | set(world.options.start_inventory_from_pool.value)
     units = [item for fac in FACTIONS if fac in factions for item in FACTION_ITEMS[fac] if item not in start]
-    return units + unit_cap_items(world)
+    return units + [item for progressive in PROGRESSIVES for item in progressive.items(world)]
 
 
 def count_drops(objectives: int, units: int) -> list[int]:
@@ -1604,9 +1681,9 @@ def collect_objectives(world: SupComWorld, grid: Grid) -> list[Objective]:
 def plan_drops(objectives: list[Objective], filler_only: set[Objective],
                units: list[str]) -> tuple[dict[Objective, int], int]:
     """Decides how many drops each objective gives. Returns that, and how many of those drops have room
-    for a unit; the others can only be "Nothing"."""
+    for a unit; the others can only be a storage boost."""
     normal = [o for o in objectives if o not in filler_only]
-    # Filler-only objectives take one minor unit each. If there aren't enough, the rest give "Nothing".
+    # Filler-only objectives take one minor unit each. If there aren't enough, the rest give storage boosts.
     minor = sum(DEFAULT_ITEM_CLASSIFICATIONS[name] == ItemClassification.filler for name in units)
     spare = min(minor, len(filler_only))
     drops = dict(zip(normal, count_drops(len(normal), len(units) - spare))) | dict.fromkeys(filler_only, 1)
@@ -1620,9 +1697,10 @@ class SeedPlan:
     grid: Grid
     drops: dict[Objective, int]  # number of drops of every objective that gives any
     filler_only: set[Objective]  # the ones whose drops are always filler
-    units: list[str]  # units, upgrades and unit cap items to hand out
-    room: int  # how many drops can hold a unit; the others are "Nothing"
-    start_cap: int  # "Progressive Unit Cap" items given at the start, so the first mission can be played
+    units: list[str]  # units, upgrades, unit cap and resource efficiency items to hand out
+    room: int  # how many drops can hold a unit; the others are storage boosts
+    # Progressive items given at the start, so the first mission can be played, e.g. "Progressive Unit Cap": 1
+    start_items: dict[str, int]
 
 
 def plan_seed(world: SupComWorld) -> SeedPlan:
@@ -1632,9 +1710,9 @@ def plan_seed(world: SupComWorld) -> SeedPlan:
     objectives = collect_objectives(world, grid)
     filler_only = {o for o in objectives if (LEVELS[o[0]][1], o[2]) in FILLER_ONLY_OBJECTIVES}
     units = choose_units(world, {fac for _, (_, fac) in placed_missions(grid)})
-    start_cap = start_cap_items(world, grid, units)
+    start_items = {p.item: p.start_items(world, grid, units) for p in PROGRESSIVES}
     drops, room = plan_drops(objectives, filler_only, units)
-    return SeedPlan(grid, drops, filler_only, units, room, start_cap)
+    return SeedPlan(grid, drops, filler_only, units, room, start_items)
 
 
 def entrance_name(level: str, faction: str, key: str) -> str:
@@ -1690,15 +1768,16 @@ def connect_neighbours(grid: Grid, entries: dict[Mission, Region], wins: dict[Mi
 
 
 def fill_item_pool(world: SupComWorld, plan: SeedPlan) -> None:
-    """Step 3 (create_items): adds one item per location to the pool: every unit, then "Nothing" for the
+    """Step 3 (create_items): adds one item per location to the pool: every unit, then storage boosts for the
     drops left over. Units that don't fit, even with MAX_COPIES drops per objective, are given at the start."""
     # Archipelago would now swap the start_inventory_from_pool items for filler, and warn about ones it
     # can't find. choose_units() already left them out, so there is nothing to swap. This can't be done
     # any earlier: Archipelago gives them to the player between steps 1 and 2.
     world.options.start_inventory_from_pool.value = {}
 
-    for _ in range(plan.start_cap):
-        world.multiworld.push_precollected(world.create_item(PROGRESSIVE_CAP_ITEM))
+    for name, count in plan.start_items.items():
+        for _ in range(count):
+            world.multiworld.push_precollected(world.create_item(name))
     units = list(plan.units)
     world.random.shuffle(units)
     # Minor units first, so they stay in the pool: the filler-only objectives need them.
@@ -1706,21 +1785,21 @@ def fill_item_pool(world: SupComWorld, plan: SeedPlan) -> None:
     for name in units[plan.room:]:
         world.multiworld.push_precollected(world.create_item(name))
     pool = units[:plan.room]
-    pool += ["Nothing"] * (sum(plan.drops.values()) - len(pool))
+    pool += [STORAGE_ITEM] * (sum(plan.drops.values()) - len(pool))
     world.multiworld.itempool += [world.create_item(name) for name in pool]
 
 
 def set_rules(world: SupComWorld, plan: SeedPlan) -> None:
-    """Step 4 (set_rules): opens each objective only once the player has the units and the unit cap it
-    needs, and makes reaching the "Victory" event the goal."""
-    start = world.options.starting_unit_cap.value
+    """Step 4 (set_rules): opens each objective only once the player has the units, unit cap and resource
+    efficiency it needs, and makes reaching the "Victory" event the goal."""
     for level, fac, key in plan.drops:
         map_key = LEVELS[level][1]
         rule = requirement_rule(requirement_groups(map_key, key, fac))
-        copies = copies_for_cap(start, UNIT_CAP_REQUIREMENTS.get(map_key, 0))
-        if copies:
-            cap_rule = Has(PROGRESSIVE_CAP_ITEM, count=copies)
-            rule = cap_rule if rule is None else rule & cap_rule
+        for progressive in PROGRESSIVES:
+            copies = progressive.copies_needed(world, map_key)
+            if copies:
+                needed = Has(progressive.item, count=copies)
+                rule = needed if rule is None else rule & needed
         if rule is not None:
             world.set_rule(world.get_entrance(entrance_name(level, fac, key)), rule)
     world.set_completion_rule(Has("Victory"))

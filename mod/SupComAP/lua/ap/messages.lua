@@ -52,6 +52,11 @@ local UNIT_KINDS = {
 -- Blueprint categories for tiers 1 to 4.
 local TIERS = { 'TECH1', 'TECH2', 'TECH3', 'EXPERIMENTAL' }
 
+--- Extra storage as text, e.g. "+1000 mass, +20000 energy".
+function StorageText(storage)
+    return '+' .. (storage.Mass or 0) .. ' mass, +' .. (storage.Energy or 0) .. ' energy'
+end
+
 --- One line per kind of unit with what is unlocked for the faction being played, and one for upgrades.
 --- Units everyone can always build (basic_unlocks.lua) aren't counted.
 function UnlockSummary(state)
@@ -90,6 +95,13 @@ function UnlockSummary(state)
     if state.UnitCap then
         table.insert(lines, 'Unit cap: ' .. state.UnitCap)
     end
+    if state.ResourceEfficiency then
+        table.insert(lines, 'Resource efficiency: ' .. state.ResourceEfficiency .. '%')
+    end
+    local storage = state.ExtraStorage
+    if storage and ((storage.Mass or 0) > 0 or (storage.Energy or 0) > 0) then
+        table.insert(lines, 'Extra storage: ' .. StorageText(storage))
+    end
     return lines
 end
 
@@ -123,6 +135,13 @@ function AnnounceNew(old, new)
     announced = math.max(announced, table.getn(received))
     if new.UnitCap and old.UnitCap and new.UnitCap > old.UnitCap then
         table.insert(lines, { 'Unit cap is now ' .. new.UnitCap, GREEN })
+    end
+    if new.ResourceEfficiency and old.ResourceEfficiency and new.ResourceEfficiency > old.ResourceEfficiency then
+        table.insert(lines, { 'Resource efficiency is now ' .. new.ResourceEfficiency .. '%', GREEN })
+    end
+    local was, now = old.ExtraStorage, new.ExtraStorage
+    if was and now and ((now.Mass or 0) > (was.Mass or 0) or (now.Energy or 0) > (was.Energy or 0)) then
+        table.insert(lines, { 'Extra storage is now ' .. StorageText(now), GREEN })
     end
 
     -- Items for other players. This list drops old events, so new ones are told apart by their Id.

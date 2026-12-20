@@ -1,4 +1,5 @@
-"""Options players set in their YAML: difficulty, campaigns, number of missions, factions and unit cap.
+"""Options players set in their YAML: difficulty, campaigns, number of missions, factions, unit cap and
+resource efficiency.
 
 The docstring of each option class is shown to players, in the template YAML and on the website's
 options page. Based on original work by Qsfff.
@@ -165,6 +166,22 @@ class StartingUnitCap(Range):
     default = 300
 
 
+class StartingResourceEfficiency(Range):
+    """
+    Mass and energy production you start with, in percent of normal. It applies to all your units'
+    production (extractors, generators, fabricators, commanders), not to reclaim or build costs.
+    The pool has enough "Progressive Resource Efficiency" items to raise it to 100, each adding 5 (the last
+    one only adds what is left). Each campaign's third and fourth missions need 90, its fifth and sixth
+    and all Forged Alliance missions need 100. 10 "Resource Efficiency +10%" filler items can take it past 100.
+    If your first mission needs more than this, you get enough "Progressive Resource Efficiency" at the start.
+    """
+    display_name = "Starting resource efficiency"
+
+    range_start = 50
+    range_end = 100
+    default = 80
+
+
 class StartingUnits(StartInventoryPool):
     """
     Items you start with, taken out of the item pool. Names must match exactly.
@@ -204,6 +221,7 @@ class SupComOptions(PerGameCommonOptions):
     fa_play_as: FaPlayAs
     seraphim_missions: SeraphimMissions
     starting_unit_cap: StartingUnitCap
+    starting_resource_efficiency: StartingResourceEfficiency
     start_inventory_from_pool: StartingUnits  # like start_inventory, but takes the items out of the pool
 
 
@@ -218,8 +236,8 @@ option_groups = [
         [Faction, Sc1PlayAs, FaPlayAs, SeraphimMissions],
     ),
     OptionGroup(
-        "Unit cap",
-        [StartingUnitCap],
+        "Unit cap and economy",
+        [StartingUnitCap, StartingResourceEfficiency],
     ),
 ]
 

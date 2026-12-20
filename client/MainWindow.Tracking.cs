@@ -151,7 +151,7 @@ namespace SupComClient
         {
             if (TheSession == null) return;
             IReadOnlyList<ItemInfo> items = TheSession.Items.AllItemsReceived;
-            int progressiveCap = 0, fillerCap = 0;
+            int progressiveCap = 0, fillerCap = 0, progressiveEfficiency = 0, fillerEfficiency = 0, storage = 0;
             foreach (ItemInfo item in items)
             {
                 string name = item.ItemName ?? "";
@@ -159,10 +159,16 @@ namespace SupComClient
                 else if (ACU_Upgrades.ContainsKey(name) && !Unlocked_Upgrades.Contains(name)) Unlocked_Upgrades.Add(name);
                 else if (name == ProgressiveCapItem) progressiveCap++;
                 else if (name == FillerCapItem) fillerCap++;
+                else if (name == ProgressiveEfficiencyItem) progressiveEfficiency++;
+                else if (name == FillerEfficiencyItem) fillerEfficiency++;
+                else if (name == StorageItem) storage++;
             }
             // Counted again every time, because the list always holds everything received so far.
             ProgressiveCapItems = progressiveCap;
             FillerCapItems = fillerCap;
+            ProgressiveEfficiencyItems = progressiveEfficiency;
+            FillerEfficiencyItems = fillerEfficiency;
+            StorageItems = storage;
             Feed.AddReceived(items, TheSession.ConnectionInfo.Slot, item => IsUnlock(item.ItemName ?? ""));
         }
 

@@ -65,6 +65,9 @@ namespace SupComClient
                 Unlocked_Upgrades.Clear();
                 ProgressiveCapItems = 0;
                 FillerCapItems = 0;
+                ProgressiveEfficiencyItems = 0;
+                FillerEfficiencyItems = 0;
+                StorageItems = 0;
                 Feed.Clear();
             }
             SeedTag = newSeedTag;
@@ -129,6 +132,15 @@ namespace SupComClient
             {
                 if (cap is not long startCap || startCap < 100 || startCap > MaxProgressiveCap) throw new InvalidDataException("bad starting_unit_cap");
                 StartingUnitCap = (int)startCap;
+            }
+
+            // Likewise for resource efficiency: older seeds leave production alone.
+            StartingEfficiency = 0;
+            if (slotData.TryGetValue("starting_resource_efficiency", out object? efficiency))
+            {
+                if (efficiency is not long startEfficiency || startEfficiency < 1 || startEfficiency > MaxProgressiveEfficiency)
+                    throw new InvalidDataException("bad starting_resource_efficiency");
+                StartingEfficiency = (int)startEfficiency;
             }
 
             // Mission -> objective keys. Seeds from older apworlds don't have it.

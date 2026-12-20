@@ -73,6 +73,28 @@ ArmyBrains = { { Name = 'Player1' }, { Name = 'UEF' } }
 UNITCAPS = { 500, 500 }  -- army number -> unit cap
 function GetArmyUnitCap(army) return UNITCAPS[army] end
 function SetArmyUnitCap(army, cap) UNITCAPS[army] = cap end
+STORAGE = {}  -- 'Army Mass' / 'Army Energy' -> extra storage given with brain:GiveStorage
+for _, b in ipairs(ArmyBrains) do
+    function b:GiveStorage(kind, amount)
+        local key = self.Name .. ' ' .. kind
+        STORAGE[key] = (STORAGE[key] or 0) + amount
+    end
+end
+-- Buffs: BuffBlueprint registers a definition, and the stand-in for /lua/sim/buff.lua records the
+-- buff on the unit (REPLACE: a unit has one buff of each type).
+Buffs = {}
+function BuffBlueprint(def) Buffs[def.Name] = def return def.Name end
+UNITS = { {}, {} }  -- army number -> its units
+function make_unit(army, complete)
+    local unit = { Army = army, BuffsOf = {}, complete = complete or 1 }
+    function unit:GetArmy() return self.Army end
+    function unit:GetFractionComplete() return self.complete end
+    table.insert(UNITS[army], unit)
+    return unit
+end
+for i, b in ipairs(ArmyBrains) do
+    function b:GetListOfUnits(cats, needIdle) return UNITS[i] end
+end
 function GetArmyBrain(name) for i, b in ipairs(ArmyBrains) do if b.Name == name then return { GetArmyIndex = function() return i end } end end end
 ScenarioInfo = { Options = { ScenarioFile = '/maps/scca_coop_r01.v0020/scca_coop_r01_scenario.lua', Difficulty = 1 },
                  HumanPlayers = { Player1 = 1 } }
@@ -100,6 +122,16 @@ function AddObjective(objType, complete, title)
     return obj
 end
 """
+BASE_BUFF = r"""
+function ApplyBuff(unit, name)
+    local def = Buffs[name]
+    unit.BuffsOf[def.BuffType] = def
+end
+"""
+BASE_UNIT = r"""
+function ClassUnit(base) return function(t) return setmetatable(t, { __index = base }) end end
+Unit = { OnStopBeingBuilt = function(self, builder, layer) self.built = true end }
+"""
 BASE_INIT = "function SetupSession() end\nfunction BeginSessionMapSetup() end\n"
 BASE_ENV = "function OnPopulate() end\nfunction OnStart() end\n"
 
@@ -119,6 +151,8 @@ def fresh(state):
     files["/lua/scenarioframework.lua"] = BASE_SF + read("hook/lua/ScenarioFramework.lua")
     files["/lua/simobjectives.lua"] = BASE_OBJECTIVES + read("hook/lua/SimObjectives.lua")
     files["/lua/scenarioenvironment.lua"] = BASE_ENV + read("hook/lua/scenarioEnvironment.lua")
+    files["/lua/sim/buff.lua"] = BASE_BUFF
+    files["/lua/sim/unit.lua"] = BASE_UNIT + read("hook/lua/sim/Unit.lua")
     if state is not None:
         files["/mods/supcomap/ap_state.lua"] = state
     return lua
@@ -502,6 +536,116 @@ def test_unit_cap_at_mission_start():
     """The cap is set when the mission starts, and the summary mentions it."""
     lines = start_mission(with_received([]).replace("Seq = 1", "Seq = 1, UnitCap = 350"))
     assert lines[-1] == "Unit cap: 350", lines
+
+
+def storage(lua):
+    """Extra storage given so far, as {'Army Kind': amount}."""
+    return dict(lua.globals().STORAGE.items())
+
+
+def with_storage(state, mass, energy):
+    """A state file with this ExtraStorage."""
+    return state.replace("Seq = ", "ExtraStorage = { Mass = %d, Energy = %d }, Seq = " % (mass, energy), 1)
+
+
+def test_storage_at_mission_start():
+    """The extra storage is given to the player when the mission starts, and the summary mentions it."""
+    lua = fresh(with_storage(with_received([]), 1000, 20000))
+    lua.eval("import('/mods/supcomap/lua/ap/restrictions.lua')").RefreshThread = lua.eval("function() end")
+    lua.globals().FILES["/lua/siminit.lua"] = BASE_INIT + read("hook/lua/simInit.lua")
+    lua.execute("ScenarioInfo.OpEnded = true")
+    lua.eval("import('/lua/siminit.lua')").BeginSessionMapSetup()
+    assert storage(lua) == {"Player1 Mass": 1000, "Player1 Energy": 20000}, storage(lua)
+    assert shown(lua)[-1] == "Extra storage: +1000 mass, +20000 energy", shown(lua)
+    assert "APLOG-STORAGE scca_coop_r01 1000 20000" in logs(lua), logs(lua)
+
+
+def test_storage_given_once():
+    """Applying again gives nothing more; a new boost gives only the difference, and is announced."""
+    lua = fresh(with_storage(with_received([]), 500, 10000))
+    apply = lua.eval("import('/mods/supcomap/lua/ap/storage.lua')").Apply
+    assert apply()
+    assert not apply(), "nothing new to give"
+    assert storage(lua) == {"Player1 Mass": 500, "Player1 Energy": 10000}, storage(lua)
+    update(lua, with_storage(with_received(["'Unlocked: Storage Boost from Bob'"], 2), 1000, 20000))
+    apply()  # RefreshThread does this every 5 seconds
+    assert storage(lua) == {"Player1 Mass": 1000, "Player1 Energy": 20000}, storage(lua)
+    assert shown(lua) == ["Unlocked: Storage Boost from Bob", "Extra storage is now +1000 mass, +20000 energy"], shown(lua)
+
+
+def test_storage_without_state_value():
+    """Older clients (no ExtraStorage), no boosts and inactive games give no storage and say nothing."""
+    for state in (STATE % 1, None, with_storage(STATE % 1, 0, 0),
+                  with_storage((STATE % 1).replace("scca_coop_r01", "scca_coop_r02"), 500, 10000)):
+        lua = fresh(state)
+        lua.eval("import('/mods/supcomap/lua/ap/storage.lua')").Apply()
+        assert storage(lua) == {}, (state, storage(lua))
+    lines = start_mission(with_storage(with_received([]), 0, 0))
+    assert not any("storage" in line for line in lines), lines
+
+
+def with_efficiency(state, pct):
+    """A state file with this ResourceEfficiency."""
+    return state.replace("Seq = ", "ResourceEfficiency = %d, Seq = " % pct, 1)
+
+
+def production(unit):
+    """The (mass, energy) production multiplier of a unit's resource efficiency buff, or None."""
+    buff = unit.BuffsOf["APEFFICIENCY"]
+    return buff and (buff.Affects.MassProduction.Mult, buff.Affects.EnergyProduction.Mult)
+
+
+def test_efficiency_at_mission_start():
+    """The player's finished units get the start percentage; the summary mentions it."""
+    lua = fresh(with_efficiency(with_received([]), 80))
+    acu, building, enemy = lua.globals().make_unit(1), lua.globals().make_unit(1, 0.5), lua.globals().make_unit(2)
+    lua.eval("import('/mods/supcomap/lua/ap/restrictions.lua')").RefreshThread = lua.eval("function() end")
+    lua.globals().FILES["/lua/siminit.lua"] = BASE_INIT + read("hook/lua/simInit.lua")
+    lua.execute("ScenarioInfo.OpEnded = true")
+    lua.eval("import('/lua/siminit.lua')").BeginSessionMapSetup()
+    assert production(acu) == (0.8, 0.8), production(acu)
+    assert production(building) is None, "unfinished units wait until they are built"
+    assert production(enemy) is None, "other armies are untouched"
+    assert "APLOG-EFFICIENCY scca_coop_r01 80" in logs(lua), logs(lua)
+    assert "Resource efficiency: 80%" in shown(lua), shown(lua)
+
+
+def test_efficiency_item_received():
+    """A higher percentage replaces every unit's buff at the next check, and is announced."""
+    lua = fresh(with_efficiency(with_received([]), 80))
+    units = [lua.globals().make_unit(1) for _ in range(3)]
+    efficiency = lua.eval("import('/mods/supcomap/lua/ap/efficiency.lua')")
+    assert efficiency.Apply()
+    update(lua, with_efficiency(with_received(["'Unlocked: Progressive Resource Efficiency from Bob'"], 2), 85))
+    efficiency.Apply()  # RefreshThread does this every 5 seconds
+    assert [production(u) for u in units] == [(0.85, 0.85)] * 3, [production(u) for u in units]
+    assert shown(lua) == ["Unlocked: Progressive Resource Efficiency from Bob", "Resource efficiency is now 85%"], shown(lua)
+    assert "APLOG-EFFICIENCY scca_coop_r01 85" in logs(lua), logs(lua)
+
+
+def test_efficiency_on_new_units():
+    """Units get the buff as soon as they finish building; the enemy's don't."""
+    lua = fresh(with_efficiency(STATE % 1, 150))
+    unit_class = lua.eval("import('/lua/sim/unit.lua')").Unit
+    mine, theirs = lua.globals().make_unit(1, 0), lua.globals().make_unit(2)
+    for unit in (mine, theirs):
+        lua.globals().setmetatable(unit, lua.table(__index=unit_class))
+        unit.complete = 1
+        unit.OnStopBeingBuilt(unit, None, "Land")
+        assert unit.built, "the game's own OnStopBeingBuilt still runs"
+    assert production(mine) == (1.5, 1.5), production(mine)
+    assert production(theirs) is None
+
+
+def test_efficiency_without_state_value():
+    """Older seeds (no ResourceEfficiency) and inactive games leave production alone and say nothing."""
+    for state in (STATE % 1, None, with_efficiency((STATE % 1).replace("scca_coop_r01", "scca_coop_r02"), 80)):
+        lua = fresh(state)
+        unit = lua.globals().make_unit(1)
+        assert not lua.eval("import('/mods/supcomap/lua/ap/efficiency.lua')").Apply()
+        assert production(unit) is None, state
+    lines = start_mission(with_received([]))
+    assert not any("efficiency" in line for line in lines), lines
 
 
 def test_mod_info():

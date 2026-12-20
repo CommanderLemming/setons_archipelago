@@ -55,6 +55,9 @@ namespace SupComClient
         int Difficulty;
         // The seed's starting_unit_cap, from the slot data. 0 = a seed without unit cap items: leave the cap alone.
         int StartingUnitCap;
+        // The seed's starting_resource_efficiency (percent), from the slot data. 0 = a seed without resource
+        // efficiency items: leave production alone.
+        int StartingEfficiency;
 
         // FastTick runs every second; SlowTick, which reads the game logs, every five.
         DispatcherTimer fastTimer = new DispatcherTimer();
@@ -79,6 +82,11 @@ namespace SupComClient
         // Unit cap items received so far. Unlike units, every copy counts.
         int ProgressiveCapItems;
         int FillerCapItems;
+        // Resource efficiency items received so far. Every copy counts.
+        int ProgressiveEfficiencyItems;
+        int FillerEfficiencyItems;
+        // "Storage Boost" items received so far.
+        int StorageItems;
         // What the mod announces in-game
         readonly GameFeed Feed = new GameFeed();
 

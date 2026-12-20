@@ -157,6 +157,7 @@ function issues() {
   names.forEach((n, i) => { if (!n || names.indexOf(n) !== i) errors.push(`Group name "${n}" is empty or used twice.`); });
   for (const m of D.missions) {
     if (m.unit_cap != null && !(Number.isInteger(m.unit_cap) && m.unit_cap >= 0 && m.unit_cap <= 1000)) errors.push(`${m.level}: the unit cap must be empty or a whole number from 0 to 1000.`);
+    if (m.efficiency != null && !(Number.isInteger(m.efficiency) && m.efficiency >= 0 && m.efficiency <= 100)) errors.push(`${m.level}: the resource efficiency must be empty or a whole number from 0 to 100.`);
   }
   D.groups.forEach((g, i) => {
     if (!used[i]) return;
@@ -229,15 +230,17 @@ function missionTable(m, mi) {
   }).join('');
   const free = m.objectives.filter(o => !allNeeds(m, o).size).length;
   const capChanged = m.unit_cap !== saved.missions[mi].unit_cap;
+  const efficiencyChanged = m.efficiency !== saved.missions[mi].efficiency;
   return `<section class="mission"><div class="bar"><h2>${m.number}. ${esc(m.level)}</h2><span class="dim">${m.objectives.length} objectives, ${free} with no requirement, grid tier ${m.tiers.join('/')}</span>
-    <label title="Unit cap every objective of this mission needs, from Progressive Unit Cap items. Empty = none.">Unit cap needed <input type="number" min="0" max="1000" step="50" style="width:6em${capChanged ? ';outline:2px solid var(--edit)' : ''}" data-act="unitCap" data-v="${mi}" value="${m.unit_cap ?? ''}" placeholder="none"></label></div>
+    <label title="Unit cap every objective of this mission needs, from Progressive Unit Cap items. Empty = none.">Unit cap needed <input type="number" min="0" max="1000" step="50" style="width:6em${capChanged ? ';outline:2px solid var(--edit)' : ''}" data-act="unitCap" data-v="${mi}" value="${m.unit_cap ?? ''}" placeholder="none"></label>
+    <label title="Resource efficiency (percent of normal production) every objective of this mission needs, from Progressive Resource Efficiency items. Empty = none.">Efficiency needed <input type="number" min="0" max="100" step="5" style="width:5em${efficiencyChanged ? ';outline:2px solid var(--edit)' : ''}" data-act="efficiency" data-v="${mi}" value="${m.efficiency ?? ''}" placeholder="none">%</label></div>
     <div class="scroll"><table class="grid"><thead><tr><th class="obj">Objective</th>${D.groups.map((g, i) => `<th class="g"><button data-act="gotoGroup" data-v="${i}" title="Edit the units in &quot;${esc(g.name)}&quot;">${esc(g.name)}</button></th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div></section>`;
 }
 
 // The Objectives tab: mission picker, legend and the grids.
 function viewObjectives() {
   return `<div class="bar">
-      <label>Mission <select data-act="mission"><option value="all">All missions</option>${D.missions.map((m, i) => `<option value="${i}" ${ui.mission === String(i) ? 'selected' : ''}>${m.number}. ${esc(m.level)}${m.unit_cap != null ? ` (cap ${m.unit_cap})` : ''}</option>`).join('')}</select></label>
+      <label>Mission <select data-act="mission"><option value="all">All missions</option>${D.missions.map((m, i) => `<option value="${i}" ${ui.mission === String(i) ? 'selected' : ''}>${m.number}. ${esc(m.level)}${m.unit_cap != null ? ` (cap ${m.unit_cap})` : ''}${m.efficiency != null ? ` (${m.efficiency}%)` : ''}</option>`).join('')}</select></label>
       <span class="dim">Requirements of primary objectives carry over to every later phase. Mission Complete needs them all.</span>
     </div>
     <div class="legend" style="margin-bottom:14px"><span><i class="swatch" style="background:var(--accent)"></i>Added by this objective</span><span><i class="swatch" style="background:var(--soft)"></i>Inherited from an earlier phase (locked)</span><span><i class="swatch" style="border:2px solid var(--edit)"></i>Changed since last save</span><span>Click an objective for its units and notes.</span></div>
@@ -342,6 +345,7 @@ const changes = {
   mission(_, e) { ui.mission = e.value; ui.open = null; render(); },
   drops(v, e) { edit(() => obj(v).drops = e.value); },
   unitCap(v, e) { edit(() => D.missions[v].unit_cap = e.value.trim() === '' ? null : Number(e.value)); },
+  efficiency(v, e) { edit(() => D.missions[v].efficiency = e.value.trim() === '' ? null : Number(e.value)); },
   note(v, e) { edit(() => obj(v).note = e.value, false); },
   groupName(v, e) {
     edit(() => {
