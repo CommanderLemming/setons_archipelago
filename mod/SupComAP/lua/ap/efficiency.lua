@@ -14,18 +14,12 @@ local AP = import('/mods/supcomap/lua/ap/core.lua')
 
 local BUFF_TYPE = 'APEFFICIENCY'
 
---- The resource efficiency the player should have, in percent, or nil if the client doesn't set one
---- (older seeds) or the mod is off.
+--- The resource efficiency the player should have, in percent, or nil if the mod is off.
 function Desired()
     if not AP.Active() then
         return nil
     end
-    local state = AP.GetState()
-    local pct = state and tonumber(state.ResourceEfficiency)
-    if not pct or pct <= 0 then
-        return nil
-    end
-    return math.floor(pct)
+    return math.floor(AP.GetState().ResourceEfficiency)
 end
 
 --- Name of the buff for this percentage, defining it the first time. Buffs can be defined at any time;
@@ -50,7 +44,7 @@ end
 
 --- Gives a finished unit of the player's the buff for the current percentage, unless it already has it.
 function ApplyToUnit(unit, pct)
-    if unit.Dead or (unit.Army or unit:GetArmy()) ~= AP.PlayerArmy() or unit:GetFractionComplete() < 1 then
+    if not AP.IsFinishedPlayerUnit(unit) then
         return
     end
     pct = pct or Desired()
@@ -68,8 +62,8 @@ function Apply()
     if not pct then
         return false
     end
-    local brain = ArmyBrains[AP.PlayerArmy()]
-    for _, unit in ipairs(brain:GetListOfUnits(categories.ALLUNITS, false) or {}) do
+    local brain, units = AP.PlayerUnits()
+    for _, unit in ipairs(units) do
         ApplyToUnit(unit, pct)
     end
     if brain.APEfficiency ~= pct then

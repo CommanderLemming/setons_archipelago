@@ -24,11 +24,11 @@ namespace SupComClient
         {
             // SupComAP.json: the missions, and the item names with the game's id for each.
             string dataPath = Path.Combine(AppDir, "SupComAP.json");
-            ClientData Data = JsonConvert.DeserializeObject<ClientData>(File.ReadAllText(dataPath))
+            ClientData data = JsonConvert.DeserializeObject<ClientData>(File.ReadAllText(dataPath))
                 ?? throw new InvalidDataException("Could not read " + dataPath);
-            foreach (var (facKey, fac) in Data.Factions)
+            foreach (var (facKey, fac) in data.Factions)
             {
-                int faction = Array.IndexOf(ApFactionNames, facKey);
+                int faction = Factions.FromName(facKey);
                 if (faction < 0) throw new InvalidDataException("Unknown faction " + facKey + " in " + dataPath);
                 foreach (var unit in fac.Units)
                 {
@@ -37,7 +37,7 @@ namespace SupComClient
                 }
                 foreach (var upgrade in fac.Upgrades)
                 {
-                    ACU_Upgrades.Add(upgrade.Key, upgrade.Value);
+                    Upgrades.Add(upgrade.Key, upgrade.Value);
                     // "UEF ACU Personal Shield Generator": faction, ACU or SACU, then the enhancement.
                     Match m = Regex.Match(upgrade.Key, @"^\S+ (S?ACU) (.*)$");
                     UpgradeList.Add(new UpgradeInfo
@@ -49,18 +49,22 @@ namespace SupComClient
                     });
                 }
             }
-            foreach (var level in Data.Levels) Levels.Add(level.Key, level.Value);
+            foreach (var (name, level) in data.Levels)
+            {
+                Levels.Add(name, level);
+                LevelByMapKey.Add(MapKey(name), name);
+            }
 
             // missions.json: the objectives. They are the Archipelago locations, and their order defines
             // the location ids (see the apworld's data.py).
             string missionsPath = Path.Combine(AppDir, "missions.json");
-            MissionsFile Missions = JsonConvert.DeserializeObject<MissionsFile>(File.ReadAllText(missionsPath))
+            MissionsFile missions = JsonConvert.DeserializeObject<MissionsFile>(File.ReadAllText(missionsPath))
                 ?? throw new InvalidDataException("Could not read " + missionsPath);
             // objective_descriptions.json: FAF map key -> objective key -> what to do, for the optional or missable objectives.
             string descriptionsPath = Path.Combine(AppDir, "objective_descriptions.json");
-            var Descriptions = JsonConvert.DeserializeObject<Dictionary<string, Dictionary<string, string>>>(File.ReadAllText(descriptionsPath))
+            var descriptions = JsonConvert.DeserializeObject<Dictionary<string, Dictionary<string, string>>>(File.ReadAllText(descriptionsPath))
                 ?? throw new InvalidDataException("Could not read " + descriptionsPath);
-            foreach (MissionData mission in Missions.Missions)
+            foreach (MissionData mission in missions.Missions)
             {
                 var index = new Dictionary<string, int>();
                 for (int i = 0; i < mission.Objectives.Count; i++) index[mission.Objectives[i].Key] = i;
@@ -71,7 +75,7 @@ namespace SupComClient
                 {
                     int part = titles[objective.Title] = titles.GetValueOrDefault(objective.Title) + 1;
                     if (part > 1) objective.Title += " (Part " + part + ")";
-                    objective.Description = Descriptions.GetValueOrDefault(mission.Map)?.GetValueOrDefault(objective.Key) ?? "";
+                    objective.Description = descriptions.GetValueOrDefault(mission.Map)?.GetValueOrDefault(objective.Key) ?? "";
                 }
                 Objectives[mission.Map] = mission.Objectives;
                 MapVersion[mission.Map] = int.Parse(mission.Version);
@@ -103,7 +107,7 @@ namespace SupComClient
         }
 
         /// <summary>FAF map key for a level: "Liberation" gives "scca_coop_r01".</summary>
-        string MapKey(string level) => Levels[level].Faf_Map.ToLowerInvariant();
+        string MapKey(string level) => Levels[level].FafMap.ToLowerInvariant();
 
         /// <summary>Mission number used in location ids: "Defrag" gives 3.</summary>
         int MissionNumber(string level) => Levels[level].Number;
@@ -269,6 +273,8 @@ namespace SupComClient
         static readonly string[] CombatStatNames = { "Health", "Damage", "Regen", "Range", "Vision", "Rate of Fire", "Mobility" };
         static readonly string[] CombatTierKeys = { "T1", "T2", "T3", "EXP" };
         static readonly string[] CombatTierLabels = { "T1 & ACU", "T2", "T3", "Experimental" };
+        // The tiers as the Unlocks tab labels its rows.
+        static readonly string[] CombatTierShortNames = { "T1", "T2", "T3", "Experimental" };
         const string BuildRateItem = "Build Rate Upgrade";
         // Item name -> the (stat index, tier index) pairs one copy raises.
         static readonly Dictionary<string, (int Stat, int Tier)[]> CombatUpgradeItemStats = BuildCombatUpgradeItems();
@@ -293,7 +299,7 @@ namespace SupComClient
         /// resource efficiency, storage and combat upgrades.</summary>
         bool IsUnlock(string name)
         {
-            return Units.ContainsKey(name) || ACU_Upgrades.ContainsKey(name) || name == ProgressiveCapItem || name == FillerCapItem
+            return Units.ContainsKey(name) || Upgrades.ContainsKey(name) || name == ProgressiveCapItem || name == FillerCapItem
                 || name == ProgressiveEfficiencyItem || name == FillerEfficiencyItem || name == StorageItem
                 || CombatUpgradeItemStats.ContainsKey(name);
         }
@@ -302,35 +308,36 @@ namespace SupComClient
         /// expect, what is unlocked and what to announce. Leaves out Seq, which differs on every write.</summary>
         string StateBody(LevelData level)
         {
-            string facName = level.faction switch { 0 => "UEF", 1 => "Cybran", 2 => "Aeon", _ => "Sera" };
+            // Upgrade names start with the faction, e.g. "UEF ACU " or "Seraphim SACU ".
+            string facPrefix = Factions.Name(level.Faction) + " ";
 
             StringBuilder body = new StringBuilder();
             body.AppendLine("    Seed = '" + SeedTag + "',");
             body.AppendLine("    Map = '" + MapKey(level.Name) + "',");
-            body.AppendLine("    Faction = " + level.faction + ",");
+            body.AppendLine("    Faction = " + level.Faction + ",");
             body.AppendLine("    Difficulty = " + Difficulty + ",");
             body.AppendLine("    Units = {");
-            foreach (string unit in Unlocked_Units) body.AppendLine("        '" + Units[unit] + "',");
+            foreach (string unit in UnlockedUnits) body.AppendLine("        '" + Units[unit] + "',");
             body.AppendLine("    },");
             // Enhancements of the mission's faction that haven't been received yet stay locked.
             body.AppendLine("    Enhancements = {");
-            foreach (var upgrade in ACU_Upgrades)
+            foreach (var upgrade in Upgrades)
             {
-                if (upgrade.Key.Contains(facName) && !Unlocked_Upgrades.Contains(upgrade.Key))
+                if (upgrade.Key.StartsWith(facPrefix) && !UnlockedUpgrades.Contains(upgrade.Key))
                 {
                     body.AppendLine("        '" + upgrade.Value + "',");
                 }
             }
             body.AppendLine("    },");
-            if (StartingUnitCap > 0) body.AppendLine("    UnitCap = " + UnitCap() + ",");
-            if (StartingEfficiency > 0) body.AppendLine("    ResourceEfficiency = " + ResourceEfficiency() + ",");
+            body.AppendLine("    UnitCap = " + UnitCap() + ",");
+            body.AppendLine("    ResourceEfficiency = " + ResourceEfficiency() + ",");
             body.AppendLine("    ExtraStorage = { Mass = " + StorageMass * StorageItems + ", Energy = " + StorageEnergy * StorageItems + " },");
             body.AppendLine("    CombatUpgrades = { " + string.Join(", ", CombatStatKeys.Select((stat, s) => stat + " = { "
                 + string.Join(", ", CombatTierKeys.Select((tier, t) => tier + " = " + CombatUpgradeItems[s, t])) + " }")) + " },");
-            body.AppendLine("    Unlocks = " + (Unlocked_Units.Count + Unlocked_Upgrades.Count) + ",");
-            // For the summary at mission start. Upgrade names start like "UEF ACU " or "Seraphim SACU ".
-            body.AppendLine("    AcuUpgrades = " + Unlocked_Upgrades.Count(u => u.StartsWith(facName) && u.Contains(" ACU ")) + ",");
-            body.AppendLine("    SacuUpgrades = " + Unlocked_Upgrades.Count(u => u.StartsWith(facName) && u.Contains(" SACU ")) + ",");
+            body.AppendLine("    Unlocks = " + (UnlockedUnits.Count + UnlockedUpgrades.Count) + ",");
+            // For the summary at mission start.
+            body.AppendLine("    AcuUpgrades = " + UnlockedUpgrades.Count(u => u.StartsWith(facPrefix + "ACU ")) + ",");
+            body.AppendLine("    SacuUpgrades = " + UnlockedUpgrades.Count(u => u.StartsWith(facPrefix + "SACU ")) + ",");
             Feed.AppendTo(body);
             return body.ToString();
         }

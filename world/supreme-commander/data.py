@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 import logging
 import pkgutil
+from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -28,7 +29,7 @@ if TYPE_CHECKING:
     from .world import SupComWorld
 
 # Item ids: UEF from 1000, Cybran from 2000, Aeon from 3000, Seraphim from 4000, filler, unit cap,
-# resource efficiency and combat upgrades from 5000.
+# resource efficiency and combat upgrades from 5001.
 ITEM_NAME_TO_ID = {
     "Snoop (UEF T1 Land Scout)": 1000,
     "Mech Marine (UEF T1 Light Assault Bot)": 1001,
@@ -385,7 +386,6 @@ ITEM_NAME_TO_ID = {
     "Seraphim SACU Overcharge": 4077,
     "Seraphim SACU Enhanced Sensor System": 4078,
     "Seraphim SACU Personal Shield Generator": 4079,
-    "Nothing": 5000,
     "Progressive Unit Cap": 5001,
     "Unit Cap +50": 5002,
     "Storage Boost": 5003,
@@ -784,7 +784,6 @@ DEFAULT_ITEM_CLASSIFICATIONS = {
     "Seraphim SACU Overcharge": ItemClassification.useful,
     "Seraphim SACU Enhanced Sensor System": ItemClassification.useful,
     "Seraphim SACU Personal Shield Generator": ItemClassification.useful,
-    "Nothing": ItemClassification.filler,
     "Progressive Unit Cap": ItemClassification.progression | ItemClassification.useful,
     "Unit Cap +50": ItemClassification.filler,
     "Storage Boost": ItemClassification.filler,
@@ -1107,7 +1106,7 @@ aeon_items = [
     "Aeon SACU Reacton Refractor",
     "Aeon SACU Nano-Repair System",
 ]
-sera_items = [
+seraphim_items = [
     "Selen (Seraphim T1 Combat Scout)",
     "Thaam (Seraphim T1 Medium Tank)",
     "Ia-istle (Seraphim T1 Mobile Anti-Air Gun)",
@@ -1192,7 +1191,6 @@ sera_items = [
 # Storage items: each "Storage Boost" adds STORAGE_MASS mass and STORAGE_ENERGY energy to the player's
 # max storage. They fill the drops left over when there are more locations than units to hand out.
 # The client works the totals out the same way (StateBody() in client/MainWindow.GameFiles.cs).
-# "Nothing" keeps its id for older seeds, but new ones don't use it.
 STORAGE_ITEM = "Storage Boost"
 STORAGE_MASS = 500
 STORAGE_ENERGY = 10000
@@ -1242,10 +1240,10 @@ COMBAT_PIECE_ITEMS = {stat: [f"{tier} {stat} Upgrade" for tier in COMBAT_TIER_LA
 # player's builders. build_rate_upgrades copies.
 BUILD_RATE_ITEM = "Build Rate Upgrade"
 
-# Faction names used by the logic, each with its name in the YAML options and its items.
-FACTIONS = ["UEF", "Cybran", "Aeon", "Sera"]  # index + 1 is the faction digit in location ids
-FACTION_OPTION = {"UEF": "uef", "Cybran": "cybran", "Aeon": "aeon", "Sera": "sera"}
-FACTION_ITEMS = {"UEF": uef_items, "Cybran": cybran_items, "Aeon": aeon_items, "Sera": sera_items}
+# Faction names used by the logic and in location names, and each faction's items. The "faction" option
+# uses the same names in lower case.
+FACTIONS = ["UEF", "Cybran", "Aeon", "Seraphim"]  # index + 1 is the faction digit in location ids
+FACTION_ITEMS = {"UEF": uef_items, "Cybran": cybran_items, "Aeon": aeon_items, "Seraphim": seraphim_items}
 
 # With split_rewards on, main objectives give units and side objectives give buffs (see side_objectives()).
 # The progressive items and STORAGE_ITEM can go anywhere: the logic needs the progressive ones early, some
@@ -1434,12 +1432,19 @@ def is_location(map_key: str, key: str, faction: str) -> bool:
     return (map_key, key) not in EXCLUDED_OBJECTIVES and faction in objective.get("factions", FACTIONS)
 
 
+def all_objectives() -> Iterator[tuple[str, int, str, str, int, str, str]]:
+    """Every objective of every level, for every faction, including those that aren't locations:
+    (level, mission number, FAF map key, faction, index in missions.json, objective key, display name)."""
+    for level, (mission, map_key, _) in LEVELS.items():
+        for fac in FACTIONS:
+            for index, (key, name) in enumerate(objective_names(map_key)):
+                yield level, mission, map_key, fac, index, key, name
+
+
 # Every location that can exist, for all factions and the most drops. A seed uses some of them.
 LOCATION_NAME_TO_ID = {
-    location_name(level, name, fac, c): location_id(fac, mission, i, c)
-    for level, (mission, map_key, _) in LEVELS.items()
-    for fac in FACTIONS
-    for i, (key, name) in enumerate(objective_names(map_key))
+    location_name(level, name, fac, c): location_id(fac, mission, index, c)
+    for level, mission, map_key, fac, index, key, name in all_objectives()
     if is_location(map_key, key, fac)
     for c in range(MAX_COPIES)
 }
@@ -1516,12 +1521,24 @@ def spread_by_difficulty(world: SupComWorld, pool: list[Mission], count: int) ->
     return picks
 
 
+def missions_of(campaigns: list[str], faction: str | None = None) -> list[Mission]:
+    """These Supreme Commander 1 campaigns' missions, as their own faction or the given one."""
+    return [(level, faction or own) for own, levels in (SC1_CAMPAIGNS[c] for c in campaigns) for level in levels]
+
+
+def warn_if_capped(world: SupComWorld, option: str, asked: int, available: int, play_as: str) -> None:
+    """Says so when the options ask for more missions than they allow."""
+    if asked > available:
+        logging.warning(f"Supreme Commander ({world.player_name}): {option} is {asked}, but only {available} "
+                        f"can be picked with these options ({play_as}), so you get {available}.")
+
+
 def choose_levels(world: SupComWorld) -> tuple[list[Mission], list[Mission]]:
     """(level, faction) pairs to place, following the options: Supreme Commander 1 missions, then
-    Forged Alliance missions. No pair comes up twice."""
-    # Read the options, and stop with a clear message if they leave nothing to play.
+    Forged Alliance missions. No pair comes up twice. Stops with a clear message if the options leave
+    nothing to play."""
     options = world.options
-    factions = [f for f in FACTIONS if FACTION_OPTION[f] in options.faction.value]
+    factions = [f for f in FACTIONS if f.lower() in options.faction.value]
     campaigns = [c for c in SC1_CAMPAIGNS if c in options.sc1_campaigns.value]
     sc1_count, fa_count = options.sc1_missions.value, options.fa_missions.value
     if not factions:
@@ -1531,74 +1548,71 @@ def choose_levels(world: SupComWorld) -> tuple[list[Mission], list[Mission]]:
                           "sc1_campaigns, or set sc1_missions to 0.")
     if not sc1_count and not fa_count:
         raise OptionError(f"Supreme Commander ({world.player_name}): sc1_missions and fa_missions can't both be 0.")
-
-    def missions_of(names: list[str], faction: str | None = None) -> list[Mission]:
-        """These campaigns' missions, as their own faction or the given one."""
-        return [(level, faction or own) for own, levels in (SC1_CAMPAIGNS[c] for c in names) for level in levels]
-
-    def warn_if_capped(option: str, asked: int, available: int, play_as: str) -> None:
-        """Says so when the options ask for more missions than they allow."""
-        if asked > available:
-            logging.warning(f"Supreme Commander ({world.player_name}): {option} is {asked}, but only {available} "
-                            f"can be picked with these options ({play_as}), so you get {available}.")
-
-    # Supreme Commander 1 missions: pick a spread from easy to hard, then give them their factions.
-    sc1: list[Mission] = []
-    if sc1_count:
-        pool = missions_of(campaigns)
-        if options.sc1_play_as == Sc1PlayAs.option_canon_faction:
-            # Only the campaigns of the factions picked.
-            pool = [(level, own) for level, own in pool if own in factions]
-            if not pool and "Sera" not in factions:
-                raise OptionError(f"Supreme Commander ({world.player_name}): with sc1_play_as canon_faction, "
-                                  "sc1_campaigns needs the campaign of at least one faction in your faction list.")
-        if options.sc1_play_as == Sc1PlayAs.option_random_combos:
-            # Draw from every mission and faction pair, so a mission can come back as another faction.
-            combos = [(level, fac) for level, _ in pool for fac in factions]
-            warn_if_capped("sc1_missions", sc1_count, len(combos), f"sc1_play_as {options.sc1_play_as.current_key}")
-            sc1 = spread_by_difficulty(world, combos, sc1_count)
-        else:
-            if pool:  # an empty pool here means canon Seraphim only, which has its own cap
-                warn_if_capped("sc1_missions", sc1_count, len(pool),
-                               f"sc1_play_as {options.sc1_play_as.current_key}")
-            sc1 = spread_by_difficulty(world, pool, sc1_count)
-            if options.sc1_play_as == Sc1PlayAs.option_random_faction_per_mission:
-                sc1 = [(level, world.random.choice(factions)) for level, _ in sc1]
-            elif options.sc1_play_as == Sc1PlayAs.option_every_faction:
-                sc1 = [(level, fac) for level, _ in sc1 for fac in factions]
-            elif "Sera" in factions:
-                # Seraphim has no campaign of its own, so it gets extra missions.
-                source = options.seraphim_missions
-                names = campaigns if source == SeraphimMissions.option_any_campaign else [source.current_key]
-                sc1 += spread_by_difficulty(world, missions_of(names, "Sera"), min(sc1_count, CAMPAIGN_SIZE))
-
-    # Forged Alliance missions: the finale is always one of them, the rest are drawn at random.
-    fa: list[Mission] = []
-    if fa_count:
-        combos = options.fa_play_as == FaPlayAs.option_random_combos
-        # With single_overlord on, the finale is the only Overlord on the grid.
-        single = bool(options.single_overlord.value)
-        if combos:
-            available = (len(FA_LEVELS) - 1) * len(factions) + 1 if single else len(FA_LEVELS) * len(factions)
-        else:
-            available = len(FA_LEVELS)
-        warn_if_capped("fa_missions", fa_count, available, f"fa_play_as {options.fa_play_as.current_key}")
-        if combos:
-            finale = (FA_FINALE, world.random.choice(factions))
-            rest = [(level, fac) for level in FA_LEVELS for fac in factions
-                    if (level, fac) != finale and not (single and level == FA_FINALE)]
-            fa = [finale, *world.random.sample(rest, min(fa_count - 1, len(rest)))]
-        else:
-            rest = [level for level in FA_LEVELS if level != FA_FINALE]
-            levels = [FA_FINALE, *world.random.sample(rest, min(fa_count - 1, len(rest)))]
-            if options.fa_play_as == FaPlayAs.option_every_faction and single:
-                fa = [(FA_FINALE, world.random.choice(factions)),
-                      *((level, fac) for level in levels[1:] for fac in factions)]
-            elif options.fa_play_as == FaPlayAs.option_every_faction:
-                fa = [(level, fac) for level in levels for fac in factions]
-            else:
-                fa = [(level, world.random.choice(factions)) for level in levels]
+    sc1 = choose_sc1_levels(world, factions, campaigns, sc1_count) if sc1_count else []
+    fa = choose_fa_levels(world, factions, fa_count) if fa_count else []
     return sc1, fa
+
+
+def choose_sc1_levels(world: SupComWorld, factions: list[str], campaigns: list[str], count: int) -> list[Mission]:
+    """Supreme Commander 1 missions: a spread from easy to hard, each given its faction as sc1_play_as says."""
+    play_as = world.options.sc1_play_as
+    play_as_text = f"sc1_play_as {play_as.current_key}"
+    pool = missions_of(campaigns)
+
+    if play_as == Sc1PlayAs.option_random_combos:
+        # Draw from every mission and faction pair, so a mission can come back as another faction.
+        combos = [(level, fac) for level, _ in pool for fac in factions]
+        warn_if_capped(world, "sc1_missions", count, len(combos), play_as_text)
+        return spread_by_difficulty(world, combos, count)
+
+    if play_as == Sc1PlayAs.option_canon_faction:
+        # Only the campaigns of the factions picked.
+        pool = [(level, own) for level, own in pool if own in factions]
+        if not pool and "Seraphim" not in factions:
+            raise OptionError(f"Supreme Commander ({world.player_name}): with sc1_play_as canon_faction, "
+                              "sc1_campaigns needs the campaign of at least one faction in your faction list.")
+    if pool:  # an empty pool here means canon Seraphim only, which has its own cap
+        warn_if_capped(world, "sc1_missions", count, len(pool), play_as_text)
+    picks = spread_by_difficulty(world, pool, count)
+
+    if play_as == Sc1PlayAs.option_random_faction_per_mission:
+        return [(level, world.random.choice(factions)) for level, _ in picks]
+    if play_as == Sc1PlayAs.option_every_faction:
+        return [(level, fac) for level, _ in picks for fac in factions]
+    # Canon faction. Seraphim has no campaign of its own, so it gets extra missions.
+    if "Seraphim" in factions:
+        source = world.options.seraphim_missions
+        names = campaigns if source == SeraphimMissions.option_any_campaign else [source.current_key]
+        picks += spread_by_difficulty(world, missions_of(names, "Seraphim"), min(count, CAMPAIGN_SIZE))
+    return picks
+
+
+def choose_fa_levels(world: SupComWorld, factions: list[str], count: int) -> list[Mission]:
+    """Forged Alliance missions: always the finale, the rest drawn at random, each given its faction as
+    fa_play_as says. With single_overlord on, the finale is the only Overlord on the grid."""
+    play_as = world.options.fa_play_as
+    play_as_text = f"fa_play_as {play_as.current_key}"
+    single = bool(world.options.single_overlord.value)
+
+    if play_as == FaPlayAs.option_random_combos:
+        # Draw from every mission and faction pair, so a mission can come back as another faction.
+        available = (len(FA_LEVELS) - 1) * len(factions) + 1 if single else len(FA_LEVELS) * len(factions)
+        warn_if_capped(world, "fa_missions", count, available, play_as_text)
+        finale = (FA_FINALE, world.random.choice(factions))
+        rest = [(level, fac) for level in FA_LEVELS for fac in factions
+                if (level, fac) != finale and not (single and level == FA_FINALE)]
+        return [finale, *world.random.sample(rest, min(count - 1, len(rest)))]
+
+    # Every mission at most once, then given one faction each, or every faction.
+    warn_if_capped(world, "fa_missions", count, len(FA_LEVELS), play_as_text)
+    rest = [level for level in FA_LEVELS if level != FA_FINALE]
+    levels = [FA_FINALE, *world.random.sample(rest, min(count - 1, len(rest)))]
+    if play_as == FaPlayAs.option_every_faction and single:
+        return [(FA_FINALE, world.random.choice(factions)),
+                *((level, fac) for level in levels[1:] for fac in factions)]
+    if play_as == FaPlayAs.option_every_faction:
+        return [(level, fac) for level in levels for fac in factions]
+    return [(level, world.random.choice(factions)) for level in levels]
 
 
 def grid_cells(count: int) -> tuple[int, int, list[tuple[int, int]]]:
@@ -1672,14 +1686,12 @@ def excluded_by_player(world: SupComWorld) -> set[Objective]:
         return set()
     # Compare every location name that can exist with the ones the player listed.
     excluded, kept = set(), set()
-    for level, (_, map_key, _) in LEVELS.items():
-        for fac in FACTIONS:
-            for key, name in objective_names(map_key):
-                named = {location_name(level, name, fac, c) for c in range(MAX_COPIES)} & chosen
-                if named and key == "WIN":
-                    kept |= named
-                elif named:
-                    excluded.add((level, fac, key))
+    for level, _, _, fac, _, key, name in all_objectives():
+        named = {location_name(level, name, fac, c) for c in range(MAX_COPIES)} & chosen
+        if named and key == "WIN":
+            kept |= named
+        elif named:
+            excluded.add((level, fac, key))
     if kept:
         # The client unlocks the next missions from this check, so it has to exist.
         logging.warning(f"Supreme Commander ({world.player_name}): \"Mission Complete\" can't be excluded, "
@@ -1708,6 +1720,7 @@ class Progressive:
     requirements: dict[str, int]  # FAF map key -> value needed
 
     def start(self, world: SupComWorld) -> int:
+        """The value the player starts with, from their option."""
         return getattr(world.options, self.option).value
 
     def copies_for(self, start: int, needed: int) -> int:
@@ -1752,21 +1765,22 @@ PROGRESSIVES = [UNIT_CAP, EFFICIENCY]
 def choose_units(world: SupComWorld, factions: set[str]) -> list[str]:
     """Every unit and upgrade of the factions in play that the player doesn't start with, and the unit
     cap, resource efficiency and combat upgrade items."""
-    start = set(world.options.start_inventory.value) | set(world.options.start_inventory_from_pool.value)
+    options = world.options
+    start = set(options.start_inventory.value) | set(options.start_inventory_from_pool.value)
     units = [item for fac in FACTIONS if fac in factions for item in FACTION_ITEMS[fac] if item not in start]
     units += [item for progressive in PROGRESSIVES for item in progressive.items(world)]
-    opts = world.options
-    if opts.split_rewards:
+    # With split_rewards on, health, regen and damage come as separate pieces (see COMBAT_PIECE_ITEMS).
+    if options.split_rewards:
         base = [name for stat in ("Health", "Regen", "Damage") for name in COMBAT_PIECE_ITEMS[stat]]
     else:
         base = COMBAT_UPGRADE_ITEMS
     # Each kind of upgrade has its own option for the number of copies.
-    groups = [(base, opts.combat_upgrades_per_tier.value),
-              (COMBAT_PIECE_ITEMS["Range"], opts.range_upgrades_per_tier.value),
-              (COMBAT_PIECE_ITEMS["Vision"], opts.vision_upgrades_per_tier.value),
-              (COMBAT_PIECE_ITEMS["Rate of Fire"], opts.rate_of_fire_upgrades_per_tier.value),
-              (COMBAT_PIECE_ITEMS["Mobility"], opts.mobility_upgrades_per_tier.value),
-              ([BUILD_RATE_ITEM], opts.build_rate_upgrades.value)]
+    groups = [(base, options.combat_upgrades_per_tier.value),
+              (COMBAT_PIECE_ITEMS["Range"], options.range_upgrades_per_tier.value),
+              (COMBAT_PIECE_ITEMS["Vision"], options.vision_upgrades_per_tier.value),
+              (COMBAT_PIECE_ITEMS["Rate of Fire"], options.rate_of_fire_upgrades_per_tier.value),
+              (COMBAT_PIECE_ITEMS["Mobility"], options.mobility_upgrades_per_tier.value),
+              ([BUILD_RATE_ITEM], options.build_rate_upgrades.value)]
     return units + [name for names, copies in groups for name in names
                     for _ in range(max(0, copies - starting_count(world, name)))]
 
@@ -1844,14 +1858,20 @@ def plan_split(world: SupComWorld, objectives: list[Objective], filler_only: set
     world.random.shuffle(main_items)
     world.random.shuffle(buffs)
 
+    # Main objectives: drops for every unit and every progressive item. The units that fit, after
+    # keeping room for the progressive items, go in the pool (main_room of them).
     drops = dict(zip(main, count_drops(len(main), len(main_items) + len(flexible))))
     main_room = max(0, min(len(main_items), sum(drops.values()) - len(flexible)))
-    # Filler-only objectives take one minor buff each ("Unit Cap +50", "Resource Efficiency +10%"); if
-    # there aren't enough, the rest give storage boosts. The other side objectives share what is left.
+
+    # Filler-only objectives: one drop each, with a minor buff ("Unit Cap +50", "Resource Efficiency +10%")
+    # while there are any (minor_count of them), and storage boosts after that.
     buffs.sort(key=lambda name: not is_minor(name))
-    minor = min(sum(map(is_minor, buffs)), len(filler_only))
+    minor_count = min(sum(map(is_minor, buffs)), len(filler_only))
     drops |= dict.fromkeys(filler_only, 1)
-    rest = buffs[minor:]
+
+    # Other side objectives: drops for the remaining buffs and every progressive item, the same way as
+    # the main ones (side_room buffs fit).
+    rest = buffs[minor_count:]
     side_room = 0
     if side_normal:
         side_drops = dict(zip(side_normal, count_drops(len(side_normal), len(rest) + len(flexible))))
@@ -1860,7 +1880,8 @@ def plan_split(world: SupComWorld, objectives: list[Objective], filler_only: set
     if len(rest) > side_room:
         logging.warning(f"Supreme Commander ({world.player_name}): not enough side objectives for every buff, "
                         f"so {len(rest) - side_room} are given at the start.")
-    pool = flexible + main_items[:main_room] + buffs[:minor + side_room]
+
+    pool = flexible + main_items[:main_room] + buffs[:minor_count + side_room]
     return drops, pool, main_items[main_room:] + rest[side_room:]
 
 

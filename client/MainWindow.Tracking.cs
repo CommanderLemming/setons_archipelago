@@ -35,8 +35,7 @@ namespace SupComClient
         /// exist. An unknown objective has none, and is mentioned in the log once.</summary>
         IEnumerable<long> ObjectiveLocations(EarnedObjective earned)
         {
-            string? level = Levels.FirstOrDefault(l => MapKey(l.Key) == earned.Map).Key;
-            if (level == null || !ObjectiveIndex.TryGetValue(earned.Map, out var index) || !index.TryGetValue(earned.Key, out int objective))
+            if (!LevelByMapKey.TryGetValue(earned.Map, out string? level) || !ObjectiveIndex.TryGetValue(earned.Map, out var index) || !index.TryGetValue(earned.Key, out int objective))
             {
                 string name = earned.Map + " " + earned.Key;
                 if (reportedUnknown.Add(name)) Say("Unknown objective from the game: " + name + (earned.Title == "" ? "" : " (" + earned.Title + ")"));
@@ -53,9 +52,9 @@ namespace SupComClient
         /// open, and how many objectives are left in each.</summary>
         void ReceiveLocations()
         {
-            if (TheSession == null) return;
-            HashSet<long> checkedIds = new HashSet<long>(TheSession.Locations.AllLocationsChecked);
-            HashSet<long> missingIds = new HashSet<long>(TheSession.Locations.AllMissingLocations);
+            if (Session == null) return;
+            HashSet<long> checkedIds = new HashSet<long>(Session.Locations.AllLocationsChecked);
+            HashSet<long> missingIds = new HashSet<long>(Session.Locations.AllMissingLocations);
             MarkDoneMissions(checkedIds);
             UnlockNeighbours();
             foreach ((Button button, LevelData level) in levelByButton)
@@ -72,23 +71,9 @@ namespace SupComClient
         /// <summary>Marks the missions whose "Mission Complete" (WIN) location is checked.</summary>
         void MarkDoneMissions(HashSet<long> checkedIds)
         {
-            foreach (long id in checkedIds)
+            foreach (LevelData level in gridLevels)
             {
-                // Take the id apart again; see LocationId().
-                string s = id.ToString();
-                if (s.Length != 8) continue;
-                int faction = s[1] - '1';
-                int mission = int.Parse(s.Substring(2, 2));
-                int objective = int.Parse(s.Substring(4, 2));
-                foreach (string level in Levels.Keys)
-                {
-                    if (MissionNumber(level) == mission && ObjectiveIndex.TryGetValue(MapKey(level), out var index)
-                        && index.TryGetValue("WIN", out int win) && win == objective
-                        && buttonByMission.TryGetValue((level, faction), out Button? button))
-                    {
-                        levelByButton[button].State = ButtonState.done;
-                    }
-                }
+                if (HasLocation(checkedIds, level, ObjectiveIndex[MapKey(level.Name)]["WIN"])) level.State = ButtonState.done;
             }
         }
 
@@ -111,18 +96,18 @@ namespace SupComClient
         /// <summary>Colours a mission's button by its state and counts its objectives.</summary>
         void UpdateMissionButton(Button button, LevelData level, HashSet<long> checkedIds, HashSet<long> missingIds)
         {
-            level.ButtonText.Foreground = level.CountText.Foreground = new SolidColorBrush(level.State switch
+            level.ButtonText.Foreground = level.CountText.Foreground = level.State switch
             {
-                ButtonState.done => Color.FromRgb(80, 255, 0),
-                ButtonState.unfinished => Color.FromRgb(113, 239, 255),
-                _ => Color.FromRgb(56, 119, 127),
-            });
+                ButtonState.done => ObtainedBrush,
+                ButtonState.unfinished => BrightBrush,
+                _ => DimBrush,
+            };
 
             // Objectives without locations aren't part of this seed: they are excluded, or for another faction.
             List<ObjectiveData> objectives = Objectives[MapKey(level.Name)];
             level.Unfinished = objectives.Where((_, i) => HasLocation(missingIds, level, i)).ToList();
             level.NoCheck = objectives.Where((o, i) => !HasLocation(missingIds, level, i) && !HasLocation(checkedIds, level, i)
-                && (o.Factions == null || o.Factions.Contains(ApFactionNames[level.faction]))).ToList();
+                && (o.Factions == null || o.Factions.Contains(Factions.Name(level.Faction)))).ToList();
             int total = objectives.Where((_, i) => HasLocation(missingIds, level, i) || HasLocation(checkedIds, level, i)).Count();
             level.CountText.Text = "Objectives complete: " + (total - level.Unfinished.Count) + "/" + total;
             // Nothing left to earn there, so it can't be picked any more.
@@ -133,7 +118,7 @@ namespace SupComClient
         /// <summary>True if any of the objective's locations is in ids.</summary>
         bool HasLocation(HashSet<long> ids, LevelData level, int index)
         {
-            long first = LocationId(level.faction, MissionNumber(level.Name), index, 0);
+            long first = LocationId(level.Faction, MissionNumber(level.Name), index, 0);
             for (int copy = 0; copy < MaxCopies; copy++)
             {
                 if (ids.Contains(first + copy)) return true;
@@ -149,15 +134,15 @@ namespace SupComClient
         /// list always holds everything received so far.</summary>
         void ReceiveItems()
         {
-            if (TheSession == null) return;
-            IReadOnlyList<ItemInfo> items = TheSession.Items.AllItemsReceived;
+            if (Session == null) return;
+            IReadOnlyList<ItemInfo> items = Session.Items.AllItemsReceived;
             int progressiveCap = 0, fillerCap = 0, progressiveEfficiency = 0, fillerEfficiency = 0, storage = 0;
             int[,] combat = new int[CombatStatKeys.Length, CombatTierKeys.Length];
             foreach (ItemInfo item in items)
             {
                 string name = item.ItemName ?? "";
-                if (Units.ContainsKey(name) && !Unlocked_Units.Contains(name)) Unlocked_Units.Add(name);
-                else if (ACU_Upgrades.ContainsKey(name) && !Unlocked_Upgrades.Contains(name)) Unlocked_Upgrades.Add(name);
+                if (Units.ContainsKey(name) && !UnlockedUnits.Contains(name)) UnlockedUnits.Add(name);
+                else if (Upgrades.ContainsKey(name) && !UnlockedUpgrades.Contains(name)) UnlockedUpgrades.Add(name);
                 else if (name == ProgressiveCapItem) progressiveCap++;
                 else if (name == FillerCapItem) fillerCap++;
                 else if (name == ProgressiveEfficiencyItem) progressiveEfficiency++;
@@ -175,25 +160,25 @@ namespace SupComClient
             FillerEfficiencyItems = fillerEfficiency;
             StorageItems = storage;
             CombatUpgradeItems = combat;
-            Feed.AddReceived(items, TheSession.ConnectionInfo.Slot, item => IsUnlock(item.ItemName ?? ""));
+            Feed.AddReceived(items, Session.ConnectionInfo.Slot, item => IsUnlock(item.ItemName ?? ""));
             RefreshUnlocksTab();
         }
 
         /// <summary>Fills the Hints tab. The server sends the hints once, then again whenever they change.</summary>
         void ShowHints(ArchipelagoSession session, Hint[]? hints)
         {
-            if (session != TheSession) return; // from before a reconnect
+            if (session != Session) return; // from before a reconnect
             List<string> hintTexts = new List<string>();
             foreach (Hint hint in hints ?? Array.Empty<Hint>())
             {
                 // Items are named by the receiving player's game, locations by the finding player's.
                 int team = session.ConnectionInfo.Team;
-                string Wants = session.Players.GetPlayerName(hint.ReceivingPlayer);
-                string Has = session.Players.GetPlayerName(hint.FindingPlayer);
-                string Item = session.Items.GetItemName(hint.ItemId, session.Players.GetPlayerInfo(team, hint.ReceivingPlayer)?.Game);
-                string Place = session.Locations.GetLocationNameFromId(hint.LocationId, session.Players.GetPlayerInfo(team, hint.FindingPlayer)?.Game);
+                string receiver = session.Players.GetPlayerName(hint.ReceivingPlayer);
+                string finder = session.Players.GetPlayerName(hint.FindingPlayer);
+                string item = session.Items.GetItemName(hint.ItemId, session.Players.GetPlayerInfo(team, hint.ReceivingPlayer)?.Game);
+                string place = session.Locations.GetLocationNameFromId(hint.LocationId, session.Players.GetPlayerInfo(team, hint.FindingPlayer)?.Game);
                 string verb = hint.Found ? "got" : "desires to get";
-                hintTexts.Add("Player \"" + Wants + "\" " + verb + " item \"" + Item + "\" from Player \"" + Has + "\" located at \"" + Place + "\"");
+                hintTexts.Add("Player \"" + receiver + "\" " + verb + " item \"" + item + "\" from Player \"" + finder + "\" located at \"" + place + "\"");
             }
             // Only refill on a change, so the list keeps its scroll position.
             if (hintTexts.SequenceEqual(shownHints)) return;

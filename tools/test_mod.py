@@ -194,8 +194,14 @@ def calls(lua):
 
 
 # An ap_state.lua like the client writes. Fill in the faction number with STATE % faction.
-STATE = """State = { Seed = 'S-1', Map = 'scca_coop_r01', Faction = %d, Difficulty = 3, Seq = 1,
-  Units = { 'uaa0102' }, Enhancements = { 'Shield' } }"""
+# The values before Seq are the defaults: the helpers below override them by repeating a key after them
+# (in a Lua table constructor, the last value given for a key wins).
+STATE = """State = { UnitCap = 500, ResourceEfficiency = 100, ExtraStorage = { Mass = 0, Energy = 0 },
+  CombatUpgrades = { %s },
+  Seed = 'S-1', Map = 'scca_coop_r01', Faction = %%d, Difficulty = 3, Seq = 1,
+  Units = { 'uaa0102' }, Enhancements = { 'Shield' } }""" % ", ".join(
+    stat + " = { T1 = 0, T2 = 0, T3 = 0, EXP = 0 }"
+    for stat in ("Health", "Damage", "Regen", "Range", "Vision", "RateOfFire", "Mobility", "BuildRate"))
 
 
 def test_syntax():
@@ -482,7 +488,7 @@ def test_start_messages():
     """The first message says whether the mod is active, and if not, why."""
     active = start_mission(with_received(["'A'", "'B'"]))
     assert active[0] == "Archipelago active: playing as Aeon, 2 unlocks received for all factions", active
-    assert len(active) == 6, active
+    assert len(active) == 8, active
     none = start_mission(None)
     assert none[0] == "Archipelago inactive" and "no state from the client" in none[1], none
     other = start_mission((STATE % 1).replace("scca_coop_r01", "scca_coop_r02"))
@@ -509,7 +515,8 @@ def test_unlock_summary():
                           "Unlocked navy units: T1: 0, T2: 0, T3: 1",
                           "Unlocked air units: T1: 1, T2: 0, T3: 0",
                           "Unlocked structures: T1: 0, T2: 0, T3: 0, T4: 1",
-                          "Unlocked upgrades: ACU: 2, SACU: 1"], summary(0)
+                          "Unlocked upgrades: ACU: 2, SACU: 1",
+                          "Unit cap: 500", "Resource efficiency: 100%"], summary(0)
     assert summary(3)[1:4:2] == ["Unlocked navy units: T1: 0, T2: 0, T3: 0",
                                  "Unlocked structures: T1: 0, T2: 1, T3: 0"], summary(3)
 
@@ -533,9 +540,9 @@ def test_unit_cap_overrides_the_script():
     assert unit_caps(lua) == [400, 900], unit_caps(lua)
 
 
-def test_unit_cap_without_state_value():
-    """Seeds without unit cap items (no UnitCap) and inactive games keep the script's cap."""
-    for state in (STATE % 1, None, (STATE % 1).replace("scca_coop_r01", "scca_coop_r02") + "\nState.UnitCap = 400"):
+def test_unit_cap_when_inactive():
+    """Inactive games keep the script's cap."""
+    for state in (None, (STATE % 1).replace("scca_coop_r01", "scca_coop_r02") + "\nState.UnitCap = 400"):
         lua = fresh(state)
         lua.eval("import('/lua/scenarioframework.lua')").SetSharedUnitCap(660)
         assert unit_caps(lua) == [660, 500], (state, unit_caps(lua))
@@ -554,7 +561,7 @@ def test_unit_cap_item_received():
 def test_unit_cap_at_mission_start():
     """The cap is set when the mission starts, and the summary mentions it."""
     lines = start_mission(with_received([]).replace("Seq = 1", "Seq = 1, UnitCap = 350"))
-    assert lines[-1] == "Unit cap: 350", lines
+    assert "Unit cap: 350" in lines, lines
 
 
 def storage(lua):
@@ -592,14 +599,13 @@ def test_storage_given_once():
     assert shown(lua) == ["Unlocked: Storage Boost from Bob", "Extra storage is now +1000 mass, +20000 energy"], shown(lua)
 
 
-def test_storage_without_state_value():
-    """Older clients (no ExtraStorage), no boosts and inactive games give no storage and say nothing."""
-    for state in (STATE % 1, None, with_storage(STATE % 1, 0, 0),
-                  with_storage((STATE % 1).replace("scca_coop_r01", "scca_coop_r02"), 500, 10000)):
+def test_no_storage_without_boosts():
+    """No boosts and inactive games give no storage and say nothing."""
+    for state in (STATE % 1, None, with_storage((STATE % 1).replace("scca_coop_r01", "scca_coop_r02"), 500, 10000)):
         lua = fresh(state)
         lua.eval("import('/mods/supcomap/lua/ap/storage.lua')").Apply()
         assert storage(lua) == {}, (state, storage(lua))
-    lines = start_mission(with_storage(with_received([]), 0, 0))
+    lines = start_mission(with_received([]))
     assert not any("storage" in line for line in lines), lines
 
 
@@ -656,15 +662,13 @@ def test_efficiency_on_new_units():
     assert production(theirs) is None
 
 
-def test_efficiency_without_state_value():
-    """Older seeds (no ResourceEfficiency) and inactive games leave production alone and say nothing."""
-    for state in (STATE % 1, None, with_efficiency((STATE % 1).replace("scca_coop_r01", "scca_coop_r02"), 80)):
+def test_efficiency_when_inactive():
+    """Inactive games leave production alone."""
+    for state in (None, with_efficiency((STATE % 1).replace("scca_coop_r01", "scca_coop_r02"), 80)):
         lua = fresh(state)
         unit = lua.globals().make_unit(1)
         assert not lua.eval("import('/mods/supcomap/lua/ap/efficiency.lua')").Apply()
         assert production(unit) is None, state
-    lines = start_mission(with_received([]))
-    assert not any("efficiency" in line for line in lines), lines
 
 
 COMBAT_STATS = ("Health", "Damage", "Regen", "Range", "Vision", "RateOfFire", "Mobility", "BuildRate")
@@ -843,14 +847,12 @@ def test_refuel_keeps_mobility():
     assert unit.speed == 1.2 and unit.acc == 1.2 and unit.turn == 1.2, (unit.speed, unit.acc, unit.turn)
 
 
-def test_combat_summary_and_without_state_value():
-    """The summary lists what each tier adds; without CombatUpgrades (older clients), in the old per-tier
-    shape, or with none, nothing happens."""
+def test_combat_summary_and_without_copies():
+    """The summary lists what each tier adds; with no copies, or in an inactive game, nothing happens."""
     lines = start_mission(with_combat(with_received([]), 1, 0, 2))
     at = lines.index("T1 & ACU combat upgrades: +150% health, +150% damage, +1% regen/s")
     assert lines[at + 1] == "T3 combat upgrades: +50% health, +50% damage, +0.5% regen/s", lines
-    old_shape = (STATE % 1).replace("Seq = ", "CombatUpgrades = { T1 = 1, T2 = 1, T3 = 1, EXP = 1 }, Seq = ", 1)
-    for state in (STATE % 1, with_combat(STATE % 1), old_shape):
+    for state in (STATE % 1, with_combat((STATE % 1).replace("scca_coop_r01", "scca_coop_r02"), 1, 1, 1, 1)):
         lua = fresh(state)
         unit = combat_unit(lua, 1, "LAND TECH1")
         lua.eval("import('/mods/supcomap/lua/ap/combat.lua')").Apply()

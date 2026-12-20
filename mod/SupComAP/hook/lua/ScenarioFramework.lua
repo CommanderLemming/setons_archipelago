@@ -51,8 +51,7 @@ do
     end
 
     -- Mission scripts raise the unit cap as the mission goes on. The multiworld decides the player's cap,
-    -- so theirs is ignored and the multiworld's is set again. Without a cap from the client (older seeds),
-    -- the script's cap is used.
+    -- so theirs is ignored and the multiworld's is set again. When the mod is off, the script's cap is used.
     local APBaseSetSharedUnitCap = SetSharedUnitCap
     function SetSharedUnitCap(number)
         if import('/mods/supcomap/lua/ap/unitcap.lua').Apply() then return end
@@ -72,7 +71,7 @@ do
     function GetLeaderAndLocalFactions()
         if AP.Active() and AP.IsForgedAlliance() then
             local faction = AP.FactionKey()
-            if faction == 'sera' then faction = 'aeon' end
+            if faction == 'seraphim' then faction = 'aeon' end
             ScenarioInfo.LeaderFaction = faction
             ScenarioInfo.LocalFaction = faction
             return faction, faction

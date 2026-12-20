@@ -11,7 +11,8 @@
 //   MainWindow.Unlocks.cs          the Unlocks tab: units and enhancements received, and the buffs
 //   MainWindow.Connection.cs       connecting, the seed's settings, saved client settings
 // ApConnection.cs talks to the server, PendingChecks.cs reads the game logs, GameFeed.cs words the in-game
-// messages, UnitIcons.cs reads unit icons from the game's files, and Models.cs has the data classes.
+// messages, UnitIcons.cs reads unit icons from the game's files, Factions.cs names the factions, and
+// Models.cs has the data classes.
 using Archipelago.MultiClient.Net;
 using System;
 using System.Collections.Concurrent;
@@ -21,6 +22,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Threading;
 
 namespace SupComClient
@@ -32,8 +34,8 @@ namespace SupComClient
 
         // The connection to the server. The session is null until the first successful connect.
         readonly ApConnection Ap;
-        ArchipelagoSession? TheSession => Ap.Session;
-        // The session that SeedTag and the grid belong to; differs from TheSession just after a login.
+        ArchipelagoSession? Session => Ap.Session;
+        // The session that SeedTag and the grid belong to; differs from Session just after a login.
         ArchipelagoSession? setUpSession;
 
         // Messages can come from the Archipelago socket thread, which may not touch the window, so they
@@ -54,10 +56,8 @@ namespace SupComClient
 
         // 1 easy, 2 medium, 3 hard. From the slot data: the settings the apworld sends when we connect.
         int Difficulty;
-        // The seed's starting_unit_cap, from the slot data. 0 = a seed without unit cap items: leave the cap alone.
+        // The seed's starting_unit_cap and starting_resource_efficiency (percent), from the slot data.
         int StartingUnitCap;
-        // The seed's starting_resource_efficiency (percent), from the slot data. 0 = a seed without resource
-        // efficiency items: leave production alone.
         int StartingEfficiency;
 
         // FastTick runs every second; SlowTick, which reads the game logs, every five.
@@ -67,22 +67,24 @@ namespace SupComClient
         // Game data, filled once by ReadData().
         // Level name ("Liberation") -> level data from SupComAP.json
         Dictionary<string, LevelEntry> Levels = new Dictionary<string, LevelEntry>();
-        // FAF map key ("scca_coop_r01") -> objective key ("M1P2", "WIN") -> index in missions.json
+        // FAF map key ("scca_coop_r01") -> level name ("Liberation")
+        Dictionary<string, string> LevelByMapKey = new Dictionary<string, string>();
+        // FAF map key -> objective key ("M1P2", "WIN") -> index in missions.json
         Dictionary<string, Dictionary<string, int>> ObjectiveIndex = new Dictionary<string, Dictionary<string, int>>();
         // FAF map key -> its objectives, in missions.json order
         Dictionary<string, List<ObjectiveData>> Objectives = new Dictionary<string, List<ObjectiveData>>();
         // FAF map key -> version shown in FAF's mission dropdown ("0020" -> 20)
         Dictionary<string, int> MapVersion = new Dictionary<string, int>();
         // Item name -> the game's id for it, e.g. "Pillar (UEF T2 Heavy Tank)" -> "uel0202"
-        Dictionary<string, string> ACU_Upgrades = new Dictionary<string, string>();
+        Dictionary<string, string> Upgrades = new Dictionary<string, string>();
         Dictionary<string, string> Units = new Dictionary<string, string>();
         // The same items taken apart for the Unlocks tab, in SupComAP.json order
         List<UnitInfo> UnitList = new List<UnitInfo>();
         List<UpgradeInfo> UpgradeList = new List<UpgradeInfo>();
 
         // Names of the items received so far.
-        List<string> Unlocked_Upgrades = new List<string>();
-        List<string> Unlocked_Units = new List<string>();
+        List<string> UnlockedUpgrades = new List<string>();
+        List<string> UnlockedUnits = new List<string>();
         // Unit cap items received so far. Unlike units, every copy counts.
         int ProgressiveCapItems;
         int FillerCapItems;
@@ -93,9 +95,15 @@ namespace SupComClient
         int StorageItems;
         // Combat upgrade copies received so far, as [stat, tier] in CombatStatKeys and CombatTierKeys order.
         // Every copy counts.
-        int[,] CombatUpgradeItems = new int[8, 4];
+        int[,] CombatUpgradeItems = new int[CombatStatKeys.Length, CombatTierKeys.Length];
         // What the mod announces in-game
         readonly GameFeed Feed = new GameFeed();
+
+        // Colours shared by the Mission Select and Unlocks tabs.
+        static readonly SolidColorBrush BrightBrush = Frozen(Color.FromRgb(113, 239, 255));
+        static readonly SolidColorBrush DimBrush = Frozen(Color.FromRgb(56, 119, 127));
+        static readonly SolidColorBrush TileBrush = Frozen(Color.FromRgb(23, 46, 76));
+        static readonly SolidColorBrush ObtainedBrush = Frozen(Color.FromRgb(80, 255, 0));
 
         // True once the window is set up. Before that, filling in the text boxes must not save settings.
         bool initialised = false;
@@ -120,6 +128,14 @@ namespace SupComClient
         HashSet<string> reportedUnknown = new HashSet<string>();
         // Objectives from the game logs, saved until the server accepts them
         readonly PendingChecks Pending;
+
+        /// <summary>A brush that can't be changed, so every window element can share it.</summary>
+        static SolidColorBrush Frozen(Color color)
+        {
+            SolidColorBrush brush = new SolidColorBrush(color);
+            brush.Freeze();
+            return brush;
+        }
 
         #endregion
 
@@ -146,10 +162,10 @@ namespace SupComClient
         private async void FastTick(object? sender, EventArgs e)
         {
             while (UnsentMessages.TryDequeue(out string? message)) Say(message);
-            if (TheSession != null && Ap.Connected)
+            if (Session != null && Ap.Connected)
             {
-                Points.Content = TheSession.RoomState.HintPoints;
-                Costs.Content = TheSession.RoomState.HintCost;
+                Points.Content = Session.RoomState.HintPoints;
+                Costs.Content = Session.RoomState.HintCost;
                 ReceiveItems();
                 WriteState(false);
             }
@@ -165,7 +181,7 @@ namespace SupComClient
         async Task SyncWithGame()
         {
             Pending.ScanLogs();
-            if (!Ap.Connected || TheSession != setUpSession)
+            if (!Ap.Connected || Session != setUpSession)
             {
                 Pending.Save();
                 return;

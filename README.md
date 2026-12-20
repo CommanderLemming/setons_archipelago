@@ -54,7 +54,6 @@ NOTE: I did yoink an archipelago logo to use as the mod icon, that has a slightl
   - `objective_descriptions.json` holds what each optional objective asks for, shown for the ones still left in the
     mission you've picked. `{70/85/100}` means the number on easy/medium/hard.
   - Lists objectives that only give filler, and ones that send no check in your seed, under their own headings.
-    The filler heading needs a seed made with an apworld that sends `FILLER_ONLY`.
 - **`world/supreme-commander/`: the apworld.** Each FAF co-op objective (`M1P1`, `M2S1`, ...) plus
   "Mission Complete" is a location (`missions.json`). Unit requirements per objective are in
   `requirements.json`.
@@ -139,7 +138,7 @@ Currently this is all units + "Storage Boost" if you have an excess of objective
   - "Build Rate Upgrade" (`build_rate_upgrades`, not per tier): +20% build rate per copy for all your engineers, factories and commanders, which also speeds up repair, reclaim and capture.
   - Shields aren't affected. Range and rate of fire don't apply to commanders and support commanders, because their gun upgrades set those directly and the two would undo each other.
 
-"Storage Boost" (filler) raises your max storage by 500 mass and 10,000 energy in every mission. It only adds space; you still have to fill it.
+"Storage Boost" (filler) raises your max storage by 500 mass and 10,000 energy in every mission (Equal to one t1 storage of each flavor).
 
 Missions need a unit cap to be in logic: each campaign's 1st mission needs 200, then 300, 400, 600, 800, and 1000 for the 6th. If your first mission needs more than your starting cap, you get enough "Progressive Unit Cap" at the start.
 

@@ -15,9 +15,6 @@ local BLUE = 'ff60b0ff'     -- items we sent to others
 local GREY = 'ffc0c0c0'     -- items between other players
 local ORANGE = 'ffffa030'   -- warnings
 
--- Faction names as shown to the player.
-local FACTION_NAMES = { uef = 'UEF', cybran = 'Cybran', aeon = 'Aeon', sera = 'Seraphim' }
-
 --- Splits text longer than MAX_CHARS at ", " into several lines; the later ones are indented. PrintText
 --- doesn't wrap, so a long line would run off the screen. A single piece longer than MAX_CHARS stays whole.
 function Wrap(text)
@@ -70,8 +67,6 @@ function ShowWhenReady(lines, color)
     end)
 end
 
--- Blueprint category of each faction's units.
-local FACTION_CATEGORIES = { uef = 'UEF', cybran = 'CYBRAN', aeon = 'AEON', sera = 'SERAPHIM' }
 -- Third letter of a blueprint id -> what the unit is. Categories don't tell structures apart as well:
 -- the Seraphim T2 sonar (xsb3202) is only NAVAL, and the Novax Center (xeb2402) is also AIR.
 local UNIT_KINDS = {
@@ -85,7 +80,7 @@ local TIERS = { 'TECH1', 'TECH2', 'TECH3', 'EXPERIMENTAL' }
 
 --- Extra storage as text, e.g. "+1000 mass, +20000 energy".
 function StorageText(storage)
-    return '+' .. (storage.Mass or 0) .. ' mass, +' .. (storage.Energy or 0) .. ' energy'
+    return '+' .. storage.Mass .. ' mass, +' .. storage.Energy .. ' energy'
 end
 
 --- What the combat upgrades add, one line per tier and one for build rate, e.g.
@@ -94,8 +89,7 @@ function CombatLines(upgrades)
     local Combat = import('/mods/supcomap/lua/ap/combat.lua')
     local lines = {}
     for _, tier in ipairs(Combat.TIERS) do
-        local counts = Combat.TierCounts(upgrades, tier)
-        local text = counts and Combat.BonusText(tier, counts)
+        local text = Combat.BonusText(tier, Combat.TierCounts(upgrades, tier))
         if text then
             table.insert(lines, Combat.TIER_NAMES[tier] .. ' combat upgrades: ' .. text)
         end
@@ -111,7 +105,7 @@ end
 --- Units everyone can always build (basic_unlocks.lua) aren't counted.
 function UnlockSummary(state)
     -- Count the received units per kind and tier, skipping other factions' units.
-    local faction = FACTION_CATEGORIES[AP.FactionKey()]
+    local faction = AP.FACTION_CATEGORIES[AP.FactionKey()]
     local counts = {}
     for _, kind in ipairs(UNIT_KINDS) do
         counts[kind.Letter] = { 0, 0, 0, 0 }
@@ -142,14 +136,10 @@ function UnlockSummary(state)
         table.insert(lines, line)
     end
     table.insert(lines, 'Unlocked upgrades: ACU: ' .. (state.AcuUpgrades or 0) .. ', SACU: ' .. (state.SacuUpgrades or 0))
-    if state.UnitCap then
-        table.insert(lines, 'Unit cap: ' .. state.UnitCap)
-    end
-    if state.ResourceEfficiency then
-        table.insert(lines, 'Resource efficiency: ' .. state.ResourceEfficiency .. '%')
-    end
+    table.insert(lines, 'Unit cap: ' .. state.UnitCap)
+    table.insert(lines, 'Resource efficiency: ' .. state.ResourceEfficiency .. '%')
     local storage = state.ExtraStorage
-    if storage and ((storage.Mass or 0) > 0 or (storage.Energy or 0) > 0) then
+    if storage.Mass > 0 or storage.Energy > 0 then
         table.insert(lines, 'Extra storage: ' .. StorageText(storage))
     end
     for _, line in ipairs(CombatLines(state.CombatUpgrades)) do
@@ -163,7 +153,7 @@ function AnnounceActive()
     local state = AP.GetState()
     local count = state.Unlocks or 0
     local lines = UnlockSummary(state)
-    table.insert(lines, 1, 'Archipelago active: playing as ' .. FACTION_NAMES[AP.FactionKey()] .. ', '
+    table.insert(lines, 1, 'Archipelago active: playing as ' .. AP.FACTION_NAMES[AP.FactionKey()] .. ', '
         .. count .. (count == 1 and ' unlock' or ' unlocks') .. ' received for all factions')
     ShowWhenReady(lines, GREEN)
 end
@@ -186,31 +176,29 @@ function AnnounceNew(old, new)
         table.insert(lines, { received[i], GREEN })
     end
     announced = math.max(announced, table.getn(received))
-    if new.UnitCap and old.UnitCap and new.UnitCap > old.UnitCap then
+    if new.UnitCap > old.UnitCap then
         table.insert(lines, { 'Unit cap is now ' .. new.UnitCap, GREEN })
     end
-    if new.ResourceEfficiency and old.ResourceEfficiency and new.ResourceEfficiency > old.ResourceEfficiency then
+    if new.ResourceEfficiency > old.ResourceEfficiency then
         table.insert(lines, { 'Resource efficiency is now ' .. new.ResourceEfficiency .. '%', GREEN })
     end
     local was, now = old.ExtraStorage, new.ExtraStorage
-    if was and now and ((now.Mass or 0) > (was.Mass or 0) or (now.Energy or 0) > (was.Energy or 0)) then
+    if now.Mass > was.Mass or now.Energy > was.Energy then
         table.insert(lines, { 'Extra storage is now ' .. StorageText(now), GREEN })
     end
+    -- One line per tier whose combat upgrades went up. Build rate isn't per tier, so it gets its own line.
     local Combat = import('/mods/supcomap/lua/ap/combat.lua')
     for _, tier in ipairs(Combat.TIERS) do
-        local was, now = Combat.TierCounts(old.CombatUpgrades, tier), Combat.TierCounts(new.CombatUpgrades, tier)
-        if was and now then
-            local raised = false
-            for _, stat in ipairs(Combat.STATS) do
-                raised = raised or (stat ~= 'BuildRate' and now[stat] > was[stat])
-            end
-            if raised then
-                table.insert(lines, { Combat.TIER_NAMES[tier] .. ' combat upgrades are now ' .. Combat.BonusText(tier, now), GREEN })
-            end
+        local before, after = Combat.TierCounts(old.CombatUpgrades, tier), Combat.TierCounts(new.CombatUpgrades, tier)
+        local raised = false
+        for _, stat in ipairs(Combat.STATS) do
+            raised = raised or (stat ~= 'BuildRate' and after[stat] > before[stat])
+        end
+        if raised then
+            table.insert(lines, { Combat.TIER_NAMES[tier] .. ' combat upgrades are now ' .. Combat.BonusText(tier, after), GREEN })
         end
     end
-    if Combat.TierCounts(old.CombatUpgrades, 'T1')
-            and Combat.BuildRateCopies(new.CombatUpgrades) > Combat.BuildRateCopies(old.CombatUpgrades) then
+    if Combat.BuildRateCopies(new.CombatUpgrades) > Combat.BuildRateCopies(old.CombatUpgrades) then
         table.insert(lines, { 'Builders now have ' .. Combat.BuildRateText(new.CombatUpgrades), GREEN })
     end
 

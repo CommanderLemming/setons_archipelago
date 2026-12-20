@@ -8,8 +8,8 @@ from dataclasses import dataclass
 
 from Options import Choice, DefaultOnToggle, OptionGroup, OptionList, PerGameCommonOptions, Range, StartInventoryPool
 
-# Names players can use in the "faction" option. data.FACTION_OPTION maps them to the names used in the logic.
-factions = ["uef", "cybran", "aeon", "sera"]
+# Names players can use in the "faction" option: data.FACTIONS in lower case.
+factions = ["uef", "cybran", "aeon", "seraphim"]
 # Names players can use in the "sc1_campaigns" option; the keys of data.SC1_CAMPAIGNS.
 campaigns = ["cybran", "uef", "aeon"]
 
@@ -86,9 +86,9 @@ class Faction(OptionList):
     """
     Factions to play as.
     If sc1_play_as is canon_faction, this also limits the Supreme Commander 1 missions to the campaigns of
-    these factions: only uef gives only UEF campaign missions. sera has no campaign, so it adds extra
+    these factions: only uef gives only UEF campaign missions. seraphim has no campaign, so it adds extra
     missions instead (see seraphim_missions).
-    Available options: uef, cybran, aeon, sera
+    Available options: uef, cybran, aeon, seraphim
     """
     display_name = "Faction"
 
@@ -145,7 +145,7 @@ class SingleOverlord(DefaultOnToggle):
 
 class SeraphimMissions(Choice):
     """
-    Seraphim has no campaign of its own. If sc1_play_as is canon_faction and "faction" includes sera, you get
+    Seraphim has no campaign of its own. If sc1_play_as is canon_faction and "faction" includes seraphim, you get
     up to 6 extra missions as Seraphim, but never more than sc1_missions. This picks where they come from.
     Any Campaign: a mix from your sc1_campaigns
     Cybran, Uef, Aeon: that campaign, even if it isn't in sc1_campaigns
@@ -367,7 +367,7 @@ option_presets = {
         "difficulty": 3,
         "sc1_missions": 72,
         "fa_missions": 24,
-        "faction": ["uef", "cybran", "aeon", "sera"],
+        "faction": ["uef", "cybran", "aeon", "seraphim"],
         "sc1_play_as": "every_faction",
         "fa_play_as": "every_faction",
     },

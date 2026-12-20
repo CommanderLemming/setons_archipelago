@@ -6,16 +6,18 @@
 
 local AP = import('/mods/supcomap/lua/ap/core.lua')
 
---- The unit cap the player should have, or nil if the client doesn't set one (older seeds).
+--- The unit cap the player should have, or nil if the mod is off.
 function Desired()
-    local state = AP.GetState()
-    return state and state.UnitCap
+    if not AP.Active() then
+        return nil
+    end
+    return AP.GetState().UnitCap
 end
 
 --- Sets the player's unit cap if it isn't what the multiworld says. Returns true if the mod sets the cap.
 function Apply()
     local cap = Desired()
-    if not cap or not AP.Active() then
+    if not cap then
         return false
     end
     local army = AP.PlayerArmy()

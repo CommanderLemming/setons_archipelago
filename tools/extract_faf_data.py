@@ -145,7 +145,7 @@ def extract_mission(map_dir, mission):
         only = KEY_RE.match(key).group(2) or FACTION_ONLY.get((mission, key))
         if only:
             # The scripts have no Seraphim player; the mod tells them it is Aeon.
-            objective["factions"] = ["Aeon", "Sera"] if only == "Aeon" else [only]
+            objective["factions"] = ["Aeon", "Seraphim"] if only == "Aeon" else [only]
         objectives.append(objective)
     # Catch objectives OBJ_RE can't parse.
     for key in sorted({norm_key(k) for k in REF_RE.findall(text)} - seen):
@@ -159,27 +159,27 @@ def extract_mission(map_dir, mission):
 
 
 # The rest of this file works out which units of different factions are equivalent.
-FACTIONS = ("uef", "cybran", "aeon", "sera")
+FACTIONS = ("uef", "cybran", "aeon", "seraphim")
 # Id prefix -> (faction, family). Families: u = the original game, x = Forged Alliance, d = patch units,
 # z = support factories. Seraphim only exists from Forged Alliance on.
 PREFIXES = {
-    "ue": ("uef", "u"), "ur": ("cybran", "u"), "ua": ("aeon", "u"), "xs": ("sera", "x"),
+    "ue": ("uef", "u"), "ur": ("cybran", "u"), "ua": ("aeon", "u"), "xs": ("seraphim", "x"),
     "xe": ("uef", "x"), "xr": ("cybran", "x"), "xa": ("aeon", "x"),
-    "de": ("uef", "d"), "dr": ("cybran", "d"), "da": ("aeon", "d"), "ds": ("sera", "d"),
-    "ze": ("uef", "z"), "zr": ("cybran", "z"), "za": ("aeon", "z"), "zs": ("sera", "z"),
+    "de": ("uef", "d"), "dr": ("cybran", "d"), "da": ("aeon", "d"), "ds": ("seraphim", "d"),
+    "ze": ("uef", "z"), "zr": ("cybran", "z"), "za": ("aeon", "z"), "zs": ("seraphim", "z"),
 }
 # (unit's family, other faction) -> prefixes to look for the same number in, in order of preference.
 # x ids are FA-expansion units; their numbers only line up with other x ids (xrb0304 is a Hive,
 # ueb0304 a Quantum Gate), so they never fall back to u/d prefixes.
 CANDIDATES = {
-    "u": {"uef": ["ue", "xe", "de"], "cybran": ["ur", "xr", "dr"], "aeon": ["ua", "xa", "da"], "sera": ["xs"]},
-    "x": {"uef": ["xe"], "cybran": ["xr"], "aeon": ["xa"], "sera": ["xs"]},
-    "d": {"uef": ["de", "xe", "ue"], "cybran": ["dr", "xr", "ur"], "aeon": ["da", "xa", "ua"], "sera": ["ds", "xs"]},
-    "z": {"uef": ["ze"], "cybran": ["zr"], "aeon": ["za"], "sera": ["zs"]},
+    "u": {"uef": ["ue", "xe", "de"], "cybran": ["ur", "xr", "dr"], "aeon": ["ua", "xa", "da"], "seraphim": ["xs"]},
+    "x": {"uef": ["xe"], "cybran": ["xr"], "aeon": ["xa"], "seraphim": ["xs"]},
+    "d": {"uef": ["de", "xe", "ue"], "cybran": ["dr", "xr", "ur"], "aeon": ["da", "xa", "ua"], "seraphim": ["ds", "xs"]},
+    "z": {"uef": ["ze"], "cybran": ["zr"], "aeon": ["za"], "seraphim": ["zs"]},
 }
 # Hand-checked fixes where the numbering doesn't line up; None = no equivalent (keep the unit).
 OVERRIDES = {
-    ("xrb0304", "sera"): None,  # Hive T3 vs Seraphim Quantum Gate
+    ("xrb0304", "seraphim"): None,  # Hive T3 vs Seraphim Quantum Gate
     # T1 tanks: Cybran's is an assault bot with its own number
     ("uel0201", "cybran"): "url0107",
     ("ual0201", "cybran"): "url0107",
@@ -192,7 +192,7 @@ OVERRIDES = {
     # Aeon attack boat: nobody else has a T1 anti-air boat, so use the frigate
     ("uas0102", "uef"): "ues0103",
     ("uas0102", "cybran"): "urs0103",
-    ("uas0102", "sera"): "xss0103",
+    ("uas0102", "seraphim"): "xss0103",
 }
 
 
@@ -217,7 +217,7 @@ def faction_map(ids):
         if prefix not in PREFIXES or not re.fullmatch(r"[albs]\d{4}", rest):
             continue
         own, family = PREFIXES[prefix]
-        if own == "sera":
+        if own == "seraphim":
             continue
         # Equivalent units mostly share their number: uel0101 and url0101 are both T1 land scouts.
         row = {}

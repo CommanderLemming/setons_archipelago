@@ -11,7 +11,7 @@ from BaseClasses import Item, Location
 from worlds.AutoWorld import World
 
 from . import data, web_world
-from . import options as SupCom_options  # renamed because World already has an "options" attribute
+from . import options as sc_options  # renamed because World already has an "options" attribute
 
 
 # Archipelago shows this docstring to players as the game's description.
@@ -25,8 +25,8 @@ class SupComWorld(World):
 
     # How the game looks on the Archipelago website, and the options players can set.
     web = web_world.SupComWebWorld()
-    options_dataclass = SupCom_options.SupComOptions
-    options: SupCom_options.SupComOptions  # type annotation only; Archipelago fills in the player's choices
+    options_dataclass = sc_options.SupComOptions
+    options: sc_options.SupComOptions  # type annotation only; Archipelago fills in the player's choices
 
     # Every item and location that can exist, whatever the options. The client uses the same ids.
     location_name_to_id = data.LOCATION_NAME_TO_ID
@@ -71,18 +71,18 @@ class SupComWorld(World):
     def fill_slot_data(self) -> Mapping[str, Any]:
         """Data sent to the client when it connects (ReadSlotData in client/MainWindow.Connection.cs):
         the chosen options, plus the mission grid and the filler-only objectives it shows on the Mission Select tab."""
-        DictToReturn = self.options.as_dict("difficulty", "sc1_campaigns", "sc1_missions", "fa_missions", "faction",
-                                            "sc1_play_as", "fa_play_as", "single_overlord", "seraphim_missions",
-                                            "starting_unit_cap", "starting_resource_efficiency",
-                                            "combat_upgrades_per_tier", "range_upgrades_per_tier",
-                                            "vision_upgrades_per_tier", "rate_of_fire_upgrades_per_tier",
-                                            "mobility_upgrades_per_tier", "build_rate_upgrades", "split_rewards")
-        # Grid as [column][row] of names like "Liberation (Cybran)"; "" = blank.
-        DictToReturn["GRID"] = [[data.level_label(*cell) if cell else "" for cell in column]
-                                for column in self.plan.grid]
-        # Mission name as in GRID -> keys of its objectives that only give filler, e.g. ["M1B1", "M6B1"].
+        slot_data = self.options.as_dict("difficulty", "sc1_campaigns", "sc1_missions", "fa_missions", "faction",
+                                         "sc1_play_as", "fa_play_as", "single_overlord", "seraphim_missions",
+                                         "starting_unit_cap", "starting_resource_efficiency",
+                                         "combat_upgrades_per_tier", "range_upgrades_per_tier",
+                                         "vision_upgrades_per_tier", "rate_of_fire_upgrades_per_tier",
+                                         "mobility_upgrades_per_tier", "build_rate_upgrades", "split_rewards")
+        # grid: [column][row] of names like "Liberation (Cybran)"; "" = blank.
+        slot_data["grid"] = [[data.level_label(*cell) if cell else "" for cell in column]
+                             for column in self.plan.grid]
+        # Mission name as in grid -> keys of its objectives that only give filler, e.g. ["M1B1", "M6B1"].
         filler_only: dict[str, list[str]] = {}
         for level, fac, key in sorted(self.plan.filler_only):
             filler_only.setdefault(data.level_label(level, fac), []).append(key)
-        DictToReturn["FILLER_ONLY"] = filler_only
-        return DictToReturn
+        slot_data["filler_only"] = filler_only
+        return slot_data

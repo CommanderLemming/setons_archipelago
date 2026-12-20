@@ -16,14 +16,9 @@ namespace SupComClient
     {
         #region fields
 
-        static readonly SolidColorBrush BrightBrush = Frozen(Color.FromRgb(113, 239, 255));
-        static readonly SolidColorBrush DimBrush = Frozen(Color.FromRgb(56, 119, 127));
-        static readonly SolidColorBrush TileBrush = Frozen(Color.FromRgb(23, 46, 76));
-        static readonly SolidColorBrush ObtainedBrush = Frozen(Color.FromRgb(80, 255, 0));
         const double LockedOpacity = 0.3;
         // Width of the tier labels on the left, the same in every section so the faction columns line up.
         const double TierLabelWidth = 60;
-        static readonly string[] TierNames = { "T1", "T2", "T3", "Experimental" };
 
         // Unit icons from the game's files; opened the first time the tab is built.
         UnitIcons? unitIcons;
@@ -37,25 +32,18 @@ namespace SupComClient
 
         #region building the tab
 
-        static SolidColorBrush Frozen(Color color)
-        {
-            SolidColorBrush brush = new SolidColorBrush(color);
-            brush.Freeze();
-            return brush;
-        }
-
         /// <summary>Sets the tab up for a new seed: one toggle per faction with a mission on the grid.</summary>
         void BuildUnlocksTab()
         {
             unitIcons ??= new UnitIcons(TextureArchives());
-            seedFactions = gridLevels.Select(l => l.faction).Distinct().OrderBy(f => f).ToList();
+            seedFactions = gridLevels.Select(l => l.Faction).Distinct().OrderBy(f => f).ToList();
             shownFactions = new HashSet<int>(seedFactions);
             UnlocksFactionBar.Children.Clear();
             foreach (int faction in seedFactions)
             {
                 StackPanel content = new StackPanel { Orientation = Orientation.Horizontal };
                 content.Children.Add(FactionIcon(faction, 20));
-                content.Children.Add(new TextBlock { Text = FactionName(faction), Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center });
+                content.Children.Add(new TextBlock { Text = Factions.Name(faction), Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center });
                 Button toggle = new Button { Content = content, Tag = faction, Padding = new Thickness(8, 3, 8, 3), Margin = new Thickness(0, 0, 6, 0) };
                 toggle.Click += FactionToggled;
                 UnlocksFactionBar.Children.Add(toggle);
@@ -76,18 +64,17 @@ namespace SupComClient
             shownUnlocks = "";
         }
 
-        /// <summary>A faction's icon, built into the program like on the mission grid.</summary>
+        /// <summary>A faction's icon, as on the mission grid.</summary>
         static Image FactionIcon(int faction, double size)
         {
-            string icon = faction switch { 0 => "uef", 2 => "aeon", 3 => "seraphim", _ => "cybran" };
-            return new Image { Source = new BitmapImage(new Uri("pack://application:,,,/" + icon + ".png")), Height = size, Width = size };
+            return new Image { Source = new BitmapImage(Factions.IconUri(faction)), Height = size, Width = size };
         }
 
         /// <summary>Rebuilds the tab if what it would show changed: runs after every item update.</summary>
         void RefreshUnlocksTab()
         {
             if (seedFactions.Count == 0) return;
-            string state = string.Join("|", Unlocked_Units.Count, Unlocked_Upgrades.Count, ProgressiveCapItems, FillerCapItems,
+            string state = string.Join("|", UnlockedUnits.Count, UnlockedUpgrades.Count, ProgressiveCapItems, FillerCapItems,
                 ProgressiveEfficiencyItems, FillerEfficiencyItems, StorageItems, StartingUnitCap, StartingEfficiency,
                 string.Join(",", CombatUpgradeItems.Cast<int>()), HideLockedBox.IsChecked == true, string.Join(",", shownFactions.Order()));
             if (state == shownUnlocks) return;
@@ -100,8 +87,8 @@ namespace SupComClient
         /// the enhancements. Rows and sections with nothing to show are left out.</summary>
         void ShowUnlocks()
         {
-            HashSet<string> units = new HashSet<string>(Unlocked_Units);
-            HashSet<string> upgrades = new HashSet<string>(Unlocked_Upgrades);
+            HashSet<string> units = new HashSet<string>(UnlockedUnits);
+            HashSet<string> upgrades = new HashSet<string>(UnlockedUpgrades);
             bool hideLocked = HideLockedBox.IsChecked == true;
             List<int> factions = seedFactions.Where(shownFactions.Contains).ToList();
 
@@ -116,10 +103,10 @@ namespace SupComClient
             foreach (UnitCategory category in Enum.GetValues<UnitCategory>())
             {
                 var rows = new List<(string Label, Func<int, IEnumerable<FrameworkElement>> Cell)>();
-                for (int tier = 0; tier < TierNames.Length; tier++)
+                for (int tier = 0; tier < CombatTierShortNames.Length; tier++)
                 {
                     int t = tier;
-                    rows.Add((TierNames[t], faction => seedUnits
+                    rows.Add((CombatTierShortNames[t], faction => seedUnits
                         .Where(u => u.Faction == faction && u.Category == category && u.Tier == t && (!hideLocked || units.Contains(u.ItemName)))
                         .Select(u => UnitTile(u, units.Contains(u.ItemName)))));
                 }
@@ -158,7 +145,7 @@ namespace SupComClient
             {
                 StackPanel name = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(4, 0, 0, 4) };
                 name.Children.Add(FactionIcon(factions[i], 28));
-                name.Children.Add(new TextBlock { Text = FactionName(factions[i]), FontSize = 18, FontWeight = FontWeights.Bold, Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center });
+                name.Children.Add(new TextBlock { Text = Factions.Name(factions[i]), FontSize = 18, FontWeight = FontWeights.Bold, Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center });
                 Grid.SetColumn(name, i + 1);
                 header.Children.Add(name);
             }
@@ -269,10 +256,8 @@ namespace SupComClient
         /// <summary>Fills the Buffs panel from the item counts that ReceiveItems() keeps.</summary>
         void ShowBuffs()
         {
-            BuffUnitCap.Text = StartingUnitCap == 0 ? "Not in this seed"
-                : UnitCap() + "  (started at " + StartingUnitCap + "; " + ProgressiveCapItems + " progressive, " + FillerCapItems + " × +" + FillerCapStep + ")";
-            BuffEfficiency.Text = StartingEfficiency == 0 ? "Not in this seed"
-                : ResourceEfficiency() + "%  (started at " + StartingEfficiency + "%; " + ProgressiveEfficiencyItems + " progressive, " + FillerEfficiencyItems + " × +" + FillerEfficiencyStep + "%)";
+            BuffUnitCap.Text = UnitCap() + "  (started at " + StartingUnitCap + "; " + ProgressiveCapItems + " progressive, " + FillerCapItems + " × +" + FillerCapStep + ")";
+            BuffEfficiency.Text = ResourceEfficiency() + "%  (started at " + StartingEfficiency + "%; " + ProgressiveEfficiencyItems + " progressive, " + FillerEfficiencyItems + " × +" + FillerEfficiencyStep + "%)";
             BuffStorage.Text = StorageItems == 0 ? "None yet"
                 : "+" + StorageMass * StorageItems + " mass, +" + StorageEnergy * StorageItems + " energy  (" + StorageItems + " boosts)";
             ShowCombatTable();
@@ -285,7 +270,7 @@ namespace SupComClient
             CombatTable.ColumnDefinitions.Clear();
             CombatTable.RowDefinitions.Clear();
             CombatTable.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            string[] tierHeads = { "T1", "T2", "T3", "Exp" };
+            string[] tierHeads = { "T1", "T2", "T3", "Exp" }; // CombatTierShortNames, abbreviated to fit the narrow columns
             foreach (string _ in tierHeads) CombatTable.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(36) });
 
             void Put(string text, int row, int column, Brush brush, FontWeight weight)

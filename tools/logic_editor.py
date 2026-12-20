@@ -21,7 +21,7 @@ from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parent
 WORLD = TOOLS.parent / "world" / "supreme-commander"
-FACTIONS = ["UEF", "Cybran", "Aeon", "Sera"]
+FACTIONS = ["UEF", "Cybran", "Aeon", "Seraphim"]  # data.FACTIONS (this tool only uses the standard library)
 # Item classifications: name on the page -> how it is written in data.py.
 CLASSES = {
     "progression+useful": "ItemClassification.progression | ItemClassification.useful",

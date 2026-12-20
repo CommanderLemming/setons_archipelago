@@ -65,28 +65,26 @@ function TierOf(unit)
     return nil
 end
 
---- The copies the player has, per tier and stat, e.g. { T1 = { Health = 2, Damage = 2, Regen = 2,
---- Range = 0, Vision = 1 }, ... }, or nil if the client doesn't send them in this shape (older clients)
---- or the mod is off.
+--- One tier's copies from a State.CombatUpgrades table, e.g. { Health = 2, Damage = 2, Regen = 2,
+--- Range = 0, Vision = 1, ... }.
+function TierCounts(upgrades, tier)
+    local counts = {}
+    for _, stat in ipairs(STATS) do
+        counts[stat] = math.max(0, math.floor(tonumber(upgrades[stat][tier]) or 0))
+    end
+    return counts
+end
+
+--- The copies the player has, per tier and stat, e.g. { T1 = { Health = 2, ... }, T2 = { ... }, ... },
+--- or nil if the mod is off.
 function Desired()
     if not AP.Active() then
         return nil
     end
-    local state = AP.GetState()
-    local upgrades = state and state.CombatUpgrades
-    if type(upgrades) ~= 'table' then
-        return nil
-    end
+    local upgrades = AP.GetState().CombatUpgrades
     local copies = {}
     for _, tier in ipairs(TIERS) do
-        copies[tier] = {}
-        for _, stat in ipairs(STATS) do
-            local counts = upgrades[stat]
-            if type(counts) ~= 'table' then
-                return nil
-            end
-            copies[tier][stat] = math.max(0, math.floor(tonumber(counts[tier]) or 0))
-        end
+        copies[tier] = TierCounts(upgrades, tier)
     end
     return copies
 end
@@ -143,7 +141,7 @@ end
 
 --- Gives a finished unit of the player's the buff for its tier, unless it already has it.
 function ApplyToUnit(unit, copies)
-    if unit.Dead or (unit.Army or unit:GetArmy()) ~= AP.PlayerArmy() or unit:GetFractionComplete() < 1 then
+    if not AP.IsFinishedPlayerUnit(unit) then
         return
     end
     copies = copies or Desired()
@@ -164,10 +162,11 @@ function Apply()
     if not copies then
         return false
     end
-    local brain = ArmyBrains[AP.PlayerArmy()]
-    for _, unit in ipairs(brain:GetListOfUnits(categories.ALLUNITS, false) or {}) do
+    local brain, units = AP.PlayerUnits()
+    for _, unit in ipairs(units) do
         ApplyToUnit(unit, copies)
     end
+    -- Log the copies once per change, e.g. "T1=2/2/2/0/1/0/0/1 T2=...", in STATS order.
     local parts = {}
     for _, tier in ipairs(TIERS) do
         local counts = {}
@@ -203,25 +202,9 @@ function BonusText(tier, counts)
     return parts[1] and table.concat(parts, ', ') or nil
 end
 
---- One tier's copies from a State.CombatUpgrades table, or nil if it isn't in the per-stat shape.
-function TierCounts(upgrades, tier)
-    if type(upgrades) ~= 'table' then
-        return nil
-    end
-    local counts = {}
-    for _, stat in ipairs(STATS) do
-        if type(upgrades[stat]) ~= 'table' then
-            return nil
-        end
-        counts[stat] = math.max(0, math.floor(tonumber(upgrades[stat][tier]) or 0))
-    end
-    return counts
-end
-
---- Build rate copies from a State.CombatUpgrades table (the same at every tier), or 0.
+--- Build rate copies from a State.CombatUpgrades table (the same at every tier).
 function BuildRateCopies(upgrades)
-    local counts = TierCounts(upgrades, 'T1')
-    return counts and counts.BuildRate or 0
+    return TierCounts(upgrades, 'T1').BuildRate
 end
 
 --- What the build rate upgrades add, as text, e.g. "+40% build rate", or nil if there are none.

@@ -33,7 +33,7 @@ namespace SupComClient
             foreach (LevelData level in gridLevels)
             {
                 Button button = CreateMissionButton(level);
-                buttonByMission.Add((level.Name, level.faction), button);
+                buttonByMission.Add((level.Name, level.Faction), button);
                 levelByButton.Add(button, level);
                 missionGrid.Children.Add(button);
                 Grid.SetRow(button, level.Row);
@@ -50,19 +50,14 @@ namespace SupComClient
             TextBlock buttonName = new TextBlock
             {
                 Text = level.Name,
-                Foreground = new SolidColorBrush(Color.FromRgb(113, 239, 255)),
+                Foreground = BrightBrush,
                 FontSize = 15,
                 TextWrapping = TextWrapping.WrapWithOverflow,
                 TextAlignment = TextAlignment.Center,
             };
-            string icon = level.faction switch { 0 => "uef", 2 => "aeon", 3 => "seraphim", _ => "cybran" };
-            Image buttonIcon = new Image
-            {
-                // A "pack" address is a file built into the program.
-                Source = new BitmapImage(new Uri("pack://application:,,,/" + icon + ".png")),
-                Height = 32,
-                Margin = new Thickness(0, 0, 0, 4),
-            };
+            Image buttonIcon = FactionIcon(level.Faction, 32);
+            buttonIcon.Width = double.NaN; // keep the icon's own shape
+            buttonIcon.Margin = new Thickness(0, 0, 0, 4);
             TextBlock objectiveCount = new TextBlock
             {
                 FontSize = 12,
@@ -81,7 +76,7 @@ namespace SupComClient
 
             Button button = new Button
             {
-                Background = new SolidColorBrush(Color.FromRgb(23, 46, 76)),
+                Background = TileBrush,
                 Content = content,
                 HorizontalContentAlignment = HorizontalAlignment.Stretch,
                 Padding = new Thickness(2),
@@ -104,7 +99,7 @@ namespace SupComClient
             if (level.State == ButtonState.locked)
             {
                 string text = "Finish a mission next to it on the grid to unlock it.";
-                if (CurrentLevel != null && !CurrentLevel.FullyComplete) text += " " + CurrentLevel.Name + " (" + FactionName(CurrentLevel.faction) + ") is still ready to launch; click it to see the steps.";
+                if (CurrentLevel != null && !CurrentLevel.FullyComplete) text += " " + CurrentLevel.Name + " (" + Factions.Name(CurrentLevel.Faction) + ") is still ready to launch; click it to see the steps.";
                 ShowMissionMessage(level.Name + " is locked", text);
                 return;
             }
@@ -119,7 +114,7 @@ namespace SupComClient
                 return;
             }
             ShowMissionSteps(level);
-            Say("Ready: " + level.Name + " as " + FactionName(level.faction) + ". The Mission Select tab shows how to start it.");
+            Say("Ready: " + level.Name + " as " + Factions.Name(level.Faction) + ". The Mission Select tab shows how to start it.");
         }
 
         /// <summary>Outlines the picked mission on the grid; null = none.</summary>
@@ -129,19 +124,13 @@ namespace SupComClient
             {
                 bool picked = entry.Value == level;
                 entry.Key.BorderThickness = new Thickness(picked ? 3 : 1);
-                entry.Key.BorderBrush = new SolidColorBrush(picked ? Color.FromRgb(113, 239, 255) : Color.FromRgb(56, 119, 127));
+                entry.Key.BorderBrush = picked ? BrightBrush : DimBrush;
             }
         }
 
         #endregion
 
         #region mission panel
-
-        /// <summary>Display name of a faction number. The numbers follow FACTIONS in the apworld's data.py.</summary>
-        static string FactionName(int faction) => faction switch { 0 => "UEF", 1 => "Cybran", 2 => "Aeon", _ => "Seraphim" };
-
-        /// <summary>The factions as the apworld writes them, by faction number.</summary>
-        static readonly string[] ApFactionNames = { "UEF", "Cybran", "Aeon", "Sera" };
 
         /// <summary>The mission as FAF's dropdown lists it, e.g. "Liberation - V20".</summary>
         string FafMissionName(string level) => level + " - V" + MapVersion[MapKey(level)];
@@ -160,9 +149,9 @@ namespace SupComClient
         void ShowMissionSteps(LevelData level)
         {
             string difficulty = Difficulty switch { 1 => "Easy", 2 => "Medium", _ => "Hard" };
-            MissionTitle.Text = level.Name + " (" + FactionName(level.faction) + ")";
+            MissionTitle.Text = level.Name + " (" + Factions.Name(level.Faction) + ")";
             MissionText.Text = "Ready to play on " + difficulty + " difficulty.";
-            StepCampaign.Text = Levels[level.Name].Faf_Campaign;
+            StepCampaign.Text = Levels[level.Name].FafCampaign;
             StepMission.Text = FafMissionName(level.Name);
             MissionSteps.Visibility = Visibility.Visible;
             GridLegend.Visibility = Visibility.Visible;

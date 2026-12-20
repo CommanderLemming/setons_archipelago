@@ -35,7 +35,6 @@ namespace SupComClient
                         string name = entry.FullName.Replace('\\', '/').ToLowerInvariant();
                         if (name.StartsWith(IconFolder)) entries[name] = entry;
                     }
-                    Source = path;
                     return;
                 }
                 catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
@@ -46,9 +45,6 @@ namespace SupComClient
                 }
             }
         }
-
-        /// <summary>The archive the icons come from; empty if none could be opened.</summary>
-        public string Source { get; } = "";
 
         /// <summary>The icon of a unit, e.g. "uel0202".</summary>
         public ImageSource? Unit(string id) => Load(id.ToLowerInvariant() + "_icon.dds");

@@ -9,17 +9,18 @@ local AP = import('/mods/supcomap/lua/ap/core.lua')
 
 local TYPES = { 'Mass', 'Energy' }
 
---- The extra storage the player should have, as { Mass = n, Energy = n }, or nil if the client doesn't
---- send it (older clients).
+--- The extra storage the player should have, as { Mass = n, Energy = n }, or nil if the mod is off.
 function Desired()
-    local state = AP.GetState()
-    return state and state.ExtraStorage
+    if not AP.Active() then
+        return nil
+    end
+    return AP.GetState().ExtraStorage
 end
 
 --- Gives the player any extra storage they should have but don't yet. Returns true if it gave some.
 function Apply()
     local wanted = Desired()
-    if not wanted or not AP.Active() then
+    if not wanted then
         return false
     end
     local brain = ArmyBrains[AP.PlayerArmy()]
@@ -27,7 +28,7 @@ function Apply()
     local given = brain.APStorageGiven
     local changed = false
     for _, kind in ipairs(TYPES) do
-        local more = (wanted[kind] or 0) - given[kind]
+        local more = wanted[kind] - given[kind]
         if more > 0 then
             brain:GiveStorage(kind, more)
             given[kind] = given[kind] + more

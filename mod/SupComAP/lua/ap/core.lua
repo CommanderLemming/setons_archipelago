@@ -6,7 +6,11 @@
 local STATE_FILE = '/mods/supcomap/ap_state.lua'
 
 -- Client faction numbers (match the client and apworld): 0 UEF, 1 Cybran, 2 Aeon, 3 Seraphim.
-local FACTION_KEYS = { [0] = 'uef', [1] = 'cybran', [2] = 'aeon', [3] = 'sera' }
+local FACTION_KEYS = { [0] = 'uef', [1] = 'cybran', [2] = 'aeon', [3] = 'seraphim' }
+-- Each faction's name as shown to the player.
+FACTION_NAMES = { uef = 'UEF', cybran = 'Cybran', aeon = 'Aeon', seraphim = 'Seraphim' }
+-- Each faction's category name, as scripts and blueprints write it: categories.UEF * categories.ENGINEER.
+FACTION_CATEGORIES = { uef = 'UEF', cybran = 'CYBRAN', aeon = 'AEON', seraphim = 'SERAPHIM' }
 
 -- Remembered after the first use: the client's state (false = there is none) and this map's key.
 local state = nil
@@ -65,7 +69,7 @@ function Active()
     return s ~= nil and s.Map == MapKey()
 end
 
---- The faction the player has in this mission: 'uef', 'cybran', 'aeon' or 'sera'.
+--- The faction the player has in this mission: 'uef', 'cybran', 'aeon' or 'seraphim'.
 function FactionKey()
     local s = GetState()
     return s and FACTION_KEYS[s.Faction or 1] or 'cybran'
@@ -94,9 +98,6 @@ local function SwappedFrom()
     end
     return nil
 end
-
--- Each faction's category name, as scripts write it: categories.UEF * categories.ENGINEER.
-local FACTION_CATEGORIES = { uef = 'UEF', cybran = 'CYBRAN', aeon = 'AEON', sera = 'SERAPHIM' }
 
 --- The mission's own faction category name (UEF in a UEF mission) -> the chosen faction's (e.g. CYBRAN).
 --- Scripts use it to find the player's units, like Snow Blind's "engineer at the station" trigger.
@@ -131,7 +132,7 @@ function SwapId(id)
 end
 
 -- Each faction's commander (ACU), the unit the player starts with.
-local COMMANDERS = { uef = 'uel0001', cybran = 'url0001', aeon = 'ual0001', sera = 'xsl0001' }
+local COMMANDERS = { uef = 'uel0001', cybran = 'url0001', aeon = 'ual0001', seraphim = 'xsl0001' }
 -- The save of a Forged Alliance mission has one commander per faction; the script spawns one of them.
 local PLAYER_COMMANDERS = { UEFPlayer = true, CybranPlayer = true, AeonPlayer = true }
 
@@ -201,10 +202,22 @@ function SwapPlayerSaveUnits()
     return swapped
 end
 
---- Army number of the human player.
+--- Army number of the human player. Only solo play is supported, so that is always Player1 (FAF's
+--- co-op lobby fills in HumanPlayers; GetArmyBrain covers games without it).
 function PlayerArmy()
     if ScenarioInfo.HumanPlayers and ScenarioInfo.HumanPlayers.Player1 then
         return ScenarioInfo.HumanPlayers.Player1
     end
     return GetArmyBrain('Player1'):GetArmyIndex()
+end
+
+--- True for a living unit of the player's that is fully built: the only ones the mod's buffs go on.
+function IsFinishedPlayerUnit(unit)
+    return not unit.Dead and (unit.Army or unit:GetArmy()) == PlayerArmy() and unit:GetFractionComplete() >= 1
+end
+
+--- The player's army brain and every unit it has, finished or not.
+function PlayerUnits()
+    local brain = ArmyBrains[PlayerArmy()]
+    return brain, brain:GetListOfUnits(categories.ALLUNITS, false) or {}
 end
