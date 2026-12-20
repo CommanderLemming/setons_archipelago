@@ -177,10 +177,29 @@ We will calculate the number of objectives that the campaign will have, and the 
 - Side objectives (secondary, bonus and hidden) give the buffs: the combat upgrade pieces (health, regen, damage, range, vision, rate of fire and mobility for each tier, plus build rate), "Unit Cap +50" and "Resource Efficiency +10%". That is 107 buffs with 3 combat upgrades per tier.
 - If your seed has more Supreme Commander 1 missions than Forged Alliance ones, every objective of a Forged Alliance mission counts as side, primaries and "Mission Complete" included.
 - "Progressive Unit Cap", "Progressive Resource Efficiency" and "Storage Boost" can be on either. The logic needs the progressive ones early, and some missions (e.g. Liberation) have no side objectives.
-- Units and buffs are counted separately, so drops are sized for each. Side objectives usually outnumber the buffs, so many of them give a "Storage Boost".
+- Units and buffs are counted separately, so drops are sized for each. If there are more side objectives than buffs, the extra ones give a "Storage Boost".
 - If there are no side objectives at all, or too few to fit every buff, the leftover buffs are given at the start.
 - This only places your own items: other players' items can still be on any objective.
 - Set `split_rewards: false` to let any of your items be on any objective, as before.
+
+#### What the item pool looks like (note that this may not be in the release yet)
+From one seed of the example YAML (24 Supreme Commander 1 missions asked for, 18 possible, plus 12 Forged Alliance, all 4 factions, 3 combat upgrades per tier). The number of units depends on your factions, and the drops on which missions you get.
+
+| | `split_rewards: true` | `split_rewards: false` |
+|---|---|---|
+| Units, buildings and upgrades | 339 | 339 |
+| "Progressive Unit Cap" / "Progressive Resource Efficiency" | 11 | 11 |
+| Combined "Combat Upgrade" (health + damage + regen), 4 tiers × 3 | — | 12 |
+| "Health" / "Regen" / "Damage" pieces, 4 tiers × 3 each | 36 | — |
+| "Range" / "Vision" / "Rate of Fire" / "Mobility" pieces, 4 tiers × 3 each | 48 | 48 |
+| "Build Rate Upgrade" | 3 | 3 |
+| "Unit Cap +50" / "Resource Efficiency +10%" | 20 | 20 |
+| **Buffs in total** | **107** | **83** |
+| "Storage Boost" | 33 | 0 |
+| **Drops (checks) in total** | **490** | **433** |
+| Drops per objective, start of the grid → end | ~2.8 → 1 | ~2 → 1 |
+
+With the split on, there are more drops: main and side objectives are sized separately, each with room for the progressive items, and drops that end up empty get a "Storage Boost". In this seed the Forged Alliance missions count as side, so they give 1 drop per objective. With the split off, every item can go on any objective, so the drops match the items exactly.
 
 ### Anti-softlock items
 By default, the options will try to hand you a starting inventory of a t1 bomber, a t1 sub, a t1 tank, and a t1 frigate. 
@@ -192,9 +211,9 @@ This is because the first mission of all campaigns has a hard requirement to bui
     - Update the options editor since it is WONKY in the archipelago client
     - More accessibility work/readability on the client, potentially merge the console + map to one tab, or make the grid have (locked), (complete), (available) labels on them for colorblind users
     - ^Code readability pass and a release here - ideally make the repo public and share for more people to test and break
-3. Support for all SupCom 1 missions on the FAF client and FA missions, do another functional test 
-4. Unlockable unit cap **<- we are here**
-5. Buffs to units/economy (and maybe debuff traps)
+3. Support for all SupCom 1 missions on the FAF client and FA missions, do another functional test **<- release is here**
+4. Unlockable unit cap 
+5. Buffs to units/economy (and maybe debuff traps) **<-code is here**
 (aiming for another release here)
 6. Synchronous Events -> E.g. spawn units that attack, death link, etc.
 7. Distribute events to missions if a player is playing async (maybe set mission timestamps on events?)
