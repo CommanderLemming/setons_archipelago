@@ -1373,15 +1373,15 @@ UNIT_CAP_REQUIREMENTS = {
 # The logic turns it into a number of "Progressive Resource Efficiency" items, depending on
 # starting_resource_efficiency. Missions not listed need none.
 EFFICIENCY_REQUIREMENTS = {
-    "scca_coop_r03": 90,  # Defrag
-    "scca_coop_r04": 90,  # Mainframe Tango
-    "scca_coop_r05": 100,  # Unlock
+    "scca_coop_r03": 85,  # Defrag
+    "scca_coop_r04": 85,  # Mainframe Tango
+    "scca_coop_r05": 95,  # Unlock
     "scca_coop_r06": 100,  # Freedom
-    "scca_coop_e03": 90,  # Metal Shark
-    "scca_coop_e04": 90,  # Vaccine
-    "scca_coop_e05": 100,  # Forge
+    "scca_coop_e03": 85,  # Metal Shark
+    "scca_coop_e04": 85,  # Vaccine
+    "scca_coop_e05": 90,  # Forge
     "scca_coop_e06": 100,  # Stone Wall
-    "scca_coop_a03": 90,  # High Tide
+    "scca_coop_a03": 85,  # High Tide
     "scca_coop_a04": 90,  # Entity
     "scca_coop_a05": 100,  # Shining Star
     "scca_coop_a06": 100,  # Beginnings
@@ -1576,16 +1576,25 @@ def choose_levels(world: SupComWorld) -> tuple[list[Mission], list[Mission]]:
     fa: list[Mission] = []
     if fa_count:
         combos = options.fa_play_as == FaPlayAs.option_random_combos
-        warn_if_capped("fa_missions", fa_count, len(FA_LEVELS) * (len(factions) if combos else 1),
-                       f"fa_play_as {options.fa_play_as.current_key}")
+        # With single_overlord on, the finale is the only Overlord on the grid.
+        single = bool(options.single_overlord.value)
+        if combos:
+            available = (len(FA_LEVELS) - 1) * len(factions) + 1 if single else len(FA_LEVELS) * len(factions)
+        else:
+            available = len(FA_LEVELS)
+        warn_if_capped("fa_missions", fa_count, available, f"fa_play_as {options.fa_play_as.current_key}")
         if combos:
             finale = (FA_FINALE, world.random.choice(factions))
-            rest = [(level, fac) for level in FA_LEVELS for fac in factions if (level, fac) != finale]
+            rest = [(level, fac) for level in FA_LEVELS for fac in factions
+                    if (level, fac) != finale and not (single and level == FA_FINALE)]
             fa = [finale, *world.random.sample(rest, min(fa_count - 1, len(rest)))]
         else:
             rest = [level for level in FA_LEVELS if level != FA_FINALE]
             levels = [FA_FINALE, *world.random.sample(rest, min(fa_count - 1, len(rest)))]
-            if options.fa_play_as == FaPlayAs.option_every_faction:
+            if options.fa_play_as == FaPlayAs.option_every_faction and single:
+                fa = [(FA_FINALE, world.random.choice(factions)),
+                      *((level, fac) for level in levels[1:] for fac in factions)]
+            elif options.fa_play_as == FaPlayAs.option_every_faction:
                 fa = [(level, fac) for level in levels for fac in factions]
             else:
                 fa = [(level, world.random.choice(factions)) for level in levels]

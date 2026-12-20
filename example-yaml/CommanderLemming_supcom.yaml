@@ -27,14 +27,15 @@ Supreme Commander:
   - cybran
   - uef
   sc1_missions: 24
-  fa_missions: 12
+  fa_missions: 6
   faction:
   - sera
   - uef
   - cybran
   - aeon
-  sc1_play_as: random_faction_per_mission
+  sc1_play_as: random_combos
   fa_play_as: random_combos
+  single_overlord: true
   seraphim_missions: any_campaign
   starting_unit_cap: 300
   starting_resource_efficiency: 80

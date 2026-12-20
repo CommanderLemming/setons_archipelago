@@ -87,6 +87,7 @@ NOTE: I did yoink an archipelago logo to use as the mod icon, that has a slightl
   - play with random combos (any mission + any valid faction can be used to fill a grid space, so duplicate of the same mission with a different faction is allowed)
   - Every faction per each mission generated (E.g. if you got Liberation and selected this with 4 factions, you'd need to play it 4 times)
 - Forged Alliance: play as has the same options minus the canon faction option since there is none.
+- Single Overlord (`single_overlord`, on by default) keeps Overlord to one grid cell, the goal, even with every faction or random combos. Turn it off to allow extra Overlords as other factions.
 - Seraphim don't have a supcom 1 campaign, so for canon missions it'll pick a random 6 campaign missions to run through. You can choose which campaign it'll pick for seraphim if you want a specific set of 6 missions.
 - Seraphim also don't normally appear as options for the FAF campaign, so they are treated like Aeon commanders
 - Starting unit cap (100-1000, default 300) is the cap you start with. The mission scripts' own unit caps are ignored; "Progressive Unit Cap" items raise yours by 100 up to 1000.
@@ -112,6 +113,8 @@ NOTE: I did yoink an archipelago logo to use as the mod icon, that has a slightl
 4. In the lobby, open **Mods** and enable **SupComAP (Archipelago)**.
     - You may want to also set other UI mods, or set the speed to adjustable for QOL
 5. Launch, and leave the client open while you play.
+
+The client's **Unlocks** tab shows every unit and ACU/SACU enhancement of your seed's factions, grouped like the FAF unit database (land, air, naval, structures; a row per tier, a column per faction). The ones you have received are bright and the locked ones are dimmed. The panel on the right shows your unit cap, resource efficiency, extra storage and combat upgrades. Unit icons are read from your own game install (FAF's `gamedata\textures.nx2`), so if it can't be found the tiles show text instead.
 
 The client keeps updating unlocks while you play. Finishing a mission unlocks its neighbours on
 the grid. Beating the bottom-right mission completes the goal.

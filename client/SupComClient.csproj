@@ -17,10 +17,12 @@
     <None Remove="uef.png" />
   </ItemGroup>
 
-  <!-- Libraries: the Archipelago network client, and JSON reading and writing -->
+  <!-- Libraries: the Archipelago network client, JSON reading and writing, and Pfim, which decodes the
+       game's .dds unit icons for the Unlocks tab (read from the player's own install, see UnitIcons.cs) -->
   <ItemGroup>
     <PackageReference Include="Archipelago.MultiClient.Net" Version="6.7.1" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+    <PackageReference Include="Pfim" Version="0.11.4" />
   </ItemGroup>
 
   <ItemGroup>

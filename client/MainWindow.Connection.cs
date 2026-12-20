@@ -80,6 +80,7 @@ namespace SupComClient
             {
                 ReadSlotData(login.SlotData);
                 BuildMissionGrid();
+                BuildUnlocksTab();
             }
             catch (Exception ex)
             {
@@ -87,6 +88,7 @@ namespace SupComClient
                 CurrentLevel = null;
                 ClearGrid();
                 ButtonHolder.Content = null;
+                ClearUnlocksTab();
                 Say("This client can't read the seed's settings, so it disconnected. Was the seed made with a different version? (" + ex.Message + ")");
                 ShowMissionMessage("Not connected", "The seed's settings couldn't be read. See the Connection tab.");
                 return false;

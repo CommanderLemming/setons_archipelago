@@ -26,10 +26,28 @@ namespace SupComClient
             string dataPath = Path.Combine(AppDir, "SupComAP.json");
             ClientData Data = JsonConvert.DeserializeObject<ClientData>(File.ReadAllText(dataPath))
                 ?? throw new InvalidDataException("Could not read " + dataPath);
-            foreach (FactionData fac in Data.Factions.Values)
+            foreach (var (facKey, fac) in Data.Factions)
             {
-                foreach (var unit in fac.Units) Units.Add(unit.Key, unit.Value);
-                foreach (var upgrade in fac.Upgrades) ACU_Upgrades.Add(upgrade.Key, upgrade.Value);
+                int faction = Array.IndexOf(ApFactionNames, facKey);
+                if (faction < 0) throw new InvalidDataException("Unknown faction " + facKey + " in " + dataPath);
+                foreach (var unit in fac.Units)
+                {
+                    Units.Add(unit.Key, unit.Value);
+                    UnitList.Add(DescribeUnit(unit.Key, unit.Value, faction));
+                }
+                foreach (var upgrade in fac.Upgrades)
+                {
+                    ACU_Upgrades.Add(upgrade.Key, upgrade.Value);
+                    // "UEF ACU Personal Shield Generator": faction, ACU or SACU, then the enhancement.
+                    Match m = Regex.Match(upgrade.Key, @"^\S+ (S?ACU) (.*)$");
+                    UpgradeList.Add(new UpgradeInfo
+                    {
+                        ItemName = upgrade.Key,
+                        ShortName = m.Success ? m.Groups[2].Value : upgrade.Key,
+                        Faction = faction,
+                        IsSacu = m.Success && m.Groups[1].Value == "SACU",
+                    });
+                }
             }
             foreach (var level in Data.Levels) Levels.Add(level.Key, level.Value);
 
@@ -60,6 +78,30 @@ namespace SupComClient
             }
         }
 
+        /// <summary>Takes a unit item apart for the Unlocks tab: "Pillar (UEF T2 Heavy Tank)" with id "uel0202"
+        /// is the T2 land unit "Pillar", a "Heavy Tank". T4 counts as Experimental.</summary>
+        static UnitInfo DescribeUnit(string itemName, string id, int faction)
+        {
+            Match m = Regex.Match(itemName, @"^(.*) \(\S+ T(\d) (.*)\)$");
+            UnitCategory category = (id.Length > 2 ? id[2] : 'b') switch
+            {
+                'l' => UnitCategory.Land,
+                'a' => UnitCategory.Air,
+                's' => UnitCategory.Naval,
+                _ => UnitCategory.Structure,
+            };
+            return new UnitInfo
+            {
+                ItemName = itemName,
+                Id = id,
+                Faction = faction,
+                ShortName = m.Success ? m.Groups[1].Value : itemName,
+                Role = m.Success ? m.Groups[3].Value : "",
+                Tier = m.Success ? Math.Clamp(int.Parse(m.Groups[2].Value) - 1, 0, 3) : 0,
+                Category = category,
+            };
+        }
+
         /// <summary>FAF map key for a level: "Liberation" gives "scca_coop_r01".</summary>
         string MapKey(string level) => Levels[level].Faf_Map.ToLowerInvariant();
 
@@ -81,16 +123,26 @@ namespace SupComClient
         {
             string setting = SettingMapFolder.Text.Trim().TrimEnd('\\', '/');
             if (setting != "" && Directory.Exists(setting)) return setting;
-            if (File.Exists(FafPathFile))
-            {
-                // The line to find looks like: custom_vault_path = "C:/Games/Vault"
-                Match m = Regex.Match(File.ReadAllText(FafPathFile), "custom_vault_path\\s*=\\s*\"([^\"]+)\"");
-                if (m.Success && Directory.Exists(m.Groups[1].Value))
-                {
-                    return m.Groups[1].Value.Replace('/', '\\');
-                }
-            }
-            return "";
+            string vault = FafSetting("custom_vault_path");
+            return Directory.Exists(vault) ? vault : "";
+        }
+
+        /// <summary>A folder setting from FAF's fa_path.lua, e.g. custom_vault_path or fa_path (the game's
+        /// install). Empty if the file or the setting is missing.</summary>
+        static string FafSetting(string key)
+        {
+            if (!File.Exists(FafPathFile)) return "";
+            // The line to find looks like: custom_vault_path = "C:/Games/Vault"
+            Match m = Regex.Match(File.ReadAllText(FafPathFile), "^\\s*" + Regex.Escape(key) + "\\s*=\\s*\"([^\"]+)\"", RegexOptions.Multiline);
+            return m.Success ? m.Groups[1].Value.Replace('/', '\\') : "";
+        }
+
+        /// <summary>The game's texture archives, which hold the unit icons: FAF's own first, then the game's.</summary>
+        static IEnumerable<string> TextureArchives()
+        {
+            yield return Path.Combine(Path.GetDirectoryName(FafPathFile)!, "gamedata", "textures.nx2");
+            string game = FafSetting("fa_path");
+            if (game != "") yield return Path.Combine(game, "gamedata", "textures.scd");
         }
 
         /// <summary>Where the mod is installed.</summary>

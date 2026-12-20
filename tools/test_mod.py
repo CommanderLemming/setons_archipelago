@@ -811,11 +811,23 @@ def test_combat_build_rate():
     lua.eval("import('/mods/supcomap/lua/ap/combat.lua')").Apply()
     assert [affect(u, "BuildRate", "Mult") for u in units] == [1.4] * 6
     lines = start_mission(with_stats(with_received([]), BuildRate=(2, 2, 2, 2), Health=(1, 0, 0, 0)))
-    assert "Combat upgrades: T1 & ACU +150% health; +40% build rate" in lines, lines
+    assert "T1 & ACU combat upgrades: +150% health" in lines and "Builders have +40% build rate" in lines, lines
     lua = fresh(with_stats(with_received([]), BuildRate=(1, 1, 1, 1)))
     lua.eval("import('/mods/supcomap/lua/ap/combat.lua')").Apply()
     update(lua, with_stats(with_received(["'Unlocked: Build Rate Upgrade from Bob'"], 2), BuildRate=(2, 2, 2, 2)))
     assert shown(lua) == ["Unlocked: Build Rate Upgrade from Bob", "Builders now have +40% build rate"], shown(lua)
+
+
+def test_long_lines_wrap():
+    """A tier with every stat is split into lines that fit on screen, indented after the first."""
+    lines = start_mission(with_stats(with_received([]), Health=(1, 0, 0, 0), Damage=(1, 0, 0, 0), Regen=(1, 0, 0, 0),
+                                     Range=(1, 0, 0, 0), Vision=(1, 0, 0, 0), RateOfFire=(1, 0, 0, 0),
+                                     Mobility=(1, 0, 0, 0)))
+    assert all(len(line) <= 72 for line in lines), lines
+    at = next(i for i, line in enumerate(lines) if line.startswith("T1 & ACU combat upgrades:"))
+    rest = lines[at + 1:]
+    assert len(rest) >= 1 and rest[0].startswith("  +"), lines
+    assert lines[at].endswith(",") and rest[-1].endswith("speed"), lines
 
 
 def test_refuel_keeps_mobility():
@@ -835,8 +847,8 @@ def test_combat_summary_and_without_state_value():
     """The summary lists what each tier adds; without CombatUpgrades (older clients), in the old per-tier
     shape, or with none, nothing happens."""
     lines = start_mission(with_combat(with_received([]), 1, 0, 2))
-    assert ("Combat upgrades: T1 & ACU +150% health, +150% damage, +1% regen/s; "
-            "T3 +50% health, +50% damage, +0.5% regen/s") in lines, lines
+    at = lines.index("T1 & ACU combat upgrades: +150% health, +150% damage, +1% regen/s")
+    assert lines[at + 1] == "T3 combat upgrades: +50% health, +50% damage, +0.5% regen/s", lines
     old_shape = (STATE % 1).replace("Seq = ", "CombatUpgrades = { T1 = 1, T2 = 1, T3 = 1, EXP = 1 }, Seq = ", 1)
     for state in (STATE % 1, with_combat(STATE % 1), old_shape):
         lua = fresh(state)

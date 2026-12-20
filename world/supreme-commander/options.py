@@ -68,9 +68,10 @@ class FaMissions(Range):
     the goal is to beat Overlord. There are 6 Forged Alliance missions. Asking for more than you can get
     gives you all of them, and how many you can get depends on fa_play_as:
     Random Faction Per Mission: 6, as each mission is used once
-    Random Combos: 6 for each faction in your "faction" list (4 factions = 24)
+    Random Combos: 6 for each faction in your "faction" list (4 factions = 24); with single_overlord on,
+    5 for each faction plus one Overlord (4 factions = 21)
     Every Faction: 6, then each one is played once per faction, so the total is this number times
-    the factions in your "faction" list
+    the factions in your "faction" list (with single_overlord on, Overlord is only played once)
     With no Supreme Commander 1 missions you need units from the very start, so generation can fail unless
     you add some to start_inventory.
     """
@@ -131,6 +132,15 @@ class FaPlayAs(Choice):
     option_every_faction = 3
 
     default = option_random_faction_per_mission
+
+
+class SingleOverlord(DefaultOnToggle):
+    """
+    Overlord shows up only once on the grid, as the goal, even with fa_play_as every_faction or random_combos.
+    Off: those modes can add more Overlords as other factions, and only the one in the goal corner is the goal.
+    No effect with random_faction_per_mission (Overlord is already there once) or with fa_missions 0.
+    """
+    display_name = "Single Overlord"
 
 
 class SeraphimMissions(Choice):
@@ -304,6 +314,7 @@ class SupComOptions(PerGameCommonOptions):
     faction: Faction
     sc1_play_as: Sc1PlayAs
     fa_play_as: FaPlayAs
+    single_overlord: SingleOverlord
     seraphim_missions: SeraphimMissions
     starting_unit_cap: StartingUnitCap
     starting_resource_efficiency: StartingResourceEfficiency
@@ -325,7 +336,7 @@ option_groups = [
     ),
     OptionGroup(
         "Faction options",
-        [Faction, Sc1PlayAs, FaPlayAs, SeraphimMissions],
+        [Faction, Sc1PlayAs, FaPlayAs, SingleOverlord, SeraphimMissions],
     ),
     OptionGroup(
         "Unit cap, economy and combat",

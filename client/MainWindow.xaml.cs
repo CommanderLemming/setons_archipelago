@@ -8,9 +8,10 @@
 //   MainWindow.GameFiles.cs        data files, location ids, installing the mod, ap_state.lua
 //   MainWindow.Tracking.cs         sending checks, finished missions, received items, hints
 //   MainWindow.MissionSelect.cs    the Mission Select tab: mission grid and the panel next to it
+//   MainWindow.Unlocks.cs          the Unlocks tab: units and enhancements received, and the buffs
 //   MainWindow.Connection.cs       connecting, the seed's settings, saved client settings
 // ApConnection.cs talks to the server, PendingChecks.cs reads the game logs, GameFeed.cs words the in-game
-// messages, and Models.cs has the data classes.
+// messages, UnitIcons.cs reads unit icons from the game's files, and Models.cs has the data classes.
 using Archipelago.MultiClient.Net;
 using System;
 using System.Collections.Concurrent;
@@ -75,6 +76,9 @@ namespace SupComClient
         // Item name -> the game's id for it, e.g. "Pillar (UEF T2 Heavy Tank)" -> "uel0202"
         Dictionary<string, string> ACU_Upgrades = new Dictionary<string, string>();
         Dictionary<string, string> Units = new Dictionary<string, string>();
+        // The same items taken apart for the Unlocks tab, in SupComAP.json order
+        List<UnitInfo> UnitList = new List<UnitInfo>();
+        List<UpgradeInfo> UpgradeList = new List<UpgradeInfo>();
 
         // Names of the items received so far.
         List<string> Unlocked_Upgrades = new List<string>();

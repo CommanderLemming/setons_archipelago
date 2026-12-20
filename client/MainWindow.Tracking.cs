@@ -176,6 +176,7 @@ namespace SupComClient
             StorageItems = storage;
             CombatUpgradeItems = combat;
             Feed.AddReceived(items, TheSession.ConnectionInfo.Slot, item => IsUnlock(item.ItemName ?? ""));
+            RefreshUnlocksTab();
         }
 
         /// <summary>Fills the Hints tab. The server sends the hints once, then again whenever they change.</summary>

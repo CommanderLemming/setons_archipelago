@@ -8,6 +8,7 @@ local LOCATION = 'leftcenter'
 local FONT_SIZE = 18
 local DURATION = 15     -- seconds before a line fades
 local MAX_LINES = 6     -- most lines shown per update
+local MAX_CHARS = 72   -- longer lines are split at ", " so they stay on screen
 
 local GREEN = 'ff50ff00'    -- AARRGGBB; items for us
 local BLUE = 'ff60b0ff'     -- items we sent to others
@@ -17,10 +18,40 @@ local ORANGE = 'ffffa030'   -- warnings
 -- Faction names as shown to the player.
 local FACTION_NAMES = { uef = 'UEF', cybran = 'Cybran', aeon = 'Aeon', sera = 'Seraphim' }
 
---- Shows one line on screen and copies it to the game log.
+--- Splits text longer than MAX_CHARS at ", " into several lines; the later ones are indented. PrintText
+--- doesn't wrap, so a long line would run off the screen. A single piece longer than MAX_CHARS stays whole.
+function Wrap(text)
+    local pieces = {}
+    local start = 1
+    while true do
+        local at = string.find(text, ', ', start, true)
+        if not at then
+            table.insert(pieces, string.sub(text, start))
+            break
+        end
+        table.insert(pieces, string.sub(text, start, at - 1))
+        start = at + 2
+    end
+    local lines = {}
+    local current = pieces[1]
+    for i = 2, table.getn(pieces) do
+        if string.len(current) + 2 + string.len(pieces[i]) <= MAX_CHARS then
+            current = current .. ', ' .. pieces[i]
+        else
+            table.insert(lines, current .. ',')
+            current = '  ' .. pieces[i]
+        end
+    end
+    table.insert(lines, current)
+    return lines
+end
+
+--- Shows a message on screen, split into lines that fit, and copies it to the game log.
 function Show(text, color)
-    LOG('SupComAP: ' .. text)
-    PrintText(text, FONT_SIZE, color, DURATION, LOCATION)
+    for _, line in ipairs(Wrap(text)) do
+        LOG('SupComAP: ' .. line)
+        PrintText(line, FONT_SIZE, color, DURATION, LOCATION)
+    end
 end
 
 --- Shows the lines once the opening cinematic is over (or after about a minute regardless).
@@ -57,23 +88,23 @@ function StorageText(storage)
     return '+' .. (storage.Mass or 0) .. ' mass, +' .. (storage.Energy or 0) .. ' energy'
 end
 
---- What the combat upgrades add, per tier, as text, e.g. "T1 & ACU +150% health, +10% range; T3 +25% damage;
---- +20% build rate", or nil if there are none.
-function CombatText(upgrades)
+--- What the combat upgrades add, one line per tier and one for build rate, e.g.
+--- { "T1 & ACU combat upgrades: +150% health, +10% range", "Builders have +20% build rate" }; empty if none.
+function CombatLines(upgrades)
     local Combat = import('/mods/supcomap/lua/ap/combat.lua')
-    local parts = {}
+    local lines = {}
     for _, tier in ipairs(Combat.TIERS) do
         local counts = Combat.TierCounts(upgrades, tier)
         local text = counts and Combat.BonusText(tier, counts)
         if text then
-            table.insert(parts, Combat.TIER_NAMES[tier] .. ' ' .. text)
+            table.insert(lines, Combat.TIER_NAMES[tier] .. ' combat upgrades: ' .. text)
         end
     end
     local buildRate = Combat.BuildRateText(upgrades)
     if buildRate then
-        table.insert(parts, buildRate)
+        table.insert(lines, 'Builders have ' .. buildRate)
     end
-    return parts[1] and table.concat(parts, '; ') or nil
+    return lines
 end
 
 --- One line per kind of unit with what is unlocked for the faction being played, and one for upgrades.
@@ -121,9 +152,8 @@ function UnlockSummary(state)
     if storage and ((storage.Mass or 0) > 0 or (storage.Energy or 0) > 0) then
         table.insert(lines, 'Extra storage: ' .. StorageText(storage))
     end
-    local combat = CombatText(state.CombatUpgrades)
-    if combat then
-        table.insert(lines, 'Combat upgrades: ' .. combat)
+    for _, line in ipairs(CombatLines(state.CombatUpgrades)) do
+        table.insert(lines, line)
     end
     return lines
 end

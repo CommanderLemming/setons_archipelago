@@ -13,7 +13,7 @@
         Icon="/cybran.png"
         WindowStartupLocation="CenterScreen"
         Background="#FF232F92">
-    <!-- Layout of the client's only window: four tabs (Connection, Hints, Mission Select, Settings).
+    <!-- Layout of the client's only window: five tabs (Connection, Hints, Mission Select, Unlocks, Settings).
          The code behind it is in the MainWindow.*.cs files; MainWindow.xaml.cs lists what is where. -->
 
     <!-- Colours and styles shared by the whole window -->
@@ -648,6 +648,88 @@
                                             Foreground="#FF50FF00"
                                             Opacity="0.5"/>
                                 </StackPanel>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- Unlocks: every unit and enhancement of the seed's factions (bright = received), laid out like
+                 unitdb.faforever.com, and the buffs received on the right. Filled by MainWindow.Unlocks.cs. -->
+            <TabItem Header="Unlocks">
+                <Grid Background="#FF0F2037"
+                        TextElement.FontSize="16"
+                        TextElement.Foreground="#FF71EFFF">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="300"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Faction toggles (filled by BuildUnlocksTab), the locked filter and the counts -->
+                    <DockPanel Margin="10,8,5,0"
+                            LastChildFill="False">
+                        <StackPanel x:Name="UnlocksFactionBar"
+                                Orientation="Horizontal"/>
+                        <CheckBox x:Name="HideLockedBox"
+                                Content="Hide locked"
+                                Foreground="#FF71EFFF"
+                                VerticalAlignment="Center"
+                                VerticalContentAlignment="Center"
+                                Margin="16,0,0,0"
+                                Click="UnlocksFilterChanged"/>
+                        <TextBlock x:Name="UnlocksCount"
+                                DockPanel.Dock="Right"
+                                VerticalAlignment="Center"
+                                Margin="10,0,0,0"/>
+                    </DockPanel>
+
+                    <!-- The sections of unit tiles; rebuilt by ShowUnlocks() -->
+                    <ScrollViewer Grid.Row="1"
+                            Margin="10,5,5,10"
+                            VerticalScrollBarVisibility="Auto"
+                            HorizontalScrollBarVisibility="Disabled">
+                        <ContentControl x:Name="UnlocksHolder"
+                                Focusable="False">
+                            <TextBlock Margin="4"
+                                    Text="Connect to your multiworld on the Connection tab first. Your units and buffs will show up here."/>
+                        </ContentControl>
+                    </ScrollViewer>
+
+                    <!-- Buffs: unit cap, resource efficiency, storage and combat upgrades -->
+                    <Border Grid.Column="1"
+                            Grid.RowSpan="2"
+                            Margin="5,10,10,10"
+                            Background="#FF172E4C">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="14,10">
+                                <TextBlock FontSize="20"
+                                        FontWeight="Bold"
+                                        Text="Buffs"/>
+                                <TextBlock Margin="0,12,0,0"
+                                        FontWeight="Bold"
+                                        Text="Unit cap"/>
+                                <TextBlock x:Name="BuffUnitCap"
+                                        Text="-"/>
+                                <TextBlock Margin="0,12,0,0"
+                                        FontWeight="Bold"
+                                        Text="Resource efficiency"/>
+                                <TextBlock x:Name="BuffEfficiency"
+                                        Text="-"/>
+                                <TextBlock Margin="0,12,0,0"
+                                        FontWeight="Bold"
+                                        Text="Extra storage"/>
+                                <TextBlock x:Name="BuffStorage"
+                                        Text="-"/>
+                                <TextBlock Margin="0,12,0,0"
+                                        FontWeight="Bold"
+                                        Text="Combat upgrades received"/>
+                                <Grid x:Name="CombatTable"
+                                        Margin="0,4,0,0"
+                                        TextElement.FontSize="14"/>
                             </StackPanel>
                         </ScrollViewer>
                     </Border>

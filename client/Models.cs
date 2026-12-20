@@ -98,6 +98,36 @@ namespace SupComClient
         }
     }
 
+    /// <summary>Kind of unit, for the sections of the Unlocks tab. Read from the 3rd letter of the unit id.</summary>
+    public enum UnitCategory
+    {
+        Land,
+        Air,
+        Naval,
+        Structure,
+    }
+
+    /// <summary>A unit item, as the Unlocks tab shows it. Filled by ReadData() from SupComAP.json.</summary>
+    public class UnitInfo
+    {
+        public string ItemName = "";   // "Pillar (UEF T2 Heavy Tank)"
+        public string Id = "";         // "uel0202"
+        public int Faction;            // 0 UEF, 1 Cybran, 2 Aeon, 3 Seraphim
+        public string ShortName = "";  // "Pillar"
+        public string Role = "";       // "Heavy Tank"
+        public int Tier;               // 0 T1, 1 T2, 2 T3, 3 Experimental
+        public UnitCategory Category;
+    }
+
+    /// <summary>An ACU or SACU enhancement item, as the Unlocks tab shows it.</summary>
+    public class UpgradeInfo
+    {
+        public string ItemName = "";   // "UEF ACU Personal Shield Generator"
+        public string ShortName = "";  // "Personal Shield Generator"
+        public int Faction;
+        public bool IsSacu;
+    }
+
     /// <summary>State of a mission on the grid: can't be played yet, can be played, or won.</summary>
     public enum ButtonState
     {
