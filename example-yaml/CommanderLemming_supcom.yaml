@@ -38,6 +38,8 @@ Supreme Commander:
   seraphim_missions: any_campaign
   starting_unit_cap: 300
   starting_resource_efficiency: 80
+  combat_upgrades_per_tier: 3
+  split_rewards: true
   local_items: []
   non_local_items: []
   start_inventory: {}

@@ -32,6 +32,7 @@ do
             import('/mods/supcomap/lua/ap/unitcap.lua').Apply()
             import('/mods/supcomap/lua/ap/storage.lua').Apply()
             import('/mods/supcomap/lua/ap/efficiency.lua').Apply()
+            import('/mods/supcomap/lua/ap/combat.lua').Apply()
             ForkThread(Restrictions.RefreshThread)
             Messages.AnnounceActive()
         else

@@ -85,10 +85,11 @@ end
 Buffs = {}
 function BuffBlueprint(def) Buffs[def.Name] = def return def.Name end
 UNITS = { {}, {} }  -- army number -> its units
-function make_unit(army, complete)
-    local unit = { Army = army, BuffsOf = {}, complete = complete or 1 }
+function make_unit(army, complete, bp)
+    local unit = { Army = army, BuffsOf = {}, complete = complete or 1, bp = bp }
     function unit:GetArmy() return self.Army end
     function unit:GetFractionComplete() return self.complete end
+    function unit:GetBlueprint() return self.bp end
     table.insert(UNITS[army], unit)
     return unit
 end
@@ -127,10 +128,28 @@ function ApplyBuff(unit, name)
     local def = Buffs[name]
     unit.BuffsOf[def.BuffType] = def
 end
+-- Like FAF's: (start + all Adds) * all Mults of one affect across the unit's buffs.
+function BuffCalculate(unit, buffName, affectType, initialVal)
+    local adds, mults = 0, 1
+    for _, v in pairs(unit.Buffs.Affects[affectType] or {}) do
+        adds = adds + (v.Add or 0)
+        mults = mults * (v.Mult or 1)
+    end
+    return (initialVal + adds) * mults
+end
 """
 BASE_UNIT = r"""
 function ClassUnit(base) return function(t) return setmetatable(t, { __index = base }) end end
 Unit = { OnStopBeingBuilt = function(self, builder, layer) self.built = true end }
+"""
+BASE_DEFAULTUNITS = r"""
+function Class(base) return function(t) return setmetatable(t, { __index = base }) end end
+AirUnit = {
+    SetSpeedMult = function(self, v) self.speed = v end,
+    SetAccMult = function(self, v) self.acc = v end,
+    SetTurnMult = function(self, v) self.turn = v end,
+    OnGotFuel = function(self) self:SetSpeedMult(1) self:SetAccMult(1) self:SetTurnMult(1) end,
+}
 """
 BASE_INIT = "function SetupSession() end\nfunction BeginSessionMapSetup() end\n"
 BASE_ENV = "function OnPopulate() end\nfunction OnStart() end\n"
@@ -646,6 +665,186 @@ def test_efficiency_without_state_value():
         assert production(unit) is None, state
     lines = start_mission(with_received([]))
     assert not any("efficiency" in line for line in lines), lines
+
+
+COMBAT_STATS = ("Health", "Damage", "Regen", "Range", "Vision", "RateOfFire", "Mobility", "BuildRate")
+
+
+def with_stats(state, **stats):
+    """A state file with CombatUpgrades counts per stat, each a (T1, T2, T3, EXP) tuple; missing stats are 0."""
+    tables = ", ".join("%s = { T1 = %d, T2 = %d, T3 = %d, EXP = %d }" % (stat, *stats.get(stat, (0, 0, 0, 0)))
+                       for stat in COMBAT_STATS)
+    return state.replace("Seq = ", "CombatUpgrades = { %s }, Seq = " % tables, 1)
+
+
+def with_combat(state, t1=0, t2=0, t3=0, exp=0):
+    """A state file with these combined "Combat Upgrade" counts: health, damage and regen alike."""
+    counts = (t1, t2, t3, exp)
+    return with_stats(state, Health=counts, Damage=counts, Regen=counts)
+
+
+def combat_unit(lua, army, cats, health=100, complete=1, bp_id="xxx0000"):
+    """A unit with a blueprint of these categories and max health."""
+    bp = lua.table(BlueprintId=bp_id, CategoriesHash=lua.table_from({c: True for c in cats.split()}),
+                   Defense=lua.table(MaxHealth=health))
+    return lua.globals().make_unit(army, complete, bp)
+
+
+def combat(unit):
+    """The (health mult, damage mult, regen add) of a unit's combat upgrade buff, or None."""
+    buff = unit.BuffsOf["APCOMBAT"]
+    if not buff:
+        return None
+    return affect(unit, "MaxHealth", "Mult"), affect(unit, "Damage", "Mult"), affect(unit, "Regen", "Add")
+
+
+def affect(unit, name, field):
+    """One value of a unit's combat upgrade buff, rounded; an affect the buff doesn't have counts as normal."""
+    a = unit.BuffsOf["APCOMBAT"].Affects[name]
+    return round(a[field], 6) if a else (1.0 if field == "Mult" else 0.0)
+
+
+def reach(unit):
+    """The (range mult, vision mult) of a unit's combat upgrade buff, or None."""
+    return (affect(unit, "MaxRadius", "Mult"), affect(unit, "VisionRadius", "Mult")) if unit.BuffsOf["APCOMBAT"] else None
+
+
+def test_combat_tiers():
+    """Each unit gets its tier's buff: ACU as T1, SACU as T3; copies add up; untiered units get none."""
+    lua = fresh(with_combat(STATE % 1, 2, 1, 3, 1))
+    units = {name: combat_unit(lua, 1, cats, health, bp_id=name) for name, cats, health in [
+        ("t1", "LAND TECH1", 200), ("acu", "LAND COMMAND", 10000), ("t2", "LAND TECH2", 1000),
+        ("sacu", "LAND SUBCOMMANDER", 4000), ("t3", "NAVAL TECH3", 8000), ("exp", "LAND EXPERIMENTAL TECH3", 50000),
+        ("none", "WALL", 100)]}
+    enemy = combat_unit(lua, 2, "LAND TECH1")
+    building = combat_unit(lua, 1, "LAND TECH1", complete=0.5)
+    assert lua.eval("import('/mods/supcomap/lua/ap/combat.lua')").Apply()
+    got = {name: combat(u) for name, u in units.items()}
+    assert got == {"t1": (4.0, 4.0, 4.0), "acu": (4.0, 4.0, 200.0), "t2": (1.5, 1.5, 5.0),
+                   "sacu": (1.75, 1.75, 30.0), "t3": (1.75, 1.75, 60.0), "exp": (1.2, 1.2, 100.0),
+                   "none": None}, got
+    assert combat(enemy) is None and combat(building) is None
+    assert reach(units["t1"]) == (1.0, 1.0), reach(units["t1"])
+    assert ("APLOG-COMBAT scca_coop_r01 T1=2/2/2/0/0/0/0/0 T2=1/1/1/0/0/0/0/0 T3=3/3/3/0/0/0/0/0 "
+            "EXP=1/1/1/0/0/0/0/0" in logs(lua)), logs(lua)
+    assert units["t1"].BuffsOf["APCOMBAT"].Affects.MaxRadius is None, "stats without copies aren't in the buff"
+
+
+def test_combat_item_received():
+    """More copies replace the buff at the next check, and are announced."""
+    lua = fresh(with_combat(with_received([]), 1))
+    unit = combat_unit(lua, 1, "LAND TECH2", 1000)
+    t1 = combat_unit(lua, 1, "LAND TECH1", 100)
+    mod = lua.eval("import('/mods/supcomap/lua/ap/combat.lua')")
+    mod.Apply()
+    assert combat(unit) is None, "no T2 copies yet"
+    update(lua, with_combat(with_received(["'Unlocked: T2 Combat Upgrade from Bob'"], 2), 1, 2))
+    mod.Apply()
+    assert combat(unit) == (2.0, 2.0, 10.0), combat(unit)
+    assert combat(t1) == (2.5, 2.5, 1.0), combat(t1)
+    assert shown(lua) == ["Unlocked: T2 Combat Upgrade from Bob",
+                          "T2 combat upgrades are now +100% health, +100% damage, +1% regen/s"], shown(lua)
+
+
+def test_combat_on_new_units():
+    """Units get the buff as soon as they finish building."""
+    lua = fresh(with_combat(STATE % 1, 1))
+    unit_class = lua.eval("import('/lua/sim/unit.lua')").Unit
+    unit = combat_unit(lua, 1, "AIR TECH1", 300, complete=0)
+    lua.globals().setmetatable(unit, lua.table(__index=unit_class))
+    unit.complete = 1
+    unit.OnStopBeingBuilt(unit, None, "Air")
+    assert combat(unit) == (2.5, 2.5, 3.0), combat(unit)
+
+
+def test_combat_pieces():
+    """Each piece raises only its own stat: range and vision by 10% and 20% per copy, at every tier."""
+    lua = fresh(with_stats(STATE % 1, Health=(1, 0, 0, 0), Range=(2, 0, 0, 1), Vision=(0, 3, 0, 1)))
+    t1 = combat_unit(lua, 1, "LAND TECH1", 100, bp_id="t1")
+    t2 = combat_unit(lua, 1, "LAND TECH2", 100, bp_id="t2")
+    exp = combat_unit(lua, 1, "LAND EXPERIMENTAL", 100, bp_id="exp")
+    t3 = combat_unit(lua, 1, "LAND TECH3", 100, bp_id="t3")
+    lua.eval("import('/mods/supcomap/lua/ap/combat.lua')").Apply()
+    assert combat(t1) == (2.5, 1.0, 0.0) and reach(t1) == (1.2, 1.0), (combat(t1), reach(t1))
+    assert combat(t2) == (1.0, 1.0, 0.0) and reach(t2) == (1.0, 1.6), (combat(t2), reach(t2))
+    assert reach(exp) == (1.1, 1.2), reach(exp)
+    assert combat(t3) is None, "no T3 copies"
+
+
+def test_combat_piece_received():
+    """A new piece replaces the buff with one that adds it, and the message lists every stat of the tier."""
+    lua = fresh(with_stats(with_received([]), Damage=(0, 1, 0, 0)))
+    unit = combat_unit(lua, 1, "LAND TECH2", 1000)
+    mod = lua.eval("import('/mods/supcomap/lua/ap/combat.lua')")
+    mod.Apply()
+    assert combat(unit) == (1.0, 1.5, 0.0) and reach(unit) == (1.0, 1.0)
+    update(lua, with_stats(with_received(["'Unlocked: T2 Range Upgrade from Bob'"], 2),
+                           Damage=(0, 1, 0, 0), Range=(0, 1, 0, 0)))
+    mod.Apply()
+    assert combat(unit) == (1.0, 1.5, 0.0) and reach(unit) == (1.1, 1.0), (combat(unit), reach(unit))
+    assert shown(lua) == ["Unlocked: T2 Range Upgrade from Bob",
+                          "T2 combat upgrades are now +50% damage, +10% range"], shown(lua)
+
+
+def test_combat_rate_of_fire_and_mobility():
+    """Rate of fire shortens the delay between shots by 1/(1 + 20% per copy), mobility adds 10% per copy;
+    commanders keep their speed bonus but skip range and rate of fire."""
+    lua = fresh(with_stats(STATE % 1, RateOfFire=(1, 2, 0, 0), Mobility=(3, 0, 0, 1), Range=(1, 0, 0, 0)))
+    t1 = combat_unit(lua, 1, "LAND TECH1", bp_id="t1")
+    t2 = combat_unit(lua, 1, "LAND TECH2", bp_id="t2")
+    exp = combat_unit(lua, 1, "LAND EXPERIMENTAL", bp_id="exp")
+    acu = combat_unit(lua, 1, "LAND COMMAND", bp_id="acu")
+    lua.eval("import('/mods/supcomap/lua/ap/combat.lua')").Apply()
+    assert affect(t1, "RateOfFire", "Mult") == round(1 / 1.2, 6) and affect(t1, "MoveMult", "Mult") == 1.3
+    assert affect(t1, "MaxRadius", "Mult") == 1.1
+    assert affect(t2, "RateOfFire", "Mult") == round(1 / 1.4, 6) and affect(t2, "MoveMult", "Mult") == 1.0
+    assert affect(exp, "MoveMult", "Mult") == 1.1 and affect(exp, "RateOfFire", "Mult") == 1.0
+    assert affect(acu, "MoveMult", "Mult") == 1.3
+    assert acu.BuffsOf["APCOMBAT"].Affects.RateOfFire is None and acu.BuffsOf["APCOMBAT"].Affects.MaxRadius is None
+
+
+def test_combat_build_rate():
+    """Build rate is the same at every tier; the summary and the message show it once, not per tier."""
+    lua = fresh(with_stats(STATE % 1, BuildRate=(2, 2, 2, 2)))
+    units = [combat_unit(lua, 1, cats, bp_id=cats) for cats in
+             ("LAND TECH1", "LAND TECH2", "STRUCTURE TECH3", "LAND EXPERIMENTAL", "LAND COMMAND", "LAND SUBCOMMANDER")]
+    lua.eval("import('/mods/supcomap/lua/ap/combat.lua')").Apply()
+    assert [affect(u, "BuildRate", "Mult") for u in units] == [1.4] * 6
+    lines = start_mission(with_stats(with_received([]), BuildRate=(2, 2, 2, 2), Health=(1, 0, 0, 0)))
+    assert "Combat upgrades: T1 & ACU +150% health; +40% build rate" in lines, lines
+    lua = fresh(with_stats(with_received([]), BuildRate=(1, 1, 1, 1)))
+    lua.eval("import('/mods/supcomap/lua/ap/combat.lua')").Apply()
+    update(lua, with_stats(with_received(["'Unlocked: Build Rate Upgrade from Bob'"], 2), BuildRate=(2, 2, 2, 2)))
+    assert shown(lua) == ["Unlocked: Build Rate Upgrade from Bob", "Builders now have +40% build rate"], shown(lua)
+
+
+def test_refuel_keeps_mobility():
+    """Refuelling resets an aircraft's speed, and the defaultunits hook gives the upgrade back."""
+    lua = fresh(with_stats(STATE % 1, Mobility=(2, 0, 0, 0)))
+    lua.globals().FILES["/lua/defaultunits.lua"] = BASE_DEFAULTUNITS + read("hook/lua/defaultunits.lua")
+    air = lua.eval("import('/lua/defaultunits.lua')").AirUnit
+    unit = combat_unit(lua, 1, "AIR TECH1")
+    lua.globals().setmetatable(unit, lua.table(__index=air))
+    lua.eval("import('/mods/supcomap/lua/ap/combat.lua')").Apply()
+    unit.Buffs = lua.table(Affects=lua.table(MoveMult=lua.table(x=unit.BuffsOf["APCOMBAT"].Affects.MoveMult)))
+    unit.OnGotFuel(unit)
+    assert unit.speed == 1.2 and unit.acc == 1.2 and unit.turn == 1.2, (unit.speed, unit.acc, unit.turn)
+
+
+def test_combat_summary_and_without_state_value():
+    """The summary lists what each tier adds; without CombatUpgrades (older clients), in the old per-tier
+    shape, or with none, nothing happens."""
+    lines = start_mission(with_combat(with_received([]), 1, 0, 2))
+    assert ("Combat upgrades: T1 & ACU +150% health, +150% damage, +1% regen/s; "
+            "T3 +50% health, +50% damage, +0.5% regen/s") in lines, lines
+    old_shape = (STATE % 1).replace("Seq = ", "CombatUpgrades = { T1 = 1, T2 = 1, T3 = 1, EXP = 1 }, Seq = ", 1)
+    for state in (STATE % 1, with_combat(STATE % 1), old_shape):
+        lua = fresh(state)
+        unit = combat_unit(lua, 1, "LAND TECH1")
+        lua.eval("import('/mods/supcomap/lua/ap/combat.lua')").Apply()
+        assert combat(unit) is None, state
+    lines = start_mission(with_combat(with_received([])))
+    assert not any("Combat" in line for line in lines), lines
 
 
 def test_mod_info():

@@ -57,6 +57,25 @@ function StorageText(storage)
     return '+' .. (storage.Mass or 0) .. ' mass, +' .. (storage.Energy or 0) .. ' energy'
 end
 
+--- What the combat upgrades add, per tier, as text, e.g. "T1 & ACU +150% health, +10% range; T3 +25% damage;
+--- +20% build rate", or nil if there are none.
+function CombatText(upgrades)
+    local Combat = import('/mods/supcomap/lua/ap/combat.lua')
+    local parts = {}
+    for _, tier in ipairs(Combat.TIERS) do
+        local counts = Combat.TierCounts(upgrades, tier)
+        local text = counts and Combat.BonusText(tier, counts)
+        if text then
+            table.insert(parts, Combat.TIER_NAMES[tier] .. ' ' .. text)
+        end
+    end
+    local buildRate = Combat.BuildRateText(upgrades)
+    if buildRate then
+        table.insert(parts, buildRate)
+    end
+    return parts[1] and table.concat(parts, '; ') or nil
+end
+
 --- One line per kind of unit with what is unlocked for the faction being played, and one for upgrades.
 --- Units everyone can always build (basic_unlocks.lua) aren't counted.
 function UnlockSummary(state)
@@ -102,6 +121,10 @@ function UnlockSummary(state)
     if storage and ((storage.Mass or 0) > 0 or (storage.Energy or 0) > 0) then
         table.insert(lines, 'Extra storage: ' .. StorageText(storage))
     end
+    local combat = CombatText(state.CombatUpgrades)
+    if combat then
+        table.insert(lines, 'Combat upgrades: ' .. combat)
+    end
     return lines
 end
 
@@ -142,6 +165,23 @@ function AnnounceNew(old, new)
     local was, now = old.ExtraStorage, new.ExtraStorage
     if was and now and ((now.Mass or 0) > (was.Mass or 0) or (now.Energy or 0) > (was.Energy or 0)) then
         table.insert(lines, { 'Extra storage is now ' .. StorageText(now), GREEN })
+    end
+    local Combat = import('/mods/supcomap/lua/ap/combat.lua')
+    for _, tier in ipairs(Combat.TIERS) do
+        local was, now = Combat.TierCounts(old.CombatUpgrades, tier), Combat.TierCounts(new.CombatUpgrades, tier)
+        if was and now then
+            local raised = false
+            for _, stat in ipairs(Combat.STATS) do
+                raised = raised or (stat ~= 'BuildRate' and now[stat] > was[stat])
+            end
+            if raised then
+                table.insert(lines, { Combat.TIER_NAMES[tier] .. ' combat upgrades are now ' .. Combat.BonusText(tier, now), GREEN })
+            end
+        end
+    end
+    if Combat.TierCounts(old.CombatUpgrades, 'T1')
+            and Combat.BuildRateCopies(new.CombatUpgrades) > Combat.BuildRateCopies(old.CombatUpgrades) then
+        table.insert(lines, { 'Builders now have ' .. Combat.BuildRateText(new.CombatUpgrades), GREEN })
     end
 
     -- Items for other players. This list drops old events, so new ones are told apart by their Id.

@@ -207,12 +207,43 @@ namespace SupComClient
         const int StorageMass = 500;
         const int StorageEnergy = 10000;
 
+        // Combat upgrade items, as in the apworld's data.py. Each copy buffs one or more stats of the player's
+        // units: a "Combat Upgrade" raises health, damage and regen of one tier together, a piece like
+        // "T2 Range Upgrade" raises one stat of one tier, and "Build Rate Upgrade" raises build rate at every
+        // tier. The mod works out the buffs (mod/SupComAP/lua/ap/combat.lua) from the counts per stat and
+        // tier, which go to ap_state.lua under these keys.
+        static readonly string[] CombatStatKeys = { "Health", "Damage", "Regen", "Range", "Vision", "RateOfFire", "Mobility", "BuildRate" };
+        // How the tiered stats appear in item names, e.g. "T2 Rate of Fire Upgrade"; BuildRate has no tiered item.
+        static readonly string[] CombatStatNames = { "Health", "Damage", "Regen", "Range", "Vision", "Rate of Fire", "Mobility" };
+        static readonly string[] CombatTierKeys = { "T1", "T2", "T3", "EXP" };
+        static readonly string[] CombatTierLabels = { "T1 & ACU", "T2", "T3", "Experimental" };
+        const string BuildRateItem = "Build Rate Upgrade";
+        // Item name -> the (stat index, tier index) pairs one copy raises.
+        static readonly Dictionary<string, (int Stat, int Tier)[]> CombatUpgradeItemStats = BuildCombatUpgradeItems();
+
+        static Dictionary<string, (int Stat, int Tier)[]> BuildCombatUpgradeItems()
+        {
+            var items = new Dictionary<string, (int Stat, int Tier)[]>();
+            for (int tier = 0; tier < CombatTierLabels.Length; tier++)
+            {
+                items[CombatTierLabels[tier] + " Combat Upgrade"] = new[] { (0, tier), (1, tier), (2, tier) };
+                for (int stat = 0; stat < CombatStatNames.Length; stat++)
+                {
+                    items[CombatTierLabels[tier] + " " + CombatStatNames[stat] + " Upgrade"] = new[] { (stat, tier) };
+                }
+            }
+            int buildRate = Array.IndexOf(CombatStatKeys, "BuildRate");
+            items[BuildRateItem] = Enumerable.Range(0, CombatTierKeys.Length).Select(tier => (buildRate, tier)).ToArray();
+            return items;
+        }
+
         /// <summary>True for items that change what the player has in game: units, upgrades, unit cap,
-        /// resource efficiency and storage.</summary>
+        /// resource efficiency, storage and combat upgrades.</summary>
         bool IsUnlock(string name)
         {
             return Units.ContainsKey(name) || ACU_Upgrades.ContainsKey(name) || name == ProgressiveCapItem || name == FillerCapItem
-                || name == ProgressiveEfficiencyItem || name == FillerEfficiencyItem || name == StorageItem;
+                || name == ProgressiveEfficiencyItem || name == FillerEfficiencyItem || name == StorageItem
+                || CombatUpgradeItemStats.ContainsKey(name);
         }
 
         /// <summary>The contents of ap_state.lua for this mission, as Lua code: the mission and faction to
@@ -242,6 +273,8 @@ namespace SupComClient
             if (StartingUnitCap > 0) body.AppendLine("    UnitCap = " + UnitCap() + ",");
             if (StartingEfficiency > 0) body.AppendLine("    ResourceEfficiency = " + ResourceEfficiency() + ",");
             body.AppendLine("    ExtraStorage = { Mass = " + StorageMass * StorageItems + ", Energy = " + StorageEnergy * StorageItems + " },");
+            body.AppendLine("    CombatUpgrades = { " + string.Join(", ", CombatStatKeys.Select((stat, s) => stat + " = { "
+                + string.Join(", ", CombatTierKeys.Select((tier, t) => tier + " = " + CombatUpgradeItems[s, t])) + " }")) + " },");
             body.AppendLine("    Unlocks = " + (Unlocked_Units.Count + Unlocked_Upgrades.Count) + ",");
             // For the summary at mission start. Upgrade names start like "UEF ACU " or "Seraphim SACU ".
             body.AppendLine("    AcuUpgrades = " + Unlocked_Upgrades.Count(u => u.StartsWith(facName) && u.Contains(" ACU ")) + ",");

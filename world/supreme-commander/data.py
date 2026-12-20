@@ -27,8 +27,8 @@ from .options import FaPlayAs, Sc1PlayAs, SeraphimMissions
 if TYPE_CHECKING:
     from .world import SupComWorld
 
-# Item ids: UEF from 1000, Cybran from 2000, Aeon from 3000, Seraphim from 4000, filler, unit cap and
-# resource efficiency from 5000.
+# Item ids: UEF from 1000, Cybran from 2000, Aeon from 3000, Seraphim from 4000, filler, unit cap,
+# resource efficiency and combat upgrades from 5000.
 ITEM_NAME_TO_ID = {
     "Snoop (UEF T1 Land Scout)": 1000,
     "Mech Marine (UEF T1 Light Assault Bot)": 1001,
@@ -391,6 +391,39 @@ ITEM_NAME_TO_ID = {
     "Storage Boost": 5003,
     "Progressive Resource Efficiency": 5004,
     "Resource Efficiency +10%": 5005,
+    "T1 & ACU Combat Upgrade": 5006,
+    "T2 Combat Upgrade": 5007,
+    "T3 Combat Upgrade": 5008,
+    "Experimental Combat Upgrade": 5009,
+    "T1 & ACU Health Upgrade": 5010,
+    "T1 & ACU Regen Upgrade": 5011,
+    "T1 & ACU Damage Upgrade": 5012,
+    "T1 & ACU Range Upgrade": 5013,
+    "T1 & ACU Vision Upgrade": 5014,
+    "T2 Health Upgrade": 5015,
+    "T2 Regen Upgrade": 5016,
+    "T2 Damage Upgrade": 5017,
+    "T2 Range Upgrade": 5018,
+    "T2 Vision Upgrade": 5019,
+    "T3 Health Upgrade": 5020,
+    "T3 Regen Upgrade": 5021,
+    "T3 Damage Upgrade": 5022,
+    "T3 Range Upgrade": 5023,
+    "T3 Vision Upgrade": 5024,
+    "Experimental Health Upgrade": 5025,
+    "Experimental Regen Upgrade": 5026,
+    "Experimental Damage Upgrade": 5027,
+    "Experimental Range Upgrade": 5028,
+    "Experimental Vision Upgrade": 5029,
+    "T1 & ACU Rate of Fire Upgrade": 5030,
+    "T1 & ACU Mobility Upgrade": 5031,
+    "T2 Rate of Fire Upgrade": 5032,
+    "T2 Mobility Upgrade": 5033,
+    "T3 Rate of Fire Upgrade": 5034,
+    "T3 Mobility Upgrade": 5035,
+    "Experimental Rate of Fire Upgrade": 5036,
+    "Experimental Mobility Upgrade": 5037,
+    "Build Rate Upgrade": 5038,
 }
 # How important each item is to the generator: "progression" items can unlock locations, "useful" ones
 # are nice to have and "filler" ones are minor. Anything used in requirements.json must be progression,
@@ -757,6 +790,39 @@ DEFAULT_ITEM_CLASSIFICATIONS = {
     "Storage Boost": ItemClassification.filler,
     "Progressive Resource Efficiency": ItemClassification.progression | ItemClassification.useful,
     "Resource Efficiency +10%": ItemClassification.filler,
+    "T1 & ACU Combat Upgrade": ItemClassification.useful,
+    "T2 Combat Upgrade": ItemClassification.useful,
+    "T3 Combat Upgrade": ItemClassification.useful,
+    "Experimental Combat Upgrade": ItemClassification.useful,
+    "T1 & ACU Health Upgrade": ItemClassification.useful,
+    "T1 & ACU Regen Upgrade": ItemClassification.useful,
+    "T1 & ACU Damage Upgrade": ItemClassification.useful,
+    "T1 & ACU Range Upgrade": ItemClassification.useful,
+    "T1 & ACU Vision Upgrade": ItemClassification.useful,
+    "T2 Health Upgrade": ItemClassification.useful,
+    "T2 Regen Upgrade": ItemClassification.useful,
+    "T2 Damage Upgrade": ItemClassification.useful,
+    "T2 Range Upgrade": ItemClassification.useful,
+    "T2 Vision Upgrade": ItemClassification.useful,
+    "T3 Health Upgrade": ItemClassification.useful,
+    "T3 Regen Upgrade": ItemClassification.useful,
+    "T3 Damage Upgrade": ItemClassification.useful,
+    "T3 Range Upgrade": ItemClassification.useful,
+    "T3 Vision Upgrade": ItemClassification.useful,
+    "Experimental Health Upgrade": ItemClassification.useful,
+    "Experimental Regen Upgrade": ItemClassification.useful,
+    "Experimental Damage Upgrade": ItemClassification.useful,
+    "Experimental Range Upgrade": ItemClassification.useful,
+    "Experimental Vision Upgrade": ItemClassification.useful,
+    "T1 & ACU Rate of Fire Upgrade": ItemClassification.useful,
+    "T1 & ACU Mobility Upgrade": ItemClassification.useful,
+    "T2 Rate of Fire Upgrade": ItemClassification.useful,
+    "T2 Mobility Upgrade": ItemClassification.useful,
+    "T3 Rate of Fire Upgrade": ItemClassification.useful,
+    "T3 Mobility Upgrade": ItemClassification.useful,
+    "Experimental Rate of Fire Upgrade": ItemClassification.useful,
+    "Experimental Mobility Upgrade": ItemClassification.useful,
+    "Build Rate Upgrade": ItemClassification.useful,
 }
 
 # Items by faction. Only items of the factions in play are added to the pool.
@@ -1130,7 +1196,7 @@ sera_items = [
 STORAGE_ITEM = "Storage Boost"
 STORAGE_MASS = 500
 STORAGE_ENERGY = 10000
-# Given when there are more locations than units to hand out.
+# Given when there are more locations than items to hand out.
 filler_items = [STORAGE_ITEM]
 
 # Unit cap items. Each "Progressive Unit Cap" adds CAP_STEP up to MAX_PROGRESSIVE_CAP (the last one only
@@ -1156,10 +1222,37 @@ EFFICIENCY_STEP = 5
 FILLER_EFFICIENCY_STEP = 10
 FILLER_EFFICIENCY_ITEMS = 10
 
+# Combat upgrade items: each copy raises the max health, health regen and weapon damage of the player's
+# units and structures of one tier. The pool has combat_upgrades_per_tier copies of each. The logic never
+# needs them. Per copy: T1 units and the ACU +150% health and damage and regen of +1% of base max health per second,
+# T2 +50% and +0.5%, T3 (and SACUs) +25% and +0.25%, experimentals +20% and +0.2%. The client counts them
+# (ReceiveItems() in client/MainWindow.Tracking.cs) and the mod applies them (mod/SupComAP/lua/ap/combat.lua).
+COMBAT_UPGRADE_ITEMS = ["T1 & ACU Combat Upgrade", "T2 Combat Upgrade", "T3 Combat Upgrade",
+                        "Experimental Combat Upgrade"]
+# The same upgrades in pieces, one stat each, e.g. "T2 Health Upgrade". With split_rewards on, the pool has
+# the Health, Regen and Damage pieces instead of the combined items above, so side objectives have more
+# buffs to give. Range (+10% weapon range per copy), Vision (+20% vision radius), Rate of Fire (+20% fire
+# rate) and Mobility (+10% speed, acceleration and turning) only come as pieces, and are in the pool either
+# way. Each piece has combat_upgrades_per_tier copies too.
+COMBAT_TIER_LABELS = ["T1 & ACU", "T2", "T3", "Experimental"]
+COMBAT_STATS = ["Health", "Regen", "Damage", "Range", "Vision", "Rate of Fire", "Mobility"]
+COMBAT_PIECE_ITEMS = {stat: [f"{tier} {stat} Upgrade" for tier in COMBAT_TIER_LABELS] for stat in COMBAT_STATS}
+# One item for every tier: each copy adds 20% build rate (also repair, reclaim and capture speed) to all the
+# player's builders. combat_upgrades_per_tier copies.
+BUILD_RATE_ITEM = "Build Rate Upgrade"
+
 # Faction names used by the logic, each with its name in the YAML options and its items.
 FACTIONS = ["UEF", "Cybran", "Aeon", "Sera"]  # index + 1 is the faction digit in location ids
 FACTION_OPTION = {"UEF": "uef", "Cybran": "cybran", "Aeon": "aeon", "Sera": "sera"}
 FACTION_ITEMS = {"UEF": uef_items, "Cybran": cybran_items, "Aeon": aeon_items, "Sera": sera_items}
+
+# With split_rewards on, main objectives give units and side objectives give buffs (see side_objectives()).
+# The progressive items and STORAGE_ITEM can go anywhere: the logic needs the progressive ones early, some
+# missions have no side objectives, and storage fills the drops left over on either side.
+UNIT_ITEMS = {item for items in FACTION_ITEMS.values() for item in items}
+BUFF_ITEMS = {*COMBAT_UPGRADE_ITEMS, *(name for names in COMBAT_PIECE_ITEMS.values() for name in names),
+              BUILD_RATE_ITEM, FILLER_CAP_ITEM, FILLER_EFFICIENCY_ITEM}
+SIDE_KINDS = {"secondary", "bonus", "hidden"}  # objective kinds in missions.json that count as side
 
 # Level name -> (mission number, FAF map key, grid tiers it may be placed in). The number is part of the
 # location ids, so never change it. Tiers: 1 = start, 2 = next to the start, 3 = anywhere else,
@@ -1648,10 +1741,18 @@ PROGRESSIVES = [UNIT_CAP, EFFICIENCY]
 
 def choose_units(world: SupComWorld, factions: set[str]) -> list[str]:
     """Every unit and upgrade of the factions in play that the player doesn't start with, and the unit
-    cap and resource efficiency items."""
+    cap, resource efficiency and combat upgrade items."""
     start = set(world.options.start_inventory.value) | set(world.options.start_inventory_from_pool.value)
     units = [item for fac in FACTIONS if fac in factions for item in FACTION_ITEMS[fac] if item not in start]
-    return units + [item for progressive in PROGRESSIVES for item in progressive.items(world)]
+    units += [item for progressive in PROGRESSIVES for item in progressive.items(world)]
+    copies = world.options.combat_upgrades_per_tier.value
+    if world.options.split_rewards:
+        combat = [name for stat in ("Health", "Regen", "Damage") for name in COMBAT_PIECE_ITEMS[stat]]
+    else:
+        combat = list(COMBAT_UPGRADE_ITEMS)
+    combat += [name for stat in ("Range", "Vision", "Rate of Fire", "Mobility") for name in COMBAT_PIECE_ITEMS[stat]]
+    combat.append(BUILD_RATE_ITEM)
+    return units + [name for name in combat for _ in range(max(0, copies - starting_count(world, name)))]
 
 
 def count_drops(objectives: int, units: int) -> list[int]:
@@ -1678,16 +1779,83 @@ def collect_objectives(world: SupComWorld, grid: Grid) -> list[Objective]:
     return [objective for _, _, objective in found]
 
 
-def plan_drops(objectives: list[Objective], filler_only: set[Objective],
-               units: list[str]) -> tuple[dict[Objective, int], int]:
-    """Decides how many drops each objective gives. Returns that, and how many of those drops have room
-    for a unit; the others can only be a storage boost."""
+def side_objectives(world: SupComWorld, grid: Grid, objectives: list[Objective]) -> set[Objective]:
+    """Objectives that give buffs instead of units when split_rewards is on: secondary, bonus and hidden
+    ones, the filler-only ones, and every objective of a Forged Alliance mission if the grid has more
+    Supreme Commander 1 missions than Forged Alliance ones. Empty when split_rewards is off."""
+    if not world.options.split_rewards:
+        return set()
+    levels = [level for _, (level, _) in placed_missions(grid)]
+    fa_count = sum(level in FA_LEVELS for level in levels)
+    fa_side = len(levels) - fa_count > fa_count
+    kinds = {(map_key, obj["key"]): obj["kind"] for map_key, objs in MISSIONS.items() for obj in objs}
+    return {o for o in objectives
+            if kinds[(LEVELS[o[0]][1], o[2])] in SIDE_KINDS
+            or (fa_side and o[0] in FA_LEVELS)
+            or (LEVELS[o[0]][1], o[2]) in FILLER_ONLY_OBJECTIVES}
+
+
+def is_minor(name: str) -> bool:
+    """True for filler items, the only ones a filler-only objective can give."""
+    return DEFAULT_ITEM_CLASSIFICATIONS[name] == ItemClassification.filler
+
+
+def plan_mixed(world: SupComWorld, objectives: list[Objective], filler_only: set[Objective],
+               units: list[str]) -> tuple[dict[Objective, int], list[str], list[str]]:
+    """plan_drops() with split_rewards off: any item can be on any objective."""
     normal = [o for o in objectives if o not in filler_only]
     # Filler-only objectives take one minor unit each. If there aren't enough, the rest give storage boosts.
-    minor = sum(DEFAULT_ITEM_CLASSIFICATIONS[name] == ItemClassification.filler for name in units)
-    spare = min(minor, len(filler_only))
+    spare = min(sum(map(is_minor, units)), len(filler_only))
     drops = dict(zip(normal, count_drops(len(normal), len(units) - spare))) | dict.fromkeys(filler_only, 1)
-    return drops, sum(drops.values()) - (len(filler_only) - spare)
+    room = sum(drops.values()) - (len(filler_only) - spare)  # drops that can hold a unit
+    units = list(units)
+    world.random.shuffle(units)
+    # Minor units first, so they stay in the pool: the filler-only objectives need them.
+    units.sort(key=lambda name: not is_minor(name))
+    return drops, units[:room], units[room:]
+
+
+def plan_split(world: SupComWorld, objectives: list[Objective], filler_only: set[Objective],
+               side: set[Objective], units: list[str]) -> tuple[dict[Objective, int], list[str], list[str]]:
+    """plan_drops() with split_rewards on: main objectives have room for the units, side objectives for
+    the buffs. The progressive items can go to either, and Archipelago places them before anything else,
+    so both sides keep room for all of them; the drops they don't take get storage boosts."""
+    main = [o for o in objectives if o not in side]
+    side_normal = [o for o in objectives if o in side and o not in filler_only]
+    flexible = [name for name in units if name in (PROGRESSIVE_CAP_ITEM, PROGRESSIVE_EFFICIENCY_ITEM)]
+    main_items = [name for name in units if name in UNIT_ITEMS]
+    buffs = [name for name in units if name in BUFF_ITEMS]
+    world.random.shuffle(main_items)
+    world.random.shuffle(buffs)
+
+    drops = dict(zip(main, count_drops(len(main), len(main_items) + len(flexible))))
+    main_room = max(0, min(len(main_items), sum(drops.values()) - len(flexible)))
+    # Filler-only objectives take one minor buff each ("Unit Cap +50", "Resource Efficiency +10%"); if
+    # there aren't enough, the rest give storage boosts. The other side objectives share what is left.
+    buffs.sort(key=lambda name: not is_minor(name))
+    minor = min(sum(map(is_minor, buffs)), len(filler_only))
+    drops |= dict.fromkeys(filler_only, 1)
+    rest = buffs[minor:]
+    side_room = 0
+    if side_normal:
+        side_drops = dict(zip(side_normal, count_drops(len(side_normal), len(rest) + len(flexible))))
+        drops |= side_drops
+        side_room = max(0, min(len(rest), sum(side_drops.values()) - len(flexible)))
+    if len(rest) > side_room:
+        logging.warning(f"Supreme Commander ({world.player_name}): not enough side objectives for every buff, "
+                        f"so {len(rest) - side_room} are given at the start.")
+    pool = flexible + main_items[:main_room] + buffs[:minor + side_room]
+    return drops, pool, main_items[main_room:] + rest[side_room:]
+
+
+def plan_drops(world: SupComWorld, objectives: list[Objective], filler_only: set[Objective],
+               side: set[Objective], units: list[str]) -> tuple[dict[Objective, int], list[str], list[str]]:
+    """Decides how many drops each objective gives, and which items go in the pool. Returns the drops,
+    the items for the pool, and the items that don't fit (given at the start). Drops not covered by the
+    pool items get storage boosts."""
+    if world.options.split_rewards:
+        return plan_split(world, objectives, filler_only, side, units)
+    return plan_mixed(world, objectives, filler_only, units)
 
 
 @dataclass
@@ -1697,8 +1865,9 @@ class SeedPlan:
     grid: Grid
     drops: dict[Objective, int]  # number of drops of every objective that gives any
     filler_only: set[Objective]  # the ones whose drops are always filler
-    units: list[str]  # units, upgrades, unit cap and resource efficiency items to hand out
-    room: int  # how many drops can hold a unit; the others are storage boosts
+    side: set[Objective]  # the ones that give buffs instead of units; empty with split_rewards off
+    pool: list[str]  # units, upgrades, unit cap, resource efficiency and combat upgrade items for the pool
+    given_at_start: list[str]  # those that didn't fit in any drop
     # Progressive items given at the start, so the first mission can be played, e.g. "Progressive Unit Cap": 1
     start_items: dict[str, int]
 
@@ -1711,8 +1880,9 @@ def plan_seed(world: SupComWorld) -> SeedPlan:
     filler_only = {o for o in objectives if (LEVELS[o[0]][1], o[2]) in FILLER_ONLY_OBJECTIVES}
     units = choose_units(world, {fac for _, (_, fac) in placed_missions(grid)})
     start_items = {p.item: p.start_items(world, grid, units) for p in PROGRESSIVES}
-    drops, room = plan_drops(objectives, filler_only, units)
-    return SeedPlan(grid, drops, filler_only, units, room, start_items)
+    side = side_objectives(world, grid, objectives)
+    drops, pool, given_at_start = plan_drops(world, objectives, filler_only, side, units)
+    return SeedPlan(grid, drops, filler_only, side, pool, given_at_start, start_items)
 
 
 def entrance_name(level: str, faction: str, key: str) -> str:
@@ -1740,6 +1910,12 @@ def create_regions(world: SupComWorld, plan: SeedPlan) -> None:
             if (level, fac, key) in plan.filler_only:
                 for location in region.locations:
                     location.progress_type = LocationProgressType.EXCLUDED  # Archipelago's name for filler only
+            if world.options.split_rewards:
+                # Side objectives refuse this player's units, main ones this player's buffs.
+                banned = UNIT_ITEMS if (level, fac, key) in plan.side else BUFF_ITEMS
+                for location in region.locations:
+                    location.item_rule = lambda item, banned=banned: not (
+                        item.player == world.player and item.game == SupComItem.game and item.name in banned)
             world.multiworld.regions.append(region)
             entry.connect(region, entrance_name(level, fac, key))
             if key == "WIN":
@@ -1768,8 +1944,9 @@ def connect_neighbours(grid: Grid, entries: dict[Mission, Region], wins: dict[Mi
 
 
 def fill_item_pool(world: SupComWorld, plan: SeedPlan) -> None:
-    """Step 3 (create_items): adds one item per location to the pool: every unit, then storage boosts for the
-    drops left over. Units that don't fit, even with MAX_COPIES drops per objective, are given at the start."""
+    """Step 3 (create_items): adds one item per location to the pool: the items plan_drops() chose, then
+    storage boosts for the drops left over. Items that don't fit, even with MAX_COPIES drops per objective,
+    are given at the start."""
     # Archipelago would now swap the start_inventory_from_pool items for filler, and warn about ones it
     # can't find. choose_units() already left them out, so there is nothing to swap. This can't be done
     # any earlier: Archipelago gives them to the player between steps 1 and 2.
@@ -1778,14 +1955,9 @@ def fill_item_pool(world: SupComWorld, plan: SeedPlan) -> None:
     for name, count in plan.start_items.items():
         for _ in range(count):
             world.multiworld.push_precollected(world.create_item(name))
-    units = list(plan.units)
-    world.random.shuffle(units)
-    # Minor units first, so they stay in the pool: the filler-only objectives need them.
-    units.sort(key=lambda name: DEFAULT_ITEM_CLASSIFICATIONS[name] != ItemClassification.filler)
-    for name in units[plan.room:]:
+    for name in plan.given_at_start:
         world.multiworld.push_precollected(world.create_item(name))
-    pool = units[:plan.room]
-    pool += [STORAGE_ITEM] * (sum(plan.drops.values()) - len(pool))
+    pool = plan.pool + [STORAGE_ITEM] * (sum(plan.drops.values()) - len(plan.pool))
     world.multiworld.itempool += [world.create_item(name) for name in pool]
 
 

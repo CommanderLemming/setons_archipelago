@@ -68,6 +68,7 @@ namespace SupComClient
                 ProgressiveEfficiencyItems = 0;
                 FillerEfficiencyItems = 0;
                 StorageItems = 0;
+                Array.Clear(CombatUpgradeItems);
                 Feed.Clear();
             }
             SeedTag = newSeedTag;

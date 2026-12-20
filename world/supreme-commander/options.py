@@ -1,12 +1,12 @@
-"""Options players set in their YAML: difficulty, campaigns, number of missions, factions, unit cap and
-resource efficiency.
+"""Options players set in their YAML: difficulty, campaigns, number of missions, factions, unit cap,
+resource efficiency, combat upgrades and where rewards go.
 
 The docstring of each option class is shown to players, in the template YAML and on the website's
 options page. Based on original work by Qsfff.
 """
 from dataclasses import dataclass
 
-from Options import Choice, OptionGroup, OptionList, PerGameCommonOptions, Range, StartInventoryPool
+from Options import Choice, DefaultOnToggle, OptionGroup, OptionList, PerGameCommonOptions, Range, StartInventoryPool
 
 # Names players can use in the "faction" option. data.FACTION_OPTION maps them to the names used in the logic.
 factions = ["uef", "cybran", "aeon", "sera"]
@@ -182,6 +182,49 @@ class StartingResourceEfficiency(Range):
     default = 80
 
 
+class CombatUpgradesPerTier(Range):
+    """
+    Copies of each combat upgrade item in the pool. Each copy makes your units and structures of one tier
+    stronger, in every mission. Copies add up, and 0 leaves them all out.
+    With split_rewards off, each tier has one "Combat Upgrade" that raises max health, health regen and
+    weapon damage together. With split_rewards on, these come as separate "Health", "Regen" and "Damage"
+    upgrades instead (e.g. "T2 Health Upgrade"), so side objectives have more to give.
+    Per copy, for health and damage, then regen:
+    "T1 & ACU": Tech 1 and your commander, +150%, +1% of base max health per second.
+    "T2": Tech 2, +50%, +0.5%.
+    "T3": Tech 3 and support commanders, +25%, +0.25%.
+    "Experimental": experimentals, +20%, +0.2%.
+    Every tier also has these upgrades, whatever split_rewards is:
+    "Range Upgrade": +10% weapon range per copy.
+    "Vision Upgrade": +20% vision radius per copy.
+    "Rate of Fire Upgrade": +20% fire rate per copy.
+    "Mobility Upgrade": +10% speed, acceleration and turning per copy.
+    There are also this many copies of "Build Rate Upgrade", which isn't per tier: each adds 20% build rate
+    to all your engineers, factories and commanders, which also speeds up repair, reclaim and capture.
+    Shields aren't affected.
+    """
+    display_name = "Combat upgrades per tier"
+
+    range_start = 0
+    range_end = 10
+    default = 3
+
+
+class SplitRewards(DefaultOnToggle):
+    """
+    Main objectives give units, side objectives give buffs.
+    Main: primary objectives and "Mission Complete". They give your units, buildings and upgrades.
+    Side: secondary, bonus and hidden objectives. They give the combat upgrades, split into separate
+    health, regen and damage pieces, the range, vision, rate of fire, mobility and build rate upgrades
+    (see combat_upgrades_per_tier), "Unit Cap +50" and "Resource Efficiency +10%".
+    If you have more Supreme Commander 1 missions than Forged Alliance ones, every objective of a Forged
+    Alliance mission counts as side, primaries and "Mission Complete" included.
+    "Progressive Unit Cap", "Progressive Resource Efficiency" and "Storage Boost" can be anywhere.
+    This only places your own items: other players' items can still be on any objective.
+    """
+    display_name = "Split rewards"
+
+
 class StartingUnits(StartInventoryPool):
     """
     Items you start with, taken out of the item pool. Names must match exactly.
@@ -222,6 +265,8 @@ class SupComOptions(PerGameCommonOptions):
     seraphim_missions: SeraphimMissions
     starting_unit_cap: StartingUnitCap
     starting_resource_efficiency: StartingResourceEfficiency
+    combat_upgrades_per_tier: CombatUpgradesPerTier
+    split_rewards: SplitRewards
     start_inventory_from_pool: StartingUnits  # like start_inventory, but takes the items out of the pool
 
 
@@ -236,8 +281,8 @@ option_groups = [
         [Faction, Sc1PlayAs, FaPlayAs, SeraphimMissions],
     ),
     OptionGroup(
-        "Unit cap and economy",
-        [StartingUnitCap, StartingResourceEfficiency],
+        "Unit cap, economy and combat",
+        [StartingUnitCap, StartingResourceEfficiency, CombatUpgradesPerTier, SplitRewards],
     ),
 ]
 

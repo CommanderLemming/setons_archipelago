@@ -7,6 +7,7 @@ from collections.abc import Mapping
 from typing import Any
 
 # Archipelago's own modules are imported absolutely, this world's files relatively.
+from BaseClasses import Item, Location
 from worlds.AutoWorld import World
 
 from . import data, web_world
@@ -51,6 +52,14 @@ class SupComWorld(World):
         """Sets the units each objective needs, and the goal."""
         data.set_rules(self, self.plan)
 
+    def fill_hook(self, progitempool: list[Item], usefulitempool: list[Item], filleritempool: list[Item],
+                  fill_locations: list[Location]) -> None:
+        """With split_rewards on, units can only go to main objectives and buffs to side ones, but storage
+        boosts can go to either. Archipelago places filler from the end of the list, so moving this player's
+        storage boosts to the front places them last, in whatever drops the units and buffs leave."""
+        if self.options.split_rewards:
+            filleritempool.sort(key=lambda item: not (item.player == self.player and item.name == data.STORAGE_ITEM))
+
     def create_item(self, name: str) -> data.SupComItem:
         """Creates one item by name. Archipelago also calls this, e.g. for start_inventory."""
         return data.create_item_with_correct_classification(self, name)
@@ -64,7 +73,8 @@ class SupComWorld(World):
         the chosen options, plus the mission grid and the filler-only objectives it shows on the Mission Select tab."""
         DictToReturn = self.options.as_dict("difficulty", "sc1_campaigns", "sc1_missions", "fa_missions", "faction",
                                             "sc1_play_as", "fa_play_as", "seraphim_missions",
-                                            "starting_unit_cap", "starting_resource_efficiency")
+                                            "starting_unit_cap", "starting_resource_efficiency",
+                                            "combat_upgrades_per_tier", "split_rewards")
         # Grid as [column][row] of names like "Liberation (Cybran)"; "" = blank.
         DictToReturn["GRID"] = [[data.level_label(*cell) if cell else "" for cell in column]
                                 for column in self.plan.grid]

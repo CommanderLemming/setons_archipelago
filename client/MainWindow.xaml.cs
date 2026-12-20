@@ -87,6 +87,9 @@ namespace SupComClient
         int FillerEfficiencyItems;
         // "Storage Boost" items received so far.
         int StorageItems;
+        // Combat upgrade copies received so far, as [stat, tier] in CombatStatKeys and CombatTierKeys order.
+        // Every copy counts.
+        int[,] CombatUpgradeItems = new int[8, 4];
         // What the mod announces in-game
         readonly GameFeed Feed = new GameFeed();
 
