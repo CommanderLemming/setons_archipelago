@@ -39,6 +39,11 @@ Supreme Commander:
   starting_unit_cap: 300
   starting_resource_efficiency: 80
   combat_upgrades_per_tier: 3
+  range_upgrades_per_tier: 3
+  vision_upgrades_per_tier: 3
+  rate_of_fire_upgrades_per_tier: 3
+  mobility_upgrades_per_tier: 3
+  build_rate_upgrades: 3
   split_rewards: true
   local_items: []
   non_local_items: []

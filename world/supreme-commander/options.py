@@ -194,14 +194,7 @@ class CombatUpgradesPerTier(Range):
     "T2": Tech 2, +50%, +0.5%.
     "T3": Tech 3 and support commanders, +25%, +0.25%.
     "Experimental": experimentals, +20%, +0.2%.
-    Every tier also has these upgrades, whatever split_rewards is:
-    "Range Upgrade": +10% weapon range per copy.
-    "Vision Upgrade": +20% vision radius per copy.
-    "Rate of Fire Upgrade": +20% fire rate per copy.
-    "Mobility Upgrade": +10% speed, acceleration and turning per copy.
-    There are also this many copies of "Build Rate Upgrade", which isn't per tier: each adds 20% build rate
-    to all your engineers, factories and commanders, which also speeds up repair, reclaim and capture.
-    Shields aren't affected.
+    Shields aren't affected. Range, vision, rate of fire, mobility and build rate have their own options.
     """
     display_name = "Combat upgrades per tier"
 
@@ -210,13 +203,62 @@ class CombatUpgradesPerTier(Range):
     default = 3
 
 
+class UpgradeCopies(Range):
+    """Base for the per-type upgrade options below: copies in the pool, 0 to 10, default 3."""
+    range_start = 0
+    range_end = 10
+    default = 3
+
+
+class RangeUpgradesPerTier(UpgradeCopies):
+    """
+    Copies of each tier's "Range Upgrade" in the pool ("T1 & ACU", "T2", "T3", "Experimental"), so 3 gives
+    12 items. Each copy adds 10% weapon range to your units and structures of that tier. 0 leaves them out.
+    Commanders and support commanders don't get it, because their gun upgrades set range directly.
+    """
+    display_name = "Range upgrades per tier"
+
+
+class VisionUpgradesPerTier(UpgradeCopies):
+    """
+    Copies of each tier's "Vision Upgrade" in the pool ("T1 & ACU", "T2", "T3", "Experimental"), so 3 gives
+    12 items. Each copy adds 20% vision radius to your units and structures of that tier. 0 leaves them out.
+    """
+    display_name = "Vision upgrades per tier"
+
+
+class RateOfFireUpgradesPerTier(UpgradeCopies):
+    """
+    Copies of each tier's "Rate of Fire Upgrade" in the pool ("T1 & ACU", "T2", "T3", "Experimental"), so 3
+    gives 12 items. Each copy adds 20% fire rate to your units and structures of that tier. 0 leaves them out.
+    Commanders and support commanders don't get it, because their gun upgrades set fire rate directly.
+    """
+    display_name = "Rate of fire upgrades per tier"
+
+
+class MobilityUpgradesPerTier(UpgradeCopies):
+    """
+    Copies of each tier's "Mobility Upgrade" in the pool ("T1 & ACU", "T2", "T3", "Experimental"), so 3 gives
+    12 items. Each copy adds 10% speed, acceleration and turning to your units of that tier. 0 leaves them out.
+    """
+    display_name = "Mobility upgrades per tier"
+
+
+class BuildRateUpgrades(UpgradeCopies):
+    """
+    Copies of "Build Rate Upgrade" in the pool. It isn't per tier: each copy adds 20% build rate to all your
+    engineers, factories and commanders, which also speeds up repair, reclaim and capture. 0 leaves them out.
+    """
+    display_name = "Build rate upgrades"
+
+
 class SplitRewards(DefaultOnToggle):
     """
     Main objectives give units, side objectives give buffs.
     Main: primary objectives and "Mission Complete". They give your units, buildings and upgrades.
     Side: secondary, bonus and hidden objectives. They give the combat upgrades, split into separate
-    health, regen and damage pieces, the range, vision, rate of fire, mobility and build rate upgrades
-    (see combat_upgrades_per_tier), "Unit Cap +50" and "Resource Efficiency +10%".
+    health, regen and damage pieces (see combat_upgrades_per_tier), the range, vision, rate of fire,
+    mobility and build rate upgrades (see their options), "Unit Cap +50" and "Resource Efficiency +10%".
     If you have more Supreme Commander 1 missions than Forged Alliance ones, every objective of a Forged
     Alliance mission counts as side, primaries and "Mission Complete" included.
     "Progressive Unit Cap", "Progressive Resource Efficiency" and "Storage Boost" can be anywhere.
@@ -266,6 +308,11 @@ class SupComOptions(PerGameCommonOptions):
     starting_unit_cap: StartingUnitCap
     starting_resource_efficiency: StartingResourceEfficiency
     combat_upgrades_per_tier: CombatUpgradesPerTier
+    range_upgrades_per_tier: RangeUpgradesPerTier
+    vision_upgrades_per_tier: VisionUpgradesPerTier
+    rate_of_fire_upgrades_per_tier: RateOfFireUpgradesPerTier
+    mobility_upgrades_per_tier: MobilityUpgradesPerTier
+    build_rate_upgrades: BuildRateUpgrades
     split_rewards: SplitRewards
     start_inventory_from_pool: StartingUnits  # like start_inventory, but takes the items out of the pool
 
@@ -282,7 +329,9 @@ option_groups = [
     ),
     OptionGroup(
         "Unit cap, economy and combat",
-        [StartingUnitCap, StartingResourceEfficiency, CombatUpgradesPerTier, SplitRewards],
+        [StartingUnitCap, StartingResourceEfficiency, CombatUpgradesPerTier, RangeUpgradesPerTier,
+         VisionUpgradesPerTier, RateOfFireUpgradesPerTier, MobilityUpgradesPerTier, BuildRateUpgrades,
+         SplitRewards],
     ),
 ]
 

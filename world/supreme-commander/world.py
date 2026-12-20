@@ -74,7 +74,9 @@ class SupComWorld(World):
         DictToReturn = self.options.as_dict("difficulty", "sc1_campaigns", "sc1_missions", "fa_missions", "faction",
                                             "sc1_play_as", "fa_play_as", "seraphim_missions",
                                             "starting_unit_cap", "starting_resource_efficiency",
-                                            "combat_upgrades_per_tier", "split_rewards")
+                                            "combat_upgrades_per_tier", "range_upgrades_per_tier",
+                                            "vision_upgrades_per_tier", "rate_of_fire_upgrades_per_tier",
+                                            "mobility_upgrades_per_tier", "build_rate_upgrades", "split_rewards")
         # Grid as [column][row] of names like "Liberation (Cybran)"; "" = blank.
         DictToReturn["GRID"] = [[data.level_label(*cell) if cell else "" for cell in column]
                                 for column in self.plan.grid]

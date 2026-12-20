@@ -1233,12 +1233,13 @@ COMBAT_UPGRADE_ITEMS = ["T1 & ACU Combat Upgrade", "T2 Combat Upgrade", "T3 Comb
 # the Health, Regen and Damage pieces instead of the combined items above, so side objectives have more
 # buffs to give. Range (+10% weapon range per copy), Vision (+20% vision radius), Rate of Fire (+20% fire
 # rate) and Mobility (+10% speed, acceleration and turning) only come as pieces, and are in the pool either
-# way. Each piece has combat_upgrades_per_tier copies too.
+# way. Health, Regen and Damage pieces have combat_upgrades_per_tier copies; Range, Vision, Rate of Fire and
+# Mobility each have their own option (range_upgrades_per_tier etc.; see choose_units()).
 COMBAT_TIER_LABELS = ["T1 & ACU", "T2", "T3", "Experimental"]
 COMBAT_STATS = ["Health", "Regen", "Damage", "Range", "Vision", "Rate of Fire", "Mobility"]
 COMBAT_PIECE_ITEMS = {stat: [f"{tier} {stat} Upgrade" for tier in COMBAT_TIER_LABELS] for stat in COMBAT_STATS}
 # One item for every tier: each copy adds 20% build rate (also repair, reclaim and capture speed) to all the
-# player's builders. combat_upgrades_per_tier copies.
+# player's builders. build_rate_upgrades copies.
 BUILD_RATE_ITEM = "Build Rate Upgrade"
 
 # Faction names used by the logic, each with its name in the YAML options and its items.
@@ -1745,14 +1746,20 @@ def choose_units(world: SupComWorld, factions: set[str]) -> list[str]:
     start = set(world.options.start_inventory.value) | set(world.options.start_inventory_from_pool.value)
     units = [item for fac in FACTIONS if fac in factions for item in FACTION_ITEMS[fac] if item not in start]
     units += [item for progressive in PROGRESSIVES for item in progressive.items(world)]
-    copies = world.options.combat_upgrades_per_tier.value
-    if world.options.split_rewards:
-        combat = [name for stat in ("Health", "Regen", "Damage") for name in COMBAT_PIECE_ITEMS[stat]]
+    opts = world.options
+    if opts.split_rewards:
+        base = [name for stat in ("Health", "Regen", "Damage") for name in COMBAT_PIECE_ITEMS[stat]]
     else:
-        combat = list(COMBAT_UPGRADE_ITEMS)
-    combat += [name for stat in ("Range", "Vision", "Rate of Fire", "Mobility") for name in COMBAT_PIECE_ITEMS[stat]]
-    combat.append(BUILD_RATE_ITEM)
-    return units + [name for name in combat for _ in range(max(0, copies - starting_count(world, name)))]
+        base = COMBAT_UPGRADE_ITEMS
+    # Each kind of upgrade has its own option for the number of copies.
+    groups = [(base, opts.combat_upgrades_per_tier.value),
+              (COMBAT_PIECE_ITEMS["Range"], opts.range_upgrades_per_tier.value),
+              (COMBAT_PIECE_ITEMS["Vision"], opts.vision_upgrades_per_tier.value),
+              (COMBAT_PIECE_ITEMS["Rate of Fire"], opts.rate_of_fire_upgrades_per_tier.value),
+              (COMBAT_PIECE_ITEMS["Mobility"], opts.mobility_upgrades_per_tier.value),
+              ([BUILD_RATE_ITEM], opts.build_rate_upgrades.value)]
+    return units + [name for names, copies in groups for name in names
+                    for _ in range(max(0, copies - starting_count(world, name)))]
 
 
 def count_drops(objectives: int, units: int) -> list[int]:

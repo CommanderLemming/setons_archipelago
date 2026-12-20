@@ -91,7 +91,8 @@ NOTE: I did yoink an archipelago logo to use as the mod icon, that has a slightl
 - Seraphim also don't normally appear as options for the FAF campaign, so they are treated like Aeon commanders
 - Starting unit cap (100-1000, default 300) is the cap you start with. The mission scripts' own unit caps are ignored; "Progressive Unit Cap" items raise yours by 100 up to 1000.
 - Starting resource efficiency (50-100%, default 80) is the mass and energy production you start with, as a percentage of normal. It scales the income of all your units (extractors, generators, fabricators, commanders), not reclaim or build costs. "Progressive Resource Efficiency" items raise it by 5% up to 100%.
-- Combat upgrades per tier (0-10, default 3) is how many copies of each combat upgrade item are in the pool (see below). 0 leaves them out.
+- Combat upgrades per tier (0-10, default 3) is how many copies of each tier's health/regen/damage upgrade are in the pool (see below). 0 leaves them out.
+- Range, vision, rate of fire and mobility upgrades per tier, and build rate upgrades (each 0-10, default 3), set the copies of those upgrades on their own: `range_upgrades_per_tier`, `vision_upgrades_per_tier`, `rate_of_fire_upgrades_per_tier`, `mobility_upgrades_per_tier` and `build_rate_upgrades`. E.g. `range_upgrades_per_tier: 0` leaves range upgrades out, and `10` puts 10 of each tier's in the pool.
 - See CommanderLemming_supcom.yaml in the repo for an example yaml, it generates a nice grid with very little filler, and 2 drops in the first 1-2 missions, then 1 drop per objective.
 
 ### Setup for this mod/client
@@ -122,16 +123,17 @@ Currently this is all units + "Storage Boost" if you have an excess of objective
 - 10x "Unit Cap +50" (filler), which can take you past 1000
 - "Progressive Resource Efficiency" (progression): enough to go from your starting resource efficiency to 100%, each +5% (e.g. start at 80% = 4 of them)
 - 10x "Resource Efficiency +10%" (filler), which can take you past 100%, up to 200%
-- Combat upgrade items (useful), as many of each as the combat upgrades per tier option. Each copy makes your units and structures of one tier stronger, and copies add up:
+- Combat upgrade items (useful). Each copy makes your units and structures of one tier stronger, and copies add up:
+  - Health, regen and damage: as many of each as the combat upgrades per tier option.
   - With split rewards off, each tier has a "Combat Upgrade" (e.g. "T2 Combat Upgrade") that raises max health, health regen and weapon damage together.
   - With split rewards on, these come as separate "Health", "Regen" and "Damage" upgrades instead (e.g. "T2 Health Upgrade").
   - Per copy, for health and damage, then regen: "T1 & ACU" (Tech 1 and your commander) +150% and 1% of base max health per second (the unit's normal max health, before any health upgrades); "T2" +50% and 0.5%; "T3" (Tech 3 and support commanders) +25% and 0.25%; "Experimental" +20% and 0.2%.
-  - Every tier also has these, whether split rewards is on or off:
-    - "Range Upgrade": +10% weapon range per copy
-    - "Vision Upgrade": +20% vision radius per copy
-    - "Rate of Fire Upgrade": +20% fire rate per copy
-    - "Mobility Upgrade": +10% speed, acceleration and turning per copy
-  - "Build Rate Upgrade" (the same number of copies, not per tier): +20% build rate per copy for all your engineers, factories and commanders, which also speeds up repair, reclaim and capture.
+  - Every tier also has these, whether split rewards is on or off, each with its own option for the number of copies:
+    - "Range Upgrade" (`range_upgrades_per_tier`): +10% weapon range per copy
+    - "Vision Upgrade" (`vision_upgrades_per_tier`): +20% vision radius per copy
+    - "Rate of Fire Upgrade" (`rate_of_fire_upgrades_per_tier`): +20% fire rate per copy
+    - "Mobility Upgrade" (`mobility_upgrades_per_tier`): +10% speed, acceleration and turning per copy
+  - "Build Rate Upgrade" (`build_rate_upgrades`, not per tier): +20% build rate per copy for all your engineers, factories and commanders, which also speeds up repair, reclaim and capture.
   - Shields aren't affected. Range and rate of fire don't apply to commanders and support commanders, because their gun upgrades set those directly and the two would undo each other.
 
 "Storage Boost" (filler) raises your max storage by 500 mass and 10,000 energy in every mission. It only adds space; you still have to fill it.
@@ -174,7 +176,7 @@ We will calculate the number of objectives that the campaign will have, and the 
 
 ### Main and side objectives (`split_rewards`, on by default)
 - Main objectives (primary objectives and "Mission Complete") give your units, buildings and upgrades.
-- Side objectives (secondary, bonus and hidden) give the buffs: the combat upgrade pieces (health, regen, damage, range, vision, rate of fire and mobility for each tier, plus build rate), "Unit Cap +50" and "Resource Efficiency +10%". That is 107 buffs with 3 combat upgrades per tier.
+- Side objectives (secondary, bonus and hidden) give the buffs: the combat upgrade pieces (health, regen, damage, range, vision, rate of fire and mobility for each tier, plus build rate), "Unit Cap +50" and "Resource Efficiency +10%". That is 107 buffs with the default of 3 copies of each upgrade.
 - If your seed has more Supreme Commander 1 missions than Forged Alliance ones, every objective of a Forged Alliance mission counts as side, primaries and "Mission Complete" included.
 - "Progressive Unit Cap", "Progressive Resource Efficiency" and "Storage Boost" can be on either. The logic needs the progressive ones early, and some missions (e.g. Liberation) have no side objectives.
 - Units and buffs are counted separately, so drops are sized for each. If there are more side objectives than buffs, the extra ones give a "Storage Boost".
@@ -183,7 +185,7 @@ We will calculate the number of objectives that the campaign will have, and the 
 - Set `split_rewards: false` to let any of your items be on any objective, as before.
 
 #### What the item pool looks like (note that this may not be in the release yet)
-From one seed of the example YAML (24 Supreme Commander 1 missions asked for, 18 possible, plus 12 Forged Alliance, all 4 factions, 3 combat upgrades per tier). The number of units depends on your factions, and the drops on which missions you get.
+From one seed of the example YAML (24 Supreme Commander 1 missions asked for, 18 possible, plus 12 Forged Alliance, all 4 factions, 3 copies of each upgrade). The number of units depends on your factions, and the drops on which missions you get.
 
 | | `split_rewards: true` | `split_rewards: false` |
 |---|---|---|
@@ -191,8 +193,8 @@ From one seed of the example YAML (24 Supreme Commander 1 missions asked for, 18
 | "Progressive Unit Cap" / "Progressive Resource Efficiency" | 11 | 11 |
 | Combined "Combat Upgrade" (health + damage + regen), 4 tiers × 3 | — | 12 |
 | "Health" / "Regen" / "Damage" pieces, 4 tiers × 3 each | 36 | — |
-| "Range" / "Vision" / "Rate of Fire" / "Mobility" pieces, 4 tiers × 3 each | 48 | 48 |
-| "Build Rate Upgrade" | 3 | 3 |
+| "Range" / "Vision" / "Rate of Fire" / "Mobility" pieces, 4 tiers × 3 each (their own options) | 48 | 48 |
+| "Build Rate Upgrade" (`build_rate_upgrades`) | 3 | 3 |
 | "Unit Cap +50" / "Resource Efficiency +10%" | 20 | 20 |
 | **Buffs in total** | **107** | **83** |
 | "Storage Boost" | 33 | 0 |
