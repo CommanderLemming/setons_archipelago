@@ -1240,11 +1240,11 @@ UNIT_CAP_REQUIREMENTS = {
     "scca_coop_a04": 600,  # Entity
     "scca_coop_a05": 800,  # Shining Star
     "scca_coop_a06": 1000,  # Beginnings
-    "x1ca_coop_001": 200,  # Black Day
-    "x1ca_coop_002": 300,  # Dawn
-    "x1ca_coop_003": 400,  # Red Flag
-    "x1ca_coop_004": 600,  # Meltdown
-    "x1ca_coop_005": 800,  # Mind Games
+    "x1ca_coop_001": 1000,  # Black Day
+    "x1ca_coop_002": 1000,  # Dawn
+    "x1ca_coop_003": 1000,  # Red Flag
+    "x1ca_coop_004": 1000,  # Meltdown
+    "x1ca_coop_005": 1000,  # Mind Games
     "x1ca_coop_006": 1000,  # Overlord
 }
 
