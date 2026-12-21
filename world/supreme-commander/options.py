@@ -182,7 +182,7 @@ class StartingResourceEfficiency(Range):
     production (extractors, generators, fabricators, commanders), not to reclaim or build costs.
     The pool has enough "Progressive Resource Efficiency" items to raise it to 100, each adding 5 (the last
     one only adds what is left). Each campaign's third and fourth missions need 90, its fifth and sixth
-    and all Forged Alliance missions need 100. 10 "Resource Efficiency +10%" filler items can take it past 100.
+    and all Forged Alliance missions need 100. 20 "Resource Efficiency +5%" filler items can take it past 100.
     If your first mission needs more than this, you get enough "Progressive Resource Efficiency" at the start.
     """
     display_name = "Starting resource efficiency"
@@ -268,7 +268,7 @@ class SplitRewards(DefaultOnToggle):
     Main: primary objectives and "Mission Complete". They give your units, buildings and upgrades.
     Side: secondary, bonus and hidden objectives. They give the combat upgrades, split into separate
     health, regen and damage pieces (see combat_upgrades_per_tier), the range, vision, rate of fire,
-    mobility and build rate upgrades (see their options), "Unit Cap +50" and "Resource Efficiency +10%".
+    mobility and build rate upgrades (see their options), "Unit Cap +50" and "Resource Efficiency +5%".
     If you have more Supreme Commander 1 missions than Forged Alliance ones, every objective of a Forged
     Alliance mission counts as side, primaries and "Mission Complete" included.
     "Progressive Unit Cap", "Progressive Resource Efficiency" and "Storage Boost" can be anywhere.

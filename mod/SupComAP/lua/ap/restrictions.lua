@@ -64,16 +64,14 @@ end
 
 --- Checks for news from the client every 5 seconds, for as long as the mission runs. Also puts the unit
 --- cap back to the multiworld's, whatever changed it (a new item, the mission script or the lobby),
---- gives any new extra storage, and the resource efficiency and combat upgrade buffs to units that don't
+--- and gives the resource efficiency and combat upgrade buffs to units that don't
 --- have them yet.
 function RefreshThread()
     local UnitCap = import('/mods/supcomap/lua/ap/unitcap.lua')
-    local Storage = import('/mods/supcomap/lua/ap/storage.lua')
     local Efficiency = import('/mods/supcomap/lua/ap/efficiency.lua')
     local Combat = import('/mods/supcomap/lua/ap/combat.lua')
     while true do
         UnitCap.Apply()
-        Storage.Apply()
         Efficiency.Apply()
         Combat.Apply()
         WaitSeconds(5)

@@ -662,7 +662,7 @@
                         TextElement.Foreground="#FF71EFFF">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="300"/>
+                        <ColumnDefinition Width="400"/>
                     </Grid.ColumnDefinitions>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -726,10 +726,21 @@
                                         Text="-"/>
                                 <TextBlock Margin="0,12,0,0"
                                         FontWeight="Bold"
-                                        Text="Combat upgrades received"/>
+                                        Text="Build rate"/>
+                                <TextBlock x:Name="BuffBuildRate"
+                                        TextWrapping="Wrap"
+                                        Text="-"/>
+                                <TextBlock Margin="0,12,0,0"
+                                        FontWeight="Bold"
+                                        Text="Combat upgrade bonuses"/>
                                 <Grid x:Name="CombatTable"
                                         Margin="0,4,0,0"
                                         TextElement.FontSize="14"/>
+                                <TextBlock Margin="0,8,0,0"
+                                        FontSize="12"
+                                        Foreground="#FF8FB8D8"
+                                        TextWrapping="Wrap"
+                                        Text="The ACU counts as T1 and SACUs as T3, but range and rate of fire upgrades skip both: their gun enhancements set those. Regen is a percent of max health per second. Shields aren't boosted. Hover a cell for the copies received."/>
                             </StackPanel>
                         </ScrollViewer>
                     </Border>

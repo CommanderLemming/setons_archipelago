@@ -62,7 +62,7 @@
     "M3S1": "Destroy or capture all of the marked Cybran artillery."
   },
   "scca_coop_a03": {
-    "M1B1": "Build {40/50/60} defensive structures. Walls don't count.",
+    "M1B1": "Build {40/50/60} defensive structures before the 3rd UEF wave is defeated. Walls don't count.",
     "M1B2": "Build {65/80/95} T2 gunships.",
     "M1B3": "Sink {26/33/40} T2 destroyers.",
     "M2S1": "Destroy every structure in the UEF land base. Walls don't count.",

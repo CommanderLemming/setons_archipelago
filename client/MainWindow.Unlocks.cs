@@ -18,7 +18,7 @@ namespace SupComClient
 
         const double LockedOpacity = 0.3;
         // Width of the tier labels on the left, the same in every section so the faction columns line up.
-        const double TierLabelWidth = 60;
+        const double TierLabelWidth = 92;
 
         // Unit icons from the game's files; opened the first time the tab is built.
         UnitIcons? unitIcons;
@@ -260,39 +260,66 @@ namespace SupComClient
             BuffEfficiency.Text = ResourceEfficiency() + "%  (started at " + StartingEfficiency + "%; " + ProgressiveEfficiencyItems + " progressive, " + FillerEfficiencyItems + " × +" + FillerEfficiencyStep + "%)";
             BuffStorage.Text = StorageItems == 0 ? "None yet"
                 : "+" + StorageMass * StorageItems + " mass, +" + StorageEnergy * StorageItems + " energy  (" + StorageItems + " boosts)";
+            // Build rate copies raise every tier alike, the ACU and SACUs included, so the T1 count is all of them.
+            int buildRate = Array.IndexOf(CombatStatKeys, "BuildRate");
+            int buildRateItems = CombatUpgradeItems[buildRate, 0];
+            double buildRateStep = CombatPercentPerCopy[buildRate, 0];
+            BuffBuildRate.Text = buildRateItems == 0 ? "None yet"
+                : "+" + (buildRateItems * buildRateStep).ToString("0.##") + "% for all units, ACU included  (" + buildRateItems + " × +" + buildRateStep.ToString("0.##") + "%)";
             ShowCombatTable();
         }
 
-        /// <summary>The combat upgrade copies received, as a table of stats by tier. Zeros are dimmed.</summary>
+        /// <summary>The combat upgrades received, as a table of the bonus each stat gets by tier, with a column
+        /// for the ACU first: it counts as T1, but skips the stats its gun enhancements set. Zeros are dimmed;
+        /// each cell's tooltip gives the copies behind it.</summary>
         void ShowCombatTable()
         {
             CombatTable.Children.Clear();
             CombatTable.ColumnDefinitions.Clear();
             CombatTable.RowDefinitions.Clear();
             CombatTable.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            string[] tierHeads = { "T1", "T2", "T3", "Exp" }; // CombatTierShortNames, abbreviated to fit the narrow columns
-            foreach (string _ in tierHeads) CombatTable.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(36) });
+            // The ACU, then CombatTierShortNames, abbreviated to fit the narrow columns.
+            string[] heads = { "ACU", "T1", "T2", "T3", "Exp" };
+            foreach (string _ in heads) CombatTable.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(52) });
 
-            void Put(string text, int row, int column, Brush brush, FontWeight weight)
+            void Put(string text, int row, int column, Brush brush, FontWeight weight, string? tip = null)
             {
-                TextBlock cell = new TextBlock { Text = text, Foreground = brush, FontWeight = weight, Margin = new Thickness(0, 1, 0, 1), TextAlignment = column == 0 ? TextAlignment.Left : TextAlignment.Center };
+                TextBlock cell = new TextBlock { Text = text, Foreground = brush, FontWeight = weight, Margin = new Thickness(0, 1, 0, 1), TextAlignment = column == 0 ? TextAlignment.Left : TextAlignment.Center, ToolTip = tip };
                 Grid.SetRow(cell, row);
                 Grid.SetColumn(cell, column);
                 CombatTable.Children.Add(cell);
             }
 
             CombatTable.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            for (int t = 0; t < tierHeads.Length; t++) Put(tierHeads[t], 0, t + 1, BrightBrush, FontWeights.Bold);
-            for (int stat = 0; stat < CombatStatKeys.Length; stat++)
+            Put("ACU", 0, 1, BrightBrush, FontWeights.Bold, "Your ACU counts as T1: it gets the T1 bonuses, except range and rate of fire");
+            for (int t = 1; t < heads.Length; t++) Put(heads[t], 0, t + 1, BrightBrush, FontWeights.Bold, CombatTierLabels[t - 1] + " units");
+            // Only the tiered stats: build rate is the same for every tier and has its own line (ShowBuffs).
+            for (int stat = 0; stat < CombatStatNames.Length; stat++)
             {
                 int row = CombatTable.RowDefinitions.Count;
                 CombatTable.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-                string name = stat < CombatStatNames.Length ? CombatStatNames[stat] : "Build Rate";
-                Put(name, row, 0, BrightBrush, FontWeights.Normal);
-                for (int tier = 0; tier < CombatTierKeys.Length; tier++)
+                string name = CombatStatNames[stat];
+                bool regen = CombatStatKeys[stat] == "Regen";
+                Put(name, row, 0, BrightBrush, FontWeights.Normal, regen ? "Health regenerated per second, as a percent of the unit's base max health" : null);
+                bool skipsCommanders = CombatStatsSkippingCommanders.Contains(CombatStatKeys[stat]);
+                for (int column = 0; column <= CombatTierKeys.Length; column++)
                 {
+                    // Column 0 is the ACU, which uses the T1 counts.
+                    int tier = Math.Max(0, column - 1);
                     int count = CombatUpgradeItems[stat, tier];
-                    Put(count == 0 ? "0" : "+" + count, row, tier + 1, count == 0 ? DimBrush : ObtainedBrush, count == 0 ? FontWeights.Normal : FontWeights.Bold);
+                    double perCopy = CombatPercentPerCopy[stat, tier];
+                    string unitName = column == 0 ? "your ACU" : CombatTierLabels[tier] + " units";
+                    if (column == 0 && skipsCommanders)
+                    {
+                        Put("–", row, 1, DimBrush, FontWeights.Normal,
+                            "Doesn't apply to your ACU or SACUs: their gun enhancements set " + name.ToLowerInvariant() + " instead");
+                        continue;
+                    }
+                    string percent = (count * perCopy).ToString("0.##") + "%";
+                    string tip = count + (count == 1 ? " copy" : " copies") + " × +" + perCopy.ToString("0.##") + "% " + name.ToLowerInvariant()
+                        + (regen ? " (of max health per second)" : "") + " for " + unitName;
+                    Put(count == 0 ? "0" : "+" + percent, row, column + 1, count == 0 ? DimBrush : ObtainedBrush,
+                        count == 0 ? FontWeights.Normal : FontWeights.Bold, tip);
                 }
             }
         }

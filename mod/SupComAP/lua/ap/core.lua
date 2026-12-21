@@ -21,12 +21,17 @@ function Log(msg)
     LOG('APLOG-' .. msg)
 end
 
---- Map folder without version, e.g. 'scca_coop_r01'.
+--- Map folder without version, e.g. 'scca_coop_r01', from a scenario file path.
+function MapKeyOf(file)
+    file = string.lower(file or '')
+    local folder = string.match(file, '^/maps/([^/]+)/') or file
+    return (string.gsub(folder, '%.v%d+$', ''))
+end
+
+--- This mission's map folder without version, e.g. 'scca_coop_r01'.
 function MapKey()
     if not mapKey then
-        local file = string.lower(ScenarioInfo.Options.ScenarioFile or ScenarioInfo.file or '')
-        local folder = string.match(file, '^/maps/([^/]+)/') or file
-        mapKey = string.gsub(folder, '%.v%d+$', '')
+        mapKey = MapKeyOf(ScenarioInfo.Options.ScenarioFile or ScenarioInfo.file)
     end
     return mapKey
 end

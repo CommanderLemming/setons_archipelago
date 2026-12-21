@@ -35,7 +35,7 @@ NOTE: I did yoink an archipelago logo to use as the mod icon, that has a slightl
 - [FAF modding info](https://wiki.faforever.com/en/Development/Modding)
 
 ## How it works
-- **`mod/SupComAP/`: FAF sim mod.** Hooks the game's shared Lua. The original FAF mission files are never modified.
+- **`mod/SupComAP/`: FAF mod.** Hooks the game's shared Lua. The original FAF mission files are never modified.
   - Restricts your army to the units you've received from the multiworld.
   - Swaps your commander and starting units to the faction the seed picked for the mission
     (FAF defaults to the mission's normal faction).
@@ -46,6 +46,11 @@ NOTE: I did yoink an archipelago logo to use as the mod icon, that has a slightl
     - Green = stuff sent to you
     - Blue = stuff sent from you to others
     - Grey = stuff exchanged between others
+  - Applies buffs (Release 0.7.0)
+    - Most buffs are being applied directly to units as they are produced, and the build menu is being hooked into to change the stat display.
+    - We can't buff the units blueprints and have to do both steps, otherwise enemy units would also get the buff
+    - Storage buffs only apply at mission start. This is due to storage being recalculated constantly as factories, engies, etc. all store mass
+      - The workaround was to change the ACU blueprint to have the storage buff you need. This also means it applies to enemies, but I haven't seen enemies use it too well.
 - **`client/`: C# client.** Talks to the Archipelago server and tracks progress.
   - Installs the mod into FAF's mods folder when you initially connect, if you don't have it. <!-- TODO: maybe remove this and just let people do it? -->
   - Writes `mods/SupComAP/ap_state.lua` (mission, faction, difficulty, unlocks) for the mod to read.
@@ -54,6 +59,7 @@ NOTE: I did yoink an archipelago logo to use as the mod icon, that has a slightl
   - `objective_descriptions.json` holds what each optional objective asks for, shown for the ones still left in the
     mission you've picked. `{70/85/100}` means the number on easy/medium/hard.
   - Lists objectives that only give filler, and ones that send no check in your seed, under their own headings.
+  - Has a tracking tab, these icons are yoinked directly from the game files based on the directory given, or just default to text-only UI (more details in items below)
 - **`world/supreme-commander/`: the apworld.** Each FAF co-op objective (`M1P1`, `M2S1`, ...) plus
   "Mission Complete" is a location (`missions.json`). Unit requirements per objective are in
   `requirements.json`.
@@ -118,13 +124,13 @@ The client's **Unlocks** tab shows every unit and ACU/SACU enhancement of your s
 The client keeps updating unlocks while you play. Finishing a mission unlocks its neighbours on
 the grid. Beating the bottom-right mission completes the goal.
 
-## Items and locations (Currently)
+## Items and locations
 ### Items
-Currently this is all units + "Storage Boost" if you have an excess of objectives (more details below), plus unit cap, resource efficiency and combat upgrade items:
+As of release 0.7.0 this is all units + "Storage Boost" if you have an excess of objectives (more details below), plus unit cap, resource efficiency and combat upgrade items:
 - "Progressive Unit Cap" (progression): enough to go from your starting unit cap to 1000, each +100 (the last one only adds what's left, e.g. start at 250 = 7x +100 and 1x +50)
 - 10x "Unit Cap +50" (filler), which can take you past 1000
 - "Progressive Resource Efficiency" (progression): enough to go from your starting resource efficiency to 100%, each +5% (e.g. start at 80% = 4 of them)
-- 10x "Resource Efficiency +10%" (filler), which can take you past 100%, up to 200%
+- 20x "Resource Efficiency +5%" (filler), which can take you past 100%, up to 200%
 - Combat upgrade items (useful). Each copy makes your units and structures of one tier stronger, and copies add up:
   - Health, regen and damage: as many of each as the combat upgrades per tier option.
   - With split rewards off, each tier has a "Combat Upgrade" (e.g. "T2 Combat Upgrade") that raises max health, health regen and weapon damage together.
@@ -138,7 +144,7 @@ Currently this is all units + "Storage Boost" if you have an excess of objective
   - "Build Rate Upgrade" (`build_rate_upgrades`, not per tier): +20% build rate per copy for all your engineers, factories and commanders, which also speeds up repair, reclaim and capture.
   - Shields aren't affected. Range and rate of fire don't apply to commanders and support commanders, because their gun upgrades set those directly and the two would undo each other.
 
-"Storage Boost" (filler) raises your max storage by 500 mass and 10,000 energy in every mission (Equal to one t1 storage of each flavor).
+"Storage Boost" (filler) raises your max storage by 500 mass and 10,000 energy in every mission (Equal to one t1 storage of each flavor). It is added to your ACU's storage when a mission loads, so a boost received mid-mission counts from the next mission. Your ACU also starts with that storage full, and enemy ACUs get the same boost.
 
 Missions need a unit cap to be in logic: each campaign's 1st mission needs 200, then 300, 400, 600, 800, and 1000 for the 6th. If your first mission needs more than your starting cap, you get enough "Progressive Unit Cap" at the start.
 
@@ -178,7 +184,7 @@ We will calculate the number of objectives that the campaign will have, and the 
 
 ### Main and side objectives (`split_rewards`, on by default)
 - Main objectives (primary objectives and "Mission Complete") give your units, buildings and upgrades.
-- Side objectives (secondary, bonus and hidden) give the buffs: the combat upgrade pieces (health, regen, damage, range, vision, rate of fire and mobility for each tier, plus build rate), "Unit Cap +50" and "Resource Efficiency +10%". That is 107 buffs with the default of 3 copies of each upgrade.
+- Side objectives (secondary, bonus and hidden) give the buffs: the combat upgrade pieces (health, regen, damage, range, vision, rate of fire and mobility for each tier, plus build rate), "Unit Cap +50" and "Resource Efficiency +5%". That is 117 buffs with the default of 3 copies of each upgrade.
 - If your seed has more Supreme Commander 1 missions than Forged Alliance ones, every objective of a Forged Alliance mission counts as side, primaries and "Mission Complete" included.
 - "Progressive Unit Cap", "Progressive Resource Efficiency" and "Storage Boost" can be on either. The logic needs the progressive ones early, and some missions (e.g. Liberation) have no side objectives.
 - Units and buffs are counted separately, so drops are sized for each. If there are more side objectives than buffs, the extra ones give a "Storage Boost".
@@ -186,8 +192,8 @@ We will calculate the number of objectives that the campaign will have, and the 
 - This only places your own items: other players' items can still be on any objective.
 - Set `split_rewards: false` to let any of your items be on any objective, as before.
 
-#### What the item pool looks like (note that this may not be in the release yet)
-From one seed of the example YAML (24 Supreme Commander 1 missions asked for, 18 possible, plus 12 Forged Alliance, all 4 factions, 3 copies of each upgrade). The number of units depends on your factions, and the drops on which missions you get.
+#### What the item pool looks like (Release 0.7.0)
+From one seed of the example YAML (24 Supreme Commander 1 missions plus 6 Forged Alliance, all 4 factions with random combos, 3 copies of each upgrade). The number of units depends on your factions, and the drops on which missions you get.
 
 | | `split_rewards: true` | `split_rewards: false` |
 |---|---|---|
@@ -197,13 +203,15 @@ From one seed of the example YAML (24 Supreme Commander 1 missions asked for, 18
 | "Health" / "Regen" / "Damage" pieces, 4 tiers × 3 each | 36 | — |
 | "Range" / "Vision" / "Rate of Fire" / "Mobility" pieces, 4 tiers × 3 each (their own options) | 48 | 48 |
 | "Build Rate Upgrade" (`build_rate_upgrades`) | 3 | 3 |
-| "Unit Cap +50" / "Resource Efficiency +10%" | 20 | 20 |
-| **Buffs in total** | **107** | **83** |
-| "Storage Boost" | 33 | 0 |
-| **Drops (checks) in total** | **490** | **433** |
-| Drops per objective, start of the grid → end | ~2.8 → 1 | ~2 → 1 |
+| "Unit Cap +50" / "Resource Efficiency +5%" (10 + 20) | 30 | 30 |
+| **Buffs in total** | **117** | **93** |
+| "Storage Boost" | 11 | 0 |
+| **Drops (checks) in total** | **478** | **443** |
+| Drops per objective, start of the grid → end | 2 → 1 | 2 → 1 |
 
 With the split on, there are more drops: main and side objectives are sized separately, each with room for the progressive items, and drops that end up empty get a "Storage Boost". In this seed the Forged Alliance missions count as side, so they give 1 drop per objective. With the split off, every item can go on any objective, so the drops match the items exactly.
+
+**The main reason for split rewards is to prevent units from showing up buried in a FA mission, and to make buffs more of a sidequest/earnable thing in your campaign. However, note that if you are doing a multiplayer world, this may not be as effective. Supreme Commander 1 missions are treated like the collect-athon, while FA missions test what you have and provide general buffs when this setting is on.**
 
 ### Anti-softlock items
 By default, the options will try to hand you a starting inventory of a t1 bomber, a t1 sub, a t1 tank, and a t1 frigate. 
@@ -215,17 +223,17 @@ This is because the first mission of all campaigns has a hard requirement to bui
     - Update the options editor since it is WONKY in the archipelago client
     - More accessibility work/readability on the client, potentially merge the console + map to one tab, or make the grid have (locked), (complete), (available) labels on them for colorblind users
     - ^Code readability pass and a release here - ideally make the repo public and share for more people to test and break
-3. Support for all SupCom 1 missions on the FAF client and FA missions, do another functional test **<- release is here**
+3. Support for all SupCom 1 missions on the FAF client and FA missions, do another functional test **<- release 0.5.0 is here**
 4. Unlockable unit cap 
-5. Buffs to units/economy (and maybe debuff traps) **<-code is here**
-(aiming for another release here)
+5. Buffs to units/economy (and maybe debuff traps) **<-code is here** **<- release 0.7.0 is here**
+ - Still TBD - debuffs or starting units weaker, radar buffs/debuffs
 6. Synchronous Events -> E.g. spawn units that attack, death link, etc.
 7. Distribute events to missions if a player is playing async (maybe set mission timestamps on events?)
 8. Total Mayhem unit support
 9. Bells and whistles -> Maybe a sound effect when a console event happens in the game. Maybe special ones for deathlink.
 
 ## Features I am **not** planning to implement, but have thought about
-- Support for FAF-made seraphim campaign or others (in my experience, these have been difficulty-tuned a bit too high for the average comp-stomper)
+- Support for FAF-made seraphim campaign or others (in my experience, these have been difficulty-tuned a bit too high for the average comp-stomper. Maybe with unit buffs applied they will be fun enough to promote back into the other features.)
 - Co-op support - From a naiive point of view I think this is going to be a can of worms. Unless both plays have the mod/are hooked into the same user/there is NO network delay, there's a risk of the game state desyncing between players
 - Save files? I think that these are not available in FAF, at least poking around the menu. If I've missed it somehow, it might butcher synchronous events w/ save-scumming, but idk
 

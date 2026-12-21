@@ -390,7 +390,7 @@ ITEM_NAME_TO_ID = {
     "Unit Cap +50": 5002,
     "Storage Boost": 5003,
     "Progressive Resource Efficiency": 5004,
-    "Resource Efficiency +10%": 5005,
+    "Resource Efficiency +5%": 5005,
     "T1 & ACU Combat Upgrade": 5006,
     "T2 Combat Upgrade": 5007,
     "T3 Combat Upgrade": 5008,
@@ -788,7 +788,7 @@ DEFAULT_ITEM_CLASSIFICATIONS = {
     "Unit Cap +50": ItemClassification.filler,
     "Storage Boost": ItemClassification.filler,
     "Progressive Resource Efficiency": ItemClassification.progression | ItemClassification.useful,
-    "Resource Efficiency +10%": ItemClassification.filler,
+    "Resource Efficiency +5%": ItemClassification.filler,
     "T1 & ACU Combat Upgrade": ItemClassification.useful,
     "T2 Combat Upgrade": ItemClassification.useful,
     "T3 Combat Upgrade": ItemClassification.useful,
@@ -1210,15 +1210,15 @@ FILLER_CAP_ITEMS = 10
 # Resource efficiency items: the player's mass and energy production, in percent of normal. Each
 # "Progressive Resource Efficiency" adds EFFICIENCY_STEP up to MAX_PROGRESSIVE_EFFICIENCY (the last one only
 # adds what is left), so the pool has enough of them to go from starting_resource_efficiency to
-# MAX_PROGRESSIVE_EFFICIENCY. The FILLER_EFFICIENCY_ITEMS "Resource Efficiency +10%" items add on top of that
+# MAX_PROGRESSIVE_EFFICIENCY. The FILLER_EFFICIENCY_ITEMS "Resource Efficiency +5%" items add on top of that
 # and are never needed by the logic. The client works the percentage out the same way
 # (ResourceEfficiency() in client/MainWindow.GameFiles.cs).
 PROGRESSIVE_EFFICIENCY_ITEM = "Progressive Resource Efficiency"
-FILLER_EFFICIENCY_ITEM = "Resource Efficiency +10%"
+FILLER_EFFICIENCY_ITEM = "Resource Efficiency +5%"
 MAX_PROGRESSIVE_EFFICIENCY = 100
 EFFICIENCY_STEP = 5
-FILLER_EFFICIENCY_STEP = 10
-FILLER_EFFICIENCY_ITEMS = 10
+FILLER_EFFICIENCY_STEP = 5
+FILLER_EFFICIENCY_ITEMS = 20
 
 # Combat upgrade items: each copy raises the max health, health regen and weapon damage of the player's
 # units and structures of one tier. The pool has combat_upgrades_per_tier copies of each. The logic never
@@ -1863,7 +1863,7 @@ def plan_split(world: SupComWorld, objectives: list[Objective], filler_only: set
     drops = dict(zip(main, count_drops(len(main), len(main_items) + len(flexible))))
     main_room = max(0, min(len(main_items), sum(drops.values()) - len(flexible)))
 
-    # Filler-only objectives: one drop each, with a minor buff ("Unit Cap +50", "Resource Efficiency +10%")
+    # Filler-only objectives: one drop each, with a minor buff ("Unit Cap +50", "Resource Efficiency +5%")
     # while there are any (minor_count of them), and storage boosts after that.
     buffs.sort(key=lambda name: not is_minor(name))
     minor_count = min(sum(map(is_minor, buffs)), len(filler_only))

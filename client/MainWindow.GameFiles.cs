@@ -245,10 +245,10 @@ namespace SupComClient
         // normal. Each progressive one adds ProgressiveEfficiencyStep up to MaxProgressiveEfficiency (the last
         // one only what is left), and each filler one adds FillerEfficiencyStep on top.
         const string ProgressiveEfficiencyItem = "Progressive Resource Efficiency";
-        const string FillerEfficiencyItem = "Resource Efficiency +10%";
+        const string FillerEfficiencyItem = "Resource Efficiency +5%";
         const int MaxProgressiveEfficiency = 100;
         const int ProgressiveEfficiencyStep = 5;
-        const int FillerEfficiencyStep = 10;
+        const int FillerEfficiencyStep = 5;
 
         /// <summary>The player's resource efficiency in percent: the seed's start plus the items received.</summary>
         int ResourceEfficiency()
@@ -276,6 +276,22 @@ namespace SupComClient
         // The tiers as the Unlocks tab labels its rows.
         static readonly string[] CombatTierShortNames = { "T1", "T2", "T3", "Experimental" };
         const string BuildRateItem = "Build Rate Upgrade";
+        // Percent one copy adds, by [stat, tier] in CombatStatKeys and CombatTierKeys order, as in combat.lua
+        // (STRENGTH, REGEN, RANGE, VISION, RATE_OF_FIRE, MOBILITY, BUILD_RATE). Regen is a percent of the
+        // unit's base max health per second.
+        static readonly double[,] CombatPercentPerCopy =
+        {
+            { 150, 50, 25, 20 },      // Health
+            { 150, 50, 25, 20 },      // Damage
+            { 1, 0.5, 0.25, 0.2 },    // Regen
+            { 10, 10, 10, 10 },       // Range
+            { 20, 20, 20, 20 },       // Vision
+            { 20, 20, 20, 20 },       // RateOfFire
+            { 10, 10, 10, 10 },       // Mobility
+            { 20, 20, 20, 20 },       // BuildRate
+        };
+        // Stats the mod leaves off commanders and support commanders (their gun enhancements set them).
+        static readonly string[] CombatStatsSkippingCommanders = { "Range", "RateOfFire" };
         // Item name -> the (stat index, tier index) pairs one copy raises.
         static readonly Dictionary<string, (int Stat, int Tier)[]> CombatUpgradeItemStats = BuildCombatUpgradeItems();
 

@@ -184,7 +184,7 @@ function AnnounceNew(old, new)
     end
     local was, now = old.ExtraStorage, new.ExtraStorage
     if now.Mass > was.Mass or now.Energy > was.Energy then
-        table.insert(lines, { 'Extra storage is now ' .. StorageText(now), GREEN })
+        table.insert(lines, { 'Extra storage is now ' .. StorageText(now) .. ' (from the next mission)', GREEN })
     end
     -- One line per tier whose combat upgrades went up. Build rate isn't per tier, so it gets its own line.
     local Combat = import('/mods/supcomap/lua/ap/combat.lua')

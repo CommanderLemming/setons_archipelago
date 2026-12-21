@@ -18,6 +18,12 @@
 -- by) the regen from ACU and SACU enhancements and veterancy, which are Regen buffs, and when the Seraphim
 -- ACU's Restoration Field (itself a RegenPercent buff) runs out, ours would be gone until the next upgrade.
 --
+-- Damage is the exception: it is added to each weapon's DamageMod (see ApplyDamage), since FAF's Damage
+-- buff affect has no effect on hits; collision beams get it through the CollisionBeam hook (BoostBeam).
+-- Always-on beams get their rate of fire upgrade as damage, since rate of fire doesn't apply to them.
+-- The unit tooltip reads the blueprint in the UI's own Lua state, so the unitviewdetail hook shows it a
+-- boosted copy (BoostedBlueprint) with every upgraded stat it prints.
+--
 -- Units get the buff when they finish building (the Unit hook calls ApplyToUnit), and Apply() sweeps all
 -- of the player's units: at mission start, and every 5 seconds from restrictions.RefreshThread, which
 -- picks up new items and units the mission script hands over.
@@ -44,11 +50,40 @@ RATE_OF_FIRE = 0.2
 MOBILITY = 0.1
 BUILD_RATE = 0.2
 
+--- A blueprint's categories as a set, e.g. { LAND = true, TECH1 = true }. FAF builds CategoriesHash
+--- while loading blueprints; the Categories list is the fallback.
+local function CategorySet(bp)
+    if not bp then
+        return nil
+    elseif bp.CategoriesHash then
+        return bp.CategoriesHash
+    elseif bp.Categories then
+        local set = {}
+        for _, cat in pairs(bp.Categories) do
+            set[cat] = true
+        end
+        return set
+    end
+    return nil
+end
+
+--- True for commanders and support commanders, whose gun upgrades set range and rate of fire directly.
+--- FAF works the range and rate of fire buffs out from the weapon blueprint, so the two would undo each
+--- other: commanders skip those.
+function IsCommander(bp)
+    local cats = CategorySet(bp) or {}
+    return (cats.COMMAND or cats.SUBCOMMANDER) and true or false
+end
+
 --- The tier key of a unit, or nil if it has none (it then gets no buff). The ACU counts as T1 and
 --- SACUs as T3.
 function TierOf(unit)
-    local bp = unit:GetBlueprint()
-    local cats = bp and bp.CategoriesHash
+    return TierOfBlueprint(unit:GetBlueprint())
+end
+
+--- The tier key of a unit blueprint, or nil (see TierOf).
+function TierOfBlueprint(bp)
+    local cats = CategorySet(bp)
     if not cats then
         return nil
     elseif cats.EXPERIMENTAL then
@@ -106,10 +141,7 @@ function BuffName(bp, tier, counts)
     local name = 'APCombat_' .. tostring(bp.BlueprintId) .. '_' .. tier .. '_' .. LevelKey(counts)
     if not Buffs[name] then
         local maxHealth = (bp.Defense and bp.Defense.MaxHealth) or 0
-        local cats = bp.CategoriesHash or {}
-        -- Commanders' gun upgrades set their weapons' range and rate of fire directly, and FAF works these
-        -- buffs out from the weapon blueprint, so the two would undo each other. Commanders skip them.
-        local commander = cats.COMMAND or cats.SUBCOMMANDER
+        local commander = IsCommander(bp)
         local affects = {}
         local function add(stat, affect, value)
             if counts[stat] > 0 then
@@ -117,7 +149,8 @@ function BuffName(bp, tier, counts)
             end
         end
         add('Health', 'MaxHealth', { Add = 0, Mult = 1 + STRENGTH[tier] * counts.Health })
-        add('Damage', 'Damage', { Add = 0, Mult = 1 + STRENGTH[tier] * counts.Damage })
+        -- No Damage affect: FAF's only passes it to the engine's ChangeDamage, which hits don't use (see
+        -- ApplyDamage).
         add('Regen', 'Regen', { Add = maxHealth * REGEN[tier] * counts.Regen, Mult = 1 })
         add('Vision', 'VisionRadius', { Add = 0, Mult = 1 + VISION * counts.Vision })
         add('Mobility', 'MoveMult', { Add = 0, Mult = 1 + MOBILITY * counts.Mobility })
@@ -139,7 +172,135 @@ function BuffName(bp, tier, counts)
     return name
 end
 
---- Gives a finished unit of the player's the buff for its tier, unless it already has it.
+--- True for a weapon blueprint the damage upgrade leaves alone: death weapons, and nukes, whose
+--- DamageMod is added to the ring damage.
+local function SkipsDamage(label, wbp)
+    return label == 'DeathWeapon' or label == 'DeathImpact' or wbp.NukeInnerRingDamage ~= nil
+end
+
+--- True for an always-on beam: it stays on and hits every BeamCollisionDelay, so rate of fire changes
+--- nothing for it. Its rate of fire upgrade is given as damage instead.
+local function IsAlwaysOnBeam(wbp)
+    return wbp.BeamLifetime == 0
+end
+
+--- Raises the damage of a unit's weapons for its tier's copies. FAF's Damage buff affect doesn't do
+--- this: it calls the engine's ChangeDamage, but projectiles take their damage from the weapon's Lua
+--- damage table (blueprint damage + DamageMod). So this adds to DamageMod, the way ACU gun enhancements
+--- do, keeping track of its own share (weapon.APDamageMod) so it can be raised later without touching
+--- theirs.
+--- Collision beams build their damage from the blueprint and ignore DamageMod: the CollisionBeam hook
+--- adds APDamageMod through BoostBeam, and for always-on beams multiplies by weapon.APRateOfFire too.
+--- Existing beams cache their damage table, so it is cleared here to be rebuilt on the next hit.
+function ApplyDamage(unit, tier, counts)
+    if not unit.GetWeaponCount then
+        return
+    end
+    local fraction = STRENGTH[tier] * counts.Damage
+    local rateOfFire = IsCommander(unit:GetBlueprint()) and 1 or 1 + RATE_OF_FIRE * counts.RateOfFire
+    for i = 1, unit:GetWeaponCount() do
+        local wep = unit:GetWeapon(i)
+        local wbp = wep and wep:GetBlueprint()
+        if wbp and not SkipsDamage(wep.Label, wbp) then
+            local mod = (wbp.Damage or 0) * fraction
+            if wep.AddDamageMod then
+                wep:AddDamageMod(mod - (wep.APDamageMod or 0))
+            end
+            wep.APDamageMod = mod
+            wep.APRateOfFire = rateOfFire
+            for _, info in pairs(wep.Beams or {}) do
+                if info.Beam then
+                    info.Beam.DamageTable = nil
+                end
+            end
+        end
+    end
+end
+
+--- Adds a weapon's damage upgrade to a collision beam's damage table, just after FAF builds it from the
+--- blueprint (called from the CollisionBeam hook). See ApplyDamage.
+function BoostBeam(beam)
+    local wep, data = beam.Weapon, beam.DamageTable
+    if not wep or not data or not wep.APDamageMod then
+        return
+    end
+    local amount = (data.DamageAmount or 0) + wep.APDamageMod
+    local wbp = wep:GetBlueprint()
+    if wbp and IsAlwaysOnBeam(wbp) then
+        amount = amount * (wep.APRateOfFire or 1)
+    end
+    data.DamageAmount = amount
+end
+
+--- A copy of a unit blueprint with the numbers the unit tooltip shows raised by its tier's copies: max
+--- health, regen, speed (land, naval and air, with acceleration and turning), vision, build rate, and each
+--- weapon's damage, rate of fire and range, worked out like the upgrades in the sim
+--- (commanders keep their range and rate of fire, always-on beams get rate of fire as damage). The
+--- original isn't changed. Only for the tooltip (the unitviewdetail hook); the sim never uses it.
+function BoostedBlueprint(bp, tier, counts)
+    local function copy(t)
+        local c = {}
+        for k, v in pairs(t or {}) do
+            c[k] = v
+        end
+        return c
+    end
+    local out = copy(bp)
+    local commander = IsCommander(bp)
+    --- Multiplies the listed fields of out[section] (a copy of bp's) that exist.
+    local function scale(section, fields, mult)
+        if not bp[section] or mult == 1 then
+            return
+        end
+        out[section] = copy(bp[section])
+        for _, field in ipairs(fields) do
+            if type(bp[section][field]) == 'number' then
+                out[section][field] = bp[section][field] * mult
+            end
+        end
+    end
+    if bp.Defense then
+        out.Defense = copy(bp.Defense)
+        local maxHealth = bp.Defense.MaxHealth
+        if maxHealth then
+            out.Defense.MaxHealth = maxHealth * (1 + STRENGTH[tier] * counts.Health)
+            -- From the base max health, as in BuffName.
+            if counts.Regen > 0 then
+                out.Defense.RegenRate = (bp.Defense.RegenRate or 0) + maxHealth * REGEN[tier] * counts.Regen
+            end
+        end
+    end
+    local mobility = 1 + MOBILITY * counts.Mobility
+    scale('Physics', { 'MaxSpeed', 'MaxSpeedReverse', 'MaxAcceleration', 'TurnRate' }, mobility)
+    scale('Air', { 'MaxAirspeed', 'TurnSpeed' }, mobility)
+    -- FAF's VisionRadius affect leaves underwater vision alone.
+    scale('Intel', { 'VisionRadius' }, 1 + VISION * counts.Vision)
+    scale('Economy', { 'BuildRate' }, 1 + BUILD_RATE * counts.BuildRate)
+    if bp.Weapon then
+        local rateOfFire = commander and 1 or 1 + RATE_OF_FIRE * counts.RateOfFire
+        local range = commander and 1 or 1 + RANGE * counts.Range
+        out.Weapon = {}
+        for i, wbp in pairs(bp.Weapon) do
+            local w = copy(wbp)
+            if w.Damage and not SkipsDamage(w.Label, w) then
+                w.Damage = w.Damage * (1 + STRENGTH[tier] * counts.Damage)
+                if IsAlwaysOnBeam(w) then
+                    w.Damage = w.Damage * rateOfFire
+                end
+            end
+            if w.RateOfFire and not IsAlwaysOnBeam(w) then
+                w.RateOfFire = w.RateOfFire * rateOfFire
+            end
+            if w.MaxRadius then
+                w.MaxRadius = w.MaxRadius * range
+            end
+            out.Weapon[i] = w
+        end
+    end
+    return out
+end
+
+--- Gives a finished unit of the player's the buff and weapon damage for its tier, unless it already has them.
 function ApplyToUnit(unit, copies)
     if not AP.IsFinishedPlayerUnit(unit) then
         return
@@ -152,6 +313,7 @@ function ApplyToUnit(unit, copies)
         return
     end
     import('/lua/sim/buff.lua').ApplyBuff(unit, BuffName(unit:GetBlueprint(), tier, copies[tier]))
+    ApplyDamage(unit, tier, copies[tier])
     unit.APCombat = key
 end
 

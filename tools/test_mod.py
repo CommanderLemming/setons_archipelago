@@ -73,13 +73,6 @@ ArmyBrains = { { Name = 'Player1' }, { Name = 'UEF' } }
 UNITCAPS = { 500, 500 }  -- army number -> unit cap
 function GetArmyUnitCap(army) return UNITCAPS[army] end
 function SetArmyUnitCap(army, cap) UNITCAPS[army] = cap end
-STORAGE = {}  -- 'Army Mass' / 'Army Energy' -> extra storage given with brain:GiveStorage
-for _, b in ipairs(ArmyBrains) do
-    function b:GiveStorage(kind, amount)
-        local key = self.Name .. ' ' .. kind
-        STORAGE[key] = (STORAGE[key] or 0) + amount
-    end
-end
 -- Buffs: BuffBlueprint registers a definition, and the stand-in for /lua/sim/buff.lua records the
 -- buff on the unit (REPLACE: a unit has one buff of each type).
 Buffs = {}
@@ -90,8 +83,19 @@ function make_unit(army, complete, bp)
     function unit:GetArmy() return self.Army end
     function unit:GetFractionComplete() return self.complete end
     function unit:GetBlueprint() return self.bp end
+    -- Weapons like FAF's: damage dealt is blueprint damage + DamageMod.
+    unit.weapons = {}
+    function unit:GetWeaponCount() return table.getn(self.weapons) end
+    function unit:GetWeapon(i) return self.weapons[i] end
     table.insert(UNITS[army], unit)
     return unit
+end
+function add_weapon(unit, label, bp)
+    local wep = { Label = label, bp = bp, DamageMod = 0 }
+    function wep:GetBlueprint() return self.bp end
+    function wep:AddDamageMod(mod) self.DamageMod = self.DamageMod + mod end
+    table.insert(unit.weapons, wep)
+    return wep
 end
 for i, b in ipairs(ArmyBrains) do
     function b:GetListOfUnits(cats, needIdle) return UNITS[i] end
@@ -150,6 +154,22 @@ AirUnit = {
     SetTurnMult = function(self, v) self.turn = v end,
     OnGotFuel = function(self) self:SetSpeedMult(1) self:SetAccMult(1) self:SetTurnMult(1) end,
 }
+"""
+BASE_COLLISIONBEAM = r"""
+function Class(base) return function(t) return setmetatable(t, { __index = base }) end end
+CollisionBeam = {
+    -- Like FAF's: the damage comes from the weapon blueprint only.
+    SetDamageTable = function(self) self.DamageTable = { DamageAmount = self.Weapon:GetBlueprint().Damage } end,
+    -- Like FAF's OnImpact: builds the table when there is none, then hits with it.
+    Hit = function(self)
+        if not self.DamageTable then self:SetDamageTable() end
+        return self.DamageTable.DamageAmount
+    end,
+}
+"""
+BASE_UNITVIEWDETAIL = r"""
+SHOWN_BPS = {}
+function Show(bp, builderUnit, bpID) table.insert(SHOWN_BPS, bp) end
 """
 BASE_INIT = "function SetupSession() end\nfunction BeginSessionMapSetup() end\n"
 BASE_ENV = "function OnPopulate() end\nfunction OnStart() end\n"
@@ -564,49 +584,60 @@ def test_unit_cap_at_mission_start():
     assert "Unit cap: 350" in lines, lines
 
 
-def storage(lua):
-    """Extra storage given so far, as {'Army Kind': amount}."""
-    return dict(lua.globals().STORAGE.items())
-
-
 def with_storage(state, mass, energy):
     """A state file with this ExtraStorage."""
     return state.replace("Seq = ", "ExtraStorage = { Mass = %d, Energy = %d }, Seq = " % (mass, energy), 1)
 
 
-def test_storage_at_mission_start():
-    """The extra storage is given to the player when the mission starts, and the summary mentions it."""
-    lua = fresh(with_storage(with_received([]), 1000, 20000))
-    lua.eval("import('/mods/supcomap/lua/ap/restrictions.lua')").RefreshThread = lua.eval("function() end")
-    lua.globals().FILES["/lua/siminit.lua"] = BASE_INIT + read("hook/lua/simInit.lua")
-    lua.execute("ScenarioInfo.OpEnded = true")
-    lua.eval("import('/lua/siminit.lua')").BeginSessionMapSetup()
-    assert storage(lua) == {"Player1 Mass": 1000, "Player1 Energy": 20000}, storage(lua)
-    assert shown(lua)[-1] == "Extra storage: +1000 mass, +20000 energy", shown(lua)
-    assert "APLOG-STORAGE scca_coop_r01 1000 20000" in logs(lua), logs(lua)
+def load_blueprints(state):
+    """Runs the Blueprints.lua hook's ModBlueprints on a few unit blueprints; returns (lua, units)."""
+    lua = fresh(state)
+    lua.execute(read("hook/lua/system/Blueprints.lua").replace("local APBaseModBlueprints = ModBlueprints",
+                "local APBaseModBlueprints = function() end"))
+    units = lua.eval("""{
+        uel0001 = { Categories = { 'UEF', 'COMMAND' }, Economy = { StorageMass = 650, StorageEnergy = 3900 } },
+        xsl0001 = { Categories = { 'SERAPHIM', 'COMMAND' }, Economy = { StorageMass = 650, StorageEnergy = 3900 } },
+        uel0301 = { Categories = { 'UEF', 'SUBCOMMANDER' }, Economy = { StorageMass = 275, StorageEnergy = 500 } },
+        ueb0101 = { Categories = { 'UEF', 'FACTORY' }, Economy = { StorageMass = 80 } },
+    }""")
+    lua.globals().ModBlueprints(lua.eval("function(u) return { Unit = u } end")(units))
+    return lua, units
 
 
-def test_storage_given_once():
-    """Applying again gives nothing more; a new boost gives only the difference, and is announced."""
-    lua = fresh(with_storage(with_received([]), 500, 10000))
-    apply = lua.eval("import('/mods/supcomap/lua/ap/storage.lua')").Apply
-    assert apply()
-    assert not apply(), "nothing new to give"
-    assert storage(lua) == {"Player1 Mass": 500, "Player1 Energy": 10000}, storage(lua)
-    update(lua, with_storage(with_received(["'Unlocked: Storage Boost from Bob'"], 2), 1000, 20000))
-    apply()  # RefreshThread does this every 5 seconds
-    assert storage(lua) == {"Player1 Mass": 1000, "Player1 Energy": 20000}, storage(lua)
-    assert shown(lua) == ["Unlocked: Storage Boost from Bob", "Extra storage is now +1000 mass, +20000 energy"], shown(lua)
+def bp_storage(units, unit_id):
+    economy = units[unit_id].Economy
+    return (economy.StorageMass or 0, economy.StorageEnergy or 0)
+
+
+def test_storage_added_to_commanders():
+    """The extra storage goes on every commander blueprint, and nothing else."""
+    lua, units = load_blueprints(with_storage(with_received([]), 1000, 20000))
+    assert bp_storage(units, "uel0001") == (1650, 23900), bp_storage(units, "uel0001")
+    assert bp_storage(units, "xsl0001") == (1650, 23900), bp_storage(units, "xsl0001")
+    assert bp_storage(units, "uel0301") == (275, 500), "support commanders are unchanged"
+    assert bp_storage(units, "ueb0101") == (80, 0), "factories are unchanged"
+    assert "SupComAP: added 1000 mass and 20000 energy storage to 2 commanders" in logs(lua), logs(lua)
 
 
 def test_no_storage_without_boosts():
-    """No boosts and inactive games give no storage and say nothing."""
-    for state in (STATE % 1, None, with_storage((STATE % 1).replace("scca_coop_r01", "scca_coop_r02"), 500, 10000)):
-        lua = fresh(state)
-        lua.eval("import('/mods/supcomap/lua/ap/storage.lua')").Apply()
-        assert storage(lua) == {}, (state, storage(lua))
+    """No boosts or no state file: the blueprints are unchanged, and the mission start says nothing."""
+    for state in (STATE % 1, None):
+        lua, units = load_blueprints(state)
+        assert bp_storage(units, "uel0001") == (650, 3900), (state, bp_storage(units, "uel0001"))
+        assert not any("storage" in line for line in logs(lua)), logs(lua)
     lines = start_mission(with_received([]))
     assert not any("storage" in line for line in lines), lines
+
+
+def test_storage_announced():
+    """The mission start mentions the extra storage; a new boost says it counts from the next mission."""
+    lines = start_mission(with_storage(with_received([]), 1000, 20000))
+    assert "Extra storage: +1000 mass, +20000 energy" in lines, lines
+    lua = fresh(with_storage(with_received([]), 500, 10000))
+    lua.eval("import('/mods/supcomap/lua/ap/core.lua')").GetState()  # the state at mission start
+    update(lua, with_storage(with_received(["'Unlocked: Storage Boost from Bob'"], 2), 1000, 20000))
+    assert shown(lua) == ["Unlocked: Storage Boost from Bob",
+                          "Extra storage is now +1000 mass, +20000 energy (from the next mission)"], shown(lua)
 
 
 def with_efficiency(state, pct):
@@ -691,7 +722,15 @@ def combat_unit(lua, army, cats, health=100, complete=1, bp_id="xxx0000"):
     """A unit with a blueprint of these categories and max health."""
     bp = lua.table(BlueprintId=bp_id, CategoriesHash=lua.table_from({c: True for c in cats.split()}),
                    Defense=lua.table(MaxHealth=health))
-    return lua.globals().make_unit(army, complete, bp)
+    unit = lua.globals().make_unit(army, complete, bp)
+    lua.globals().add_weapon(unit, "MainGun", lua.table(Damage=10))
+    return unit
+
+
+def damage(unit, i=1):
+    """A weapon's damage as a multiple of its blueprint's."""
+    wep = unit.GetWeapon(unit, i)
+    return round((wep.bp.Damage + wep.DamageMod) / wep.bp.Damage, 6)
 
 
 def combat(unit):
@@ -699,7 +738,8 @@ def combat(unit):
     buff = unit.BuffsOf["APCOMBAT"]
     if not buff:
         return None
-    return affect(unit, "MaxHealth", "Mult"), affect(unit, "Damage", "Mult"), affect(unit, "Regen", "Add")
+    assert not buff.Affects.Damage, "FAF's Damage affect doesn't change hits"
+    return affect(unit, "MaxHealth", "Mult"), damage(unit), affect(unit, "Regen", "Add")
 
 
 def affect(unit, name, field):
@@ -748,6 +788,126 @@ def test_combat_item_received():
     assert combat(t1) == (2.5, 2.5, 1.0), combat(t1)
     assert shown(lua) == ["Unlocked: T2 Combat Upgrade from Bob",
                           "T2 combat upgrades are now +100% health, +100% damage, +1% regen/s"], shown(lua)
+
+
+def test_combat_damage_on_weapons():
+    """Damage goes on each weapon's DamageMod, on top of what enhancements add; more copies raise only
+    our share; death weapons and nukes are left alone."""
+    lua = fresh(with_stats(with_received([]), Damage=(1, 0, 0, 0)))
+    acu = combat_unit(lua, 1, "LAND COMMAND", bp_id="acu")
+    add_weapon = lua.globals().add_weapon
+    death = add_weapon(acu, "DeathWeapon", lua.table(Damage=1000))
+    nuke = add_weapon(acu, "Nuke", lua.table(Damage=50, NukeInnerRingDamage=7000))
+    acu.GetWeapon(acu, 1).AddDamageMod(acu.GetWeapon(acu, 1), 20)  # a gun enhancement: +20
+    mod = lua.eval("import('/mods/supcomap/lua/ap/combat.lua')")
+    mod.Apply()
+    assert acu.GetWeapon(acu, 1).DamageMod == 35, "10 * 150% + 20"
+    assert death.DamageMod == 0 and nuke.DamageMod == 0
+    update(lua, with_stats(with_received(["'Unlocked: T1 Damage Upgrade from Bob'"], 2), Damage=(2, 0, 0, 0)))
+    mod.Apply()
+    assert acu.GetWeapon(acu, 1).DamageMod == 50, "10 * 300% + 20"
+
+
+def test_combat_damage_on_beams():
+    """Beams get the damage upgrade through the CollisionBeam hook; always-on beams also get rate of fire
+    as damage; a received upgrade makes existing beams rebuild their damage."""
+    lua = fresh(with_stats(with_received([]), Damage=(1, 0, 0, 0), RateOfFire=(1, 0, 0, 0)))
+    lua.globals().FILES["/lua/sim/collisionbeam.lua"] = BASE_COLLISIONBEAM + read("hook/lua/sim/CollisionBeam.lua")
+    beam_class = lua.eval("import('/lua/sim/collisionbeam.lua')").CollisionBeam
+    unit = combat_unit(lua, 1, "LAND TECH1")
+    add_weapon = lua.globals().add_weapon
+    beams = {}
+    for label, lifetime in (("Pulsed", 1), ("AlwaysOn", 0)):
+        wep = add_weapon(unit, label, lua.table(Damage=10, BeamLifetime=lifetime))
+        beam = lua.globals().setmetatable(lua.table(Weapon=wep), lua.table(__index=beam_class))
+        wep.Beams = lua.table(lua.table(Beam=beam))
+        beams[label] = beam
+    mod = lua.eval("import('/mods/supcomap/lua/ap/combat.lua')")
+    mod.Apply()
+    hits = {k: round(b.Hit(b), 6) for k, b in beams.items()}
+    assert hits == {"Pulsed": 25, "AlwaysOn": 30}, "10 + 150%, then x1.2 rate of fire if always on: %s" % hits
+    update(lua, with_stats(with_received(["'Unlocked: T1 Damage Upgrade from Bob'"], 2),
+                           Damage=(2, 0, 0, 0), RateOfFire=(1, 0, 0, 0)))
+    mod.Apply()
+    hits = {k: round(b.Hit(b), 6) for k, b in beams.items()}
+    assert hits == {"Pulsed": 40, "AlwaysOn": 48}, hits
+
+
+def tooltip_bp(lua, cats):
+    """A unit blueprint like the tooltip gets: a gun, an always-on beam and a death weapon."""
+    t = lua.table
+    return t(BlueprintId="xxx0001", CategoriesHash=lua.table_from({c: True for c in cats.split()}),
+             Defense=t(MaxHealth=100, RegenRate=1),
+             Physics=t(MaxSpeed=2, MaxSpeedReverse=1, MaxAcceleration=2, TurnRate=90),
+             Air=t(MaxAirspeed=10, TurnSpeed=1), Intel=t(VisionRadius=20, WaterVisionRadius=10),
+             Economy=t(BuildRate=10), Weapon=t(
+                 t(Label="Gun", Damage=10, RateOfFire=1, MaxRadius=20),
+                 t(Label="Beam", Damage=10, RateOfFire=1, MaxRadius=20, BeamLifetime=0),
+                 t(Label="DeathWeapon", Damage=100)))
+
+
+def weapon_stats(bp):
+    return [(round(w.Damage, 6), w.RateOfFire and round(w.RateOfFire, 6), w.MaxRadius and round(w.MaxRadius, 6))
+            for w in bp.Weapon.values()]
+
+
+def test_boosted_blueprint():
+    """The tooltip's copy has the tier's health, damage, rate of fire and range; commanders keep range and
+    rate of fire; the original blueprint is unchanged."""
+    lua = fresh(STATE % 1)
+    mod = lua.eval("import('/mods/supcomap/lua/ap/combat.lua')")
+    counts = lua.table(Health=1, Damage=1, Regen=0, Range=1, Vision=0, RateOfFire=1, Mobility=0, BuildRate=0)
+    bp = tooltip_bp(lua, "LAND TECH1")
+    out = mod.BoostedBlueprint(bp, "T1", counts)
+    assert out.Defense.MaxHealth == 250, out.Defense.MaxHealth
+    assert weapon_stats(out) == [(25, 1.2, 22), (30, 1, 22), (100, None, None)], weapon_stats(out)
+    assert bp.Defense.MaxHealth == 100 and weapon_stats(bp) == [(10, 1, 20), (10, 1, 20), (100, None, None)]
+    acu = mod.BoostedBlueprint(tooltip_bp(lua, "LAND COMMAND"), "T1", counts)
+    assert weapon_stats(acu) == [(25, 1, 20), (25, 1, 20), (100, None, None)], weapon_stats(acu)
+    # Nothing else was upgraded, so the other stats are the blueprint's.
+    assert (out.Defense.RegenRate, out.Physics.MaxSpeed, out.Intel.VisionRadius, out.Economy.BuildRate) == (1, 2, 20, 10)
+
+
+def other_stats(bp):
+    return [round(v, 6) for v in (
+        bp.Defense.MaxHealth, bp.Defense.RegenRate, bp.Physics.MaxSpeed, bp.Physics.MaxSpeedReverse,
+        bp.Physics.MaxAcceleration, bp.Physics.TurnRate, bp.Air.MaxAirspeed, bp.Air.TurnSpeed,
+        bp.Intel.VisionRadius, bp.Intel.WaterVisionRadius, bp.Economy.BuildRate)]
+
+
+def test_boosted_blueprint_other_stats():
+    """The tooltip's copy also has regen (from base max health), speed with acceleration and turning (land
+    and air, commanders too), vision (not underwater) and build rate; the original is unchanged."""
+    lua = fresh(STATE % 1)
+    mod = lua.eval("import('/mods/supcomap/lua/ap/combat.lua')")
+    counts = lua.table(Health=1, Damage=0, Regen=1, Range=0, Vision=1, RateOfFire=0, Mobility=1, BuildRate=1)
+    boosted = [250, 2, 2.2, 1.1, 2.2, 99, 11, 1.1, 24, 10, 12]
+    for cats in ("LAND TECH1", "LAND COMMAND"):
+        bp = tooltip_bp(lua, cats)
+        out = mod.BoostedBlueprint(bp, "T1", counts)
+        assert other_stats(out) == boosted, (cats, other_stats(out))
+        assert other_stats(bp) == [100, 1, 2, 1, 2, 90, 10, 1, 20, 10, 10], other_stats(bp)
+
+
+def test_tooltip_hook():
+    """The tooltip shows the boosted blueprint on this mission's map, and the plain one elsewhere."""
+    for map_file, boosted in (("/maps/scca_coop_r01.v0020/scca_coop_r01_scenario.lua", True),
+                              ("/maps/scca_coop_r02.v0020/scca_coop_r02_scenario.lua", False)):
+        lua = fresh(with_stats(STATE % 1, Health=(1, 0, 0, 0)))
+        lua.globals().SCENARIO_FILE = map_file
+        # Like FAF's UI: the scenario path is in the game options (there is no .file).
+        lua.execute("function SessionGetScenarioInfo() return { Options = { ScenarioFile = SCENARIO_FILE } } end")
+        lua.globals().FILES["/lua/ui/game/unitviewdetail.lua"] = (BASE_UNITVIEWDETAIL
+                                                                  + read("hook/lua/ui/game/unitviewdetail.lua"))
+        uvd = lua.eval("import('/lua/ui/game/unitviewdetail.lua')")
+        t1, t2 = tooltip_bp(lua, "LAND TECH1"), tooltip_bp(lua, "LAND TECH2")
+        uvd.Show(t1, None, "xxx0001")
+        uvd.Show(t2, None, "xxx0002")
+        got = [bp.Defense.MaxHealth for bp in uvd.SHOWN_BPS.values()]
+        assert got == ([250, 100] if boosted else [100, 100]), (map_file, got)
+        assert not any(line.startswith("WARN") for line in logs(lua)), logs(lua)
+        assert logs(lua).count("SupComAP: tooltip upgrades %s (map %s, client prepared scca_coop_r01)"
+                               % ("on" if boosted else "off", map_file[6:19])) == 1, logs(lua)
 
 
 def test_combat_on_new_units():
