@@ -13,8 +13,8 @@ NOTE: I did yoink an archipelago logo to use as the mod icon, that has a slightl
     - Patches to game stability
     - Unit balance and factory HQs
     - Potential for more mods in the run, such as total mayhem
-- The main con of this approach is that you will not get the original cutscenes/mission briefs between missions. These are copyrighted and FAF does not have access to them.
-  - I personally recommend buying SupCom 1 and playing the base campaigns at some point. You'll likely have to do the workarounds at the bottom of this doc to make the games work, but the intro/end cutscenes are great.
+- The main con of this approach is that you will need to manually open up missions using the co-op button in FAF. These have the mission briefings and the end cutscenes (which I thought had copyright issues but w/e) if you want to watch them. The program can't boot the game for you without storing copyrighted data in the repo.
+  - I personally recommend buying SupCom 1 and playing the base campaigns at some point. You'll likely have to do the workarounds at the bottom of this doc to make the games work, but the intro/end cutscenes are great, and the game plays differently without all of the FAF changes.
   
 ## Development Process, and AI Disclaimer
 - I chose to use AI to do this project because I know very little about .NET apps and LUA scripting. I've done software development for work, but it has been a mix of other languages/functionality. I've learned from this project that modding is a different beast. If I went back and did this project manually, it would've likely been a couple months of trial/error + documentation reading to develop skills in modding a fairly old game. The main issue here would've been the time investment in skills that I likely will not use again.
@@ -22,10 +22,10 @@ NOTE: I did yoink an archipelago logo to use as the mod icon, that has a slightl
   - Loyalist had a leading space character in the data file
   - The client hard-coded Qsfff's directories into the .NET code, so the user-entered file paths were ignored
   - ^If you want to pick up from human-only code and do this project differently, this would be where to do it.
-- I prompt with a target of a small piece of functionality in plan mode, read through it and double-check everything + add/remove stuff as necessary from the plan, let it run, then spot-check the code myself. Once a piece of functionality is done, wipe context. I'm aiming to do a bigger code readability pass since some of the loops get a little gross. Commits are all human after this review process, which is why the commit documentation is pretty horrible (sorry about that).
-- Once a decent enough grouping of new features/functionality exists, I try to play through a quick test run and look for issues
+- I prompt with a target of a small piece of functionality in plan mode, read through it and double-check everything + add/remove stuff as necessary from the plan, let it run, then spot-check the code myself. Once a piece of functionality is done, wipe context. Commits are all human after this review process, which is why the commit documentation is pretty horrible (sorry about that). I try to do a code-readability pass before each release as well.
+- Once a decent enough grouping of new features/functionality exists, I try to play through a quick test run and look for issues.
 - I'm also aiming to keep the markdown files as 90%+ human written to inspire a bit more confidence that I didn't just fling AI at the problem and hope for the best.
-- Classifying units has been a manual process - I just had AI throw me together `tools/logic_editor.py`, and then I went and classified things myself. Most of the bread-and-butter units are in a progression + useful classification, with some arbitrary unlock spot like needing t2 econ around mission 3-4. The rest are useful, and late game artillery/niche units/t1 radar/t1 torpedo defense/nukes are marked filler (nuke defense is NOT filler). **Warning that the later missions in SupCom1/FA are still a guess, I haven't played every mission yet to confirm/deny the requirements.**
+- Classifying units has been a manual process - I just had AI throw me together `tools/logic_editor.py`, and then I went and classified things myself. Most of the bread-and-butter units are in a progression + useful classification, with some arbitrary unlock spot like needing t2 econ around mission 3-4. The rest are useful, and late game artillery/niche units/t1 torpedo defense/nukes are marked filler (nuke defense is NOT filler). **Warning that there are a few FA missions I have not tested in any seed yet, and may still have unusual requirements not covered by the mod.**
 
 ## Credit
 - Based on original code by **Qsfff**: the apworld, client, and the unlock/objective design. See their repo [here](https://github.com/Qsfff/Supreme-Commander-APworld)
@@ -33,12 +33,12 @@ NOTE: I did yoink an archipelago logo to use as the mod icon, that has a slightl
 - [FAF Project](https://www.faforever.com/)
 - [FAF Unit database](https://fafunits.com/)
 - [FAF modding info](https://wiki.faforever.com/en/Development/Modding)
+- [Archipelago (of course)](https://archipelago.gg/)
 
 ## How it works
 - **`mod/SupComAP/`: FAF mod.** Hooks the game's shared Lua. The original FAF mission files are never modified.
   - Restricts your army to the units you've received from the multiworld.
-  - Swaps your commander and starting units to the faction the seed picked for the mission
-    (FAF defaults to the mission's normal faction).
+  - Swaps your commander and starting units to the faction the seed picked for the mission in-game. You may be a suspiciously blue-painted aeon in a UEF mission for example. A lot of the starter units are also swapped over to your faction.
   - Shows what you have unlocked for the mission's faction when it starts (land, navy, air and
     structures by tier, plus ACU/SACU upgrades).
   - Writes `APLOG-...` lines to the game log when objectives and missions are completed.
@@ -92,7 +92,7 @@ NOTE: I did yoink an archipelago logo to use as the mod icon, that has a slightl
   - play with random combos (any mission + any valid faction can be used to fill a grid space, so duplicate of the same mission with a different faction is allowed)
   - Every faction per each mission generated (E.g. if you got Liberation and selected this with 4 factions, you'd need to play it 4 times)
 - Forged Alliance: play as has the same options minus the canon faction option since there is none.
-- Single Overlord (`single_overlord`, on by default) keeps Overlord to one grid cell, the goal, even with every faction or random combos. Turn it off to allow extra Overlords as other factions.
+- Single Overlord (`single_overlord`, on by default) makes Overlord show up only once as the end-game goal. It is a beefy mission and serves as a good finale. If you set this to false, it will be randomized along with the other FA missions.
 - Seraphim don't have a supcom 1 campaign, so for canon missions it'll pick a random 6 campaign missions to run through. You can choose which campaign it'll pick for seraphim if you want a specific set of 6 missions.
 - Seraphim also don't normally appear as options for the FAF campaign, so they are treated like Aeon commanders
 - Starting unit cap (100-1000, default 300) is the cap you start with. The mission scripts' own unit caps are ignored; "Progressive Unit Cap" items raise yours by 100 up to 1000.
