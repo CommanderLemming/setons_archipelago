@@ -102,6 +102,7 @@ NOTE: I did yoink an archipelago logo to use as the mod icon, that has a slightl
 - See CommanderLemming_supcom.yaml in the repo for an example yaml, it generates a nice grid with very little filler, and 2 drops in the first 1-2 missions, then 1 drop per objective.
 
 ### Setup for this mod/client
+0. Download .Net 10 desktop runtime [Microsoft link](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
 1. Open the SupComClient executable in the folder to launch the client
 2. Set a path to your maps & mods folder (on the Settings tab). If blank, we'll default to whatever path is defined in `C:\ProgramData\FAForever\fa_path.lua`
     - i.e. if you have FAF installed in a drive besides C:/, you *NEED* to configure this.
