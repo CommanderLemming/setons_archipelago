@@ -94,7 +94,7 @@ class Faction(OptionList):
 
     valid_keys = factions
 
-    default = ["uef", "cybran", "aeon"]
+    default = factions
 
 
 class Sc1PlayAs(Choice):
@@ -114,7 +114,7 @@ class Sc1PlayAs(Choice):
     option_random_combos = 2
     option_every_faction = 3
 
-    default = option_canon_faction
+    default = option_random_faction_per_mission
 
 
 class FaPlayAs(Choice):
