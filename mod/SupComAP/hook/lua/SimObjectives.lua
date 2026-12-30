@@ -56,4 +56,15 @@ do
         end
         return objective
     end
+
+    -- FAF bug: Protect fills in ExpireResult = 'complete' only after its timer has read it, so the
+    -- objective fails when the time runs out even if every unit survived. Vaccine (E04) then restarts its
+    -- radar timer forever and can't be won. Fill it in first; losing a unit still fails the objective.
+    local APBaseProtect = Protect
+    function Protect(objType, complete, title, description, target)
+        if AP.Active() and target and target.Timer and not target.ExpireResult then
+            target.ExpireResult = 'complete'
+        end
+        return APBaseProtect(objType, complete, title, description, target)
+    end
 end

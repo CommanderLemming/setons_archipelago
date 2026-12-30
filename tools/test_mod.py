@@ -120,10 +120,19 @@ function GetLeaderAndLocalFactions() return 'lobby', 'lobby' end
 function SetSharedUnitCap(number) rec('cap', number) SetArmyUnitCap(1, number) end
 """
 BASE_OBJECTIVES = r"""
-function AddObjective(objType, complete, title)
+function AddObjective(objType, complete, title, description, image, target)
     local obj = { Title = title, cbs = {} }
     function obj:AddResultCallback(cb) table.insert(self.cbs, cb) end
     function obj:Finish(ok) for _, cb in ipairs(self.cbs) do cb(ok) end end
+    -- Like FAF's AddTimer: how the objective ends is read now, not when the time runs out.
+    local expireResult = target and target.ExpireResult
+    function obj:Expire() self:Finish(expireResult == 'complete') end
+    return obj
+end
+-- Like FAF's, including its bug: ExpireResult is filled in after AddObjective has read it.
+function Protect(objType, complete, title, description, target)
+    local obj = AddObjective(objType, complete, title, description, 'icon', target)
+    if not target.ExpireResult then target.ExpireResult = 'complete' end
     return obj
 end
 """
@@ -356,6 +365,29 @@ def test_objective_added_as_complete():
     lua.execute("""ForkThread = function(fn, objective) ScenarioInfo.M1S1 = objective; fn(objective) end""")
     lua.eval("import('/lua/simobjectives.lua')").AddObjective("secondary", "complete", "Patrols")
     assert logs(lua)[-1] == "APLOG-OBJ scca_coop_e02 M1S1 Patrols"
+
+
+def protect_expires(lua, target):
+    """Whether a Protect objective succeeds when its time runs out."""
+    lua.globals().ScenarioInfo.M3P2 = lua.eval(
+        "import('/lua/simobjectives.lua').Protect('primary', 'incomplete', 'Protect', '', " + target + ")")
+    return lua.eval("""(function()
+        local result
+        ScenarioInfo.M3P2:AddResultCallback(function(ok) result = ok end)
+        ScenarioInfo.M3P2:Expire()
+        return result
+    end)()""")
+
+
+def test_protect_succeeds_when_time_runs_out():
+    """Vaccine's radars: surviving the timer completes the objective (FAF fails it)."""
+    lua = on_map("scca_coop_e04", 1)
+    assert protect_expires(lua, "{ Units = {}, Timer = 90 }") is True
+    assert logs(lua)[-1] == "APLOG-OBJ scca_coop_e04 M3P2 Protect"
+    # A script that asks for a failure still gets it.
+    assert protect_expires(lua, "{ Units = {}, Timer = 90, ExpireResult = 'failed' }") is False
+    # When the mod is off, the game is left as it is.
+    assert protect_expires(fresh(None), "{ Units = {}, Timer = 90 }") is False
 
 
 def test_win_and_objective_logging():
